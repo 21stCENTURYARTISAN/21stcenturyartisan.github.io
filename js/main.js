@@ -3,6 +3,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Smooth-scroll anchor behaviour is handled by `html { scroll-behavior: smooth }`.
   initLightbox();
+  initTourTabs();
   initSynthFullscreen();
   initCountdown();
   initMailChooser();
@@ -194,50 +195,61 @@ function initSynthFullscreen() {
 }
 
 /* ─── Screenshot lightbox ────────────────────────────────────
-   Each .shot figure has data-lightbox="<idx>". Click / Enter / Space
-   opens the lightbox; ← / → cycle; click stage or × closes. */
+   Each .shot figure has data-lightbox. Click / Enter / Space opens it;
+   ← / → cycle within the shot's group (the closest [data-lb-group], so the
+   teaser grid and each tour tab cycle separately); click stage or × closes.
+   The caption is read when the lightbox opens, so it follows the language. */
 function initLightbox() {
   const lb     = document.getElementById('lightbox');
   const lbImg  = document.getElementById('lbImg');
   const lbCap  = document.getElementById('lbCap');
   if (!lb || !lbImg || !lbCap) return;
 
-  const shots = Array.from(document.querySelectorAll('.shot[data-lightbox]'))
-    .map(el => ({
-      src:  el.querySelector('img').getAttribute('src'),
-      alt:  el.querySelector('img').getAttribute('alt') || '',
-      cap:  (el.querySelector('figcaption')?.textContent || '').trim(),
-      trigger: el,
-    }));
-  if (!shots.length) return;
+  const all = Array.from(document.querySelectorAll('.shot[data-lightbox]'));
+  if (!all.length) return;
 
+  let group = [];
   let current = -1;
 
+  function captionOf(el) {
+    const cap = el.querySelector('figcaption');
+    if (!cap) return '';
+    const h = cap.querySelector('strong'), p = cap.querySelector('span');
+    if (h && p) return h.textContent.trim() + ' - ' + p.textContent.trim();
+    return cap.textContent.trim();
+  }
   function show(i) {
-    current = ((i % shots.length) + shots.length) % shots.length;
-    const s = shots[current];
-    lbImg.src = s.src;
-    lbImg.alt = s.alt;
-    lbCap.textContent = s.cap;
+    current = ((i % group.length) + group.length) % group.length;
+    const el  = group[current];
+    const img = el.querySelector('img');
+    lbImg.src = img.getAttribute('src');
+    lbImg.alt = img.getAttribute('alt') || '';
+    lbCap.textContent = captionOf(el);
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
     // Move focus into the dialog so Esc and arrow keys work without a mouse.
     lb.querySelector('.lb-close')?.focus({ preventScroll: true });
+  }
+  function open(el) {
+    const g = el.closest('[data-lb-group]');
+    group = g ? Array.from(g.querySelectorAll('.shot[data-lightbox]'))
+              : all.filter(s => !s.closest('[data-lb-group]'));
+    show(group.indexOf(el));
   }
   function close() {
     if (lb.hidden) return;
     lb.hidden = true;
     document.body.style.overflow = '';
     // Return focus to the shot the user opened, for keyboard users.
-    shots[current]?.trigger?.focus({ preventScroll: true });
+    group[current]?.focus({ preventScroll: true });
     current = -1;
   }
   function next(d) { show(current + d); }
 
-  shots.forEach((s, i) => {
-    s.trigger.addEventListener('click', () => show(i));
-    s.trigger.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(i); }
+  all.forEach(el => {
+    el.addEventListener('click', () => open(el));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el); }
     });
   });
 
@@ -256,4 +268,33 @@ function initLightbox() {
     else if (e.key === 'ArrowLeft')  next(-1);
     else if (e.key === 'ArrowRight') next( 1);
   });
+}
+
+/* ─── Screen tour tabs ───────────────────────────────────────
+   SEQUENCING / INSTRUMENTS / MIXER + EFFECTS. Arrow keys move between tabs. */
+function initTourTabs() {
+  const tabs = Array.from(document.querySelectorAll('.tour-tab'));
+  if (!tabs.length) return;
+  function select(tab, focus) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t, false));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const rtl = document.documentElement.dir === 'rtl';
+        const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+        select(tabs[(i + step + tabs.length) % tabs.length], true);
+      }
+    });
+  });
+  select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
 }

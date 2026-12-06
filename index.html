@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="title.index">GUR - DJ Live Sequencer Workstation · 21st Century Artisan</title>
-  <meta name="description" content="GUR is a DJ Live Sequencer Workstation for Windows and macOS: 12 instruments, 8 live channels, four decks, stems, 13 insert FX, LiveFX, VST3 effect and instrument hosting, and MIDI mapping for controllers from every major brand. Standalone or VST3.">
+  <meta name="description" content="GUR is a DJ Live Sequencer Workstation for Windows and macOS: 15 instruments, 8 live channels, four decks, stems, 13 insert FX, LiveFX, VST3 effect and instrument hosting, and MIDI mapping for controllers from every major brand. Standalone or VST3.">
   <link rel="canonical" href="https://www.21stcenturyartisan.com/">
   <meta name="theme-color" content="#0b0f15">
   <meta property="og:title" content="GUR - DJ Live Sequencer Workstation">
-  <meta property="og:description" content="12 instruments, 8 live channels, four decks, stems, insert FX, LiveFX, VST3 plugin hosting and MIDI mapping. Standalone or VST3. By 21st Century Artisan.">
+  <meta property="og:description" content="15 instruments, 8 live channels, four decks, stems, insert FX, LiveFX, VST3 plugin hosting and MIDI mapping. Standalone or VST3. By 21st Century Artisan.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.21stcenturyartisan.com/">
   <meta property="og:image" content="https://www.21stcenturyartisan.com/images/gur-live.png">
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261105a">
+  <link rel="stylesheet" href="css/style.css?v=20261206a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,11 +30,11 @@
     "applicationSubCategory": "DJ and live performance software",
     "operatingSystem": "Windows 10, Windows 11, macOS",
     "softwareVersion": "1.0.214",
-    "description": "A desktop DJ Live Sequencer Workstation with 12 instrument engines, 8 live channels, four decks, stem separation, 13 mixer insert effects, LiveFX performance effects, third-party VST3 effect and instrument hosting, and MIDI mapping. Runs standalone or as a VST3.",
+    "description": "A desktop DJ Live Sequencer Workstation with 15 instrument engines, 8 live channels, four decks, stem separation, 13 mixer insert effects, LiveFX performance effects, third-party VST3 effect and instrument hosting, and MIDI mapping. Runs standalone or as a VST3.",
     "featureList": [
       "Polymetric 32-step sequencer with sample-accurate timing",
       "256-bar piano roll with automation",
-      "12 instrument engines",
+      "15 instrument engines",
       "Four decks for sequencer patterns or audio tracks",
       "Offline 4-stem separation",
       "PRO MIXER with 8 insert slots per channel and 13 native insert effects",
@@ -91,7 +91,7 @@
     <img src="images/gur_logo.png" alt="GUR" class="hero-logo">
     <h1 class="hero-tagline">DJ LIVE SEQUENCER WORKSTATION</h1>
     <p class="hero-lede" data-i18n="hero.lede">
-      A complete instrument for live performance - 12 instruments, 8 live channels,
+      A complete instrument for live performance - 15 instruments, 8 live channels,
       four decks, insert FX, LiveFX and a sample-accurate sequencer - and it hosts your
       own VST3 effects and instruments. Standalone, or as a VST3 inside your DAW.
     </p>
@@ -139,6 +139,85 @@
         <img src="images/gur-dj-waveforms.png" alt="GUR waveform band with track decks and the sequencer" loading="lazy">
         <figcaption data-i18n="shots.c5">WAVEFORMS - track decks, beatgrids + sequencer</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- TOUR - every screen with an explanation. Tabs switch panels; each panel is
+       its own lightbox group (data-lb-group). Images in images/tour/. -->
+  <section id="tour" class="tour-section">
+    <div class="section-head">
+      <h2 data-i18n="tour.h2">EVERY SCREEN, EXPLAINED</h2>
+      <p data-i18n="tour.p">Real screenshots from the app. Click any screen to see it full size.</p>
+    </div>
+    <div class="tour-tabs" role="tablist" aria-label="Screens">
+      <button class="tour-tab" type="button" role="tab" id="tourtab-seq" aria-controls="tour-seq" aria-selected="true" data-i18n="tour.tab.seq">SEQUENCING</button>
+      <button class="tour-tab" type="button" role="tab" id="tourtab-inst" aria-controls="tour-inst" aria-selected="false" data-i18n="tour.tab.inst">INSTRUMENTS</button>
+      <button class="tour-tab" type="button" role="tab" id="tourtab-fx" aria-controls="tour-fx" aria-selected="false" data-i18n="tour.tab.fx">MIXER + EFFECTS</button>
+    </div>
+    <div class="tour-panel" id="tour-seq" role="tabpanel" aria-labelledby="tourtab-seq" data-lb-group="seq">
+      <div class="tour-grid tour-grid--2">
+        <figure class="shot tour-shot tour-shot--wide" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LIVE MODE">
+          <div class="tour-img"><img src="images/tour/live-sequencer.jpg" alt="GUR LIVE MODE screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.live-sequencer.h">LIVE MODE</strong><span data-i18n="tour.live-sequencer.p">Eight channels, each with its own engine, mixer strip and step row. Drum rows run on a 32-step grid with per-step accents and modulation; melodic rows can switch to a piano-roll lane. Eight patterns per project, one click apart.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ANY ENGINE, ANY SLOT">
+          <div class="tour-img"><img src="images/tour/engine-menu.jpg" alt="GUR ANY ENGINE, ANY SLOT screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.engine-menu.h">ANY ENGINE, ANY SLOT</strong><span data-i18n="tour.engine-menu.p">Click a channel&#x27;s name to swap its engine: the drums, GUR&#x27;s own synths, the classics and drum machines, or one of your own VST3 instruments.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PIANO ROLL">
+          <div class="tour-img"><img src="images/tour/piano-roll.jpg" alt="GUR PIANO ROLL screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.piano-roll.h">PIANO ROLL</strong><span data-i18n="tour.piano-roll.p">Up to 256 bars per channel. Velocity and probability rows, automation lanes, ghost notes, scale or chromatic view, per-note pitch, amp and filter curves (EXPR), and save/load for single parts.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="tour-panel" id="tour-inst" role="tabpanel" aria-labelledby="tourtab-inst" data-lb-group="inst" hidden>
+      <p class="tour-note" data-i18n="tour.inst.note">Every editor shares one preset bar: factory and user presets, A/B compare, randomize, init, undo, redo, copy and paste.</p>
+      <div class="tour-grid">
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PAD">
+          <div class="tour-img"><img src="images/tour/synth-pad.jpg" alt="GUR PAD screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-pad.h">PAD</strong><span data-i18n="tour.synth-pad.p">A 6-voice wavetable cloud with motion and diffusion. The CHORDS page lays every chord on a 3D chord donut, coloured home, away and tension, with voice leading and ready progressions.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ARP">
+          <div class="tour-img"><img src="images/tour/synth-arp.jpg" alt="GUR ARP screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-arp.h">ARP</strong><span data-i18n="tour.synth-arp.p">A saw/PWM pluck engine with step-timed envelopes you can watch on the pluck display, a second oscillator, a ladder filter and a character section. MOD, SEQ and FX pages included.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LEAD">
+          <div class="tour-img"><img src="images/tour/synth-lead.jpg" alt="GUR LEAD screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-lead.h">LEAD</strong><span data-i18n="tour.synth-lead.p">Two oscillators with FM, sync and mix modes, a ladder filter, vibrato and LFO, sub, noise, pulse width and ring mod. MOD, SEQ and FX pages go deeper.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PERCUSSION">
+          <div class="tour-img"><img src="images/tour/synth-perc.jpg" alt="GUR PERCUSSION screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-perc.h">PERCUSSION</strong><span data-i18n="tour.synth-perc.p">A pad engine with 16 synthesized voices and 48 sample pads, with region, reverse, choke, tempo and key sync. Load your own samples or record them straight from an input.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GR-808">
+          <div class="tour-img"><img src="images/tour/synth-gr808.jpg" alt="GUR GR-808 screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-gr808.h">GR-808</strong><span data-i18n="tour.synth-gr808.p">A 16-instrument analog rhythm machine with its own step grid. Level, tune, decay, tone and pan per instrument, plus accent, drive, analog drift, delay and reverb.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GR-909">
+          <div class="tour-img"><img src="images/tour/synth-gr909.jpg" alt="GUR GR-909 screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-gr909.h">GR-909</strong><span data-i18n="tour.synth-gr909.p">An 11-instrument hybrid drum machine on the same grid, with bass-drum attack and bend, and tune, decay and tone on every voice.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="tour-panel" id="tour-fx" role="tabpanel" aria-labelledby="tourtab-fx" data-lb-group="fx" hidden>
+      <div class="tour-grid">
+        <figure class="shot tour-shot tour-shot--wide" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PRO MIXER (F3)">
+          <div class="tour-img"><img src="images/tour/pro-mixer.jpg" alt="GUR PRO MIXER (F3) screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.pro-mixer.h">PRO MIXER (F3)</strong><span data-i18n="tour.pro-mixer.p">A strip for every channel: smart LOCUT, DEMUD and DYN knobs, 8 insert slots, 3-band EQ, filters, sends, pan and fader, beside a master strip with mastering presets.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: MASTER DYNAMICS (F1)">
+          <div class="tour-img"><img src="images/tour/master-dynamics.jpg" alt="GUR MASTER DYNAMICS (F1) screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.master-dynamics.h">MASTER DYNAMICS (F1)</strong><span data-i18n="tour.master-dynamics.p">Compressor, clipper and a true-peak limiter on the master output.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: CHANNEL FX ENGINES (F2)">
+          <div class="tour-img"><img src="images/tour/channel-fx.jpg" alt="GUR CHANNEL FX ENGINES (F2) screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.channel-fx.h">CHANNEL FX ENGINES (F2)</strong><span data-i18n="tour.channel-fx.p">The shared delay, reverb and chorus every channel sends to, with tempo sync, presets, wow, ducking and width.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LIVEFX (F5)">
+          <div class="tour-img"><img src="images/tour/livefx-panel.jpg" alt="GUR LIVEFX (F5) screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.livefx-panel.h">LIVEFX (F5)</strong><span data-i18n="tour.livefx-panel.p">Eleven throw effects with an XY macro pad, HOLD, and beat lengths from 4 bars down to 1/32.</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -209,9 +288,9 @@
       <p data-i18n="inside.p">One instrument for the stage. Standalone on Windows and macOS, or as a VST3 inside your DAW.</p>
     </div>
 
-    <!-- Instrument-count banner: 4 drum/percussion + 4 signature + 4 classic = 12 engines. -->
+    <!-- Instrument-count banner: 4 drum/percussion + 4 signature + 7 classic (TEABAG, GOOR, GUNO, PROFIVE, GR-808, GR-909, GH-101) = 15 engines. -->
     <div class="synth-banner">
-      <p class="sb-lead" data-i18n="sb.lead">Twelve instruments in one rack</p>
+      <p class="sb-lead" data-i18n="sb.lead">Fifteen instruments in one rack</p>
       <div class="sb-tiles">
         <div class="sb-tile">
           <span class="sb-num">4</span>
@@ -222,8 +301,8 @@
           <span class="sb-label" data-i18n="sb.l1">Signature synths</span>
         </div>
         <div class="sb-tile">
-          <span class="sb-num">4</span>
-          <span class="sb-label" data-i18n="sb.l2">Classic synths</span>
+          <span class="sb-num">7</span>
+          <span class="sb-label" data-i18n="sb.l2">Classic synths &amp; drum machines</span>
         </div>
       </div>
     </div>
@@ -525,7 +604,7 @@
   <section id="value" class="features-section value-section">
     <div class="section-head">
       <h2 data-i18n="val.h2">VALUE FOR MONEY</h2>
-      <p data-i18n="val.p">One one-time price for a sequencer instrument, 12 engines, four decks, stems, a pro mixer with inserts, VST3 plugin hosting, LiveFX and a VST3.</p>
+      <p data-i18n="val.p">One one-time price for a sequencer instrument, 15 engines, four decks, stems, a pro mixer with inserts, VST3 plugin hosting, LiveFX and a VST3.</p>
     </div>
     <table class="value-table">
       <thead><tr><th data-i18n="val.th0">Software</th><th data-i18n="val.th1">Price</th></tr></thead>
@@ -572,7 +651,7 @@
     <div class="feature-grid">
       <div class="card">
         <h3 data-i18n="faq.a.h">What is GUR?</h3>
-        <p data-i18n="faq.a.p">GUR is a DJ Live Sequencer Workstation by 21st Century Artisan: a desktop instrument for Windows and macOS that combines a live sequencer, 12 instrument engines, four DJ decks and stem separation.</p>
+        <p data-i18n="faq.a.p">GUR is a DJ Live Sequencer Workstation by 21st Century Artisan: a desktop instrument for Windows and macOS that combines a live sequencer, 15 instrument engines, four DJ decks and stem separation.</p>
       </div>
       <div class="card">
         <h3 data-i18n="faq.b.h">Does GUR support VST plugins?</h3>
@@ -675,7 +754,7 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=20261105a"></script>
-<script src="js/main.js?v=20261105a"></script>
+<script src="js/i18n.js?v=20261206a"></script>
+<script src="js/main.js?v=20261206a"></script>
 </body>
 </html>
