@@ -143,7 +143,8 @@
   </section>
 
   <!-- TOUR - every screen with an explanation. Tabs switch panels; each panel is
-       its own lightbox group (data-lb-group). Images in images/tour/. -->
+       its own lightbox group (data-lb-group). A figure with data-tabs opens with
+       its editor pages as tabs in the lightbox. Images in images/tour/. -->
   <section id="tour" class="tour-section">
     <div class="section-head">
       <h2 data-i18n="tour.h2">EVERY SCREEN, EXPLAINED</h2>
@@ -171,31 +172,67 @@
       </div>
     </div>
     <div class="tour-panel" id="tour-inst" role="tabpanel" aria-labelledby="tourtab-inst" data-lb-group="inst" hidden>
-      <p class="tour-note" data-i18n="tour.inst.note">Every editor shares one preset bar: factory and user presets, A/B compare, randomize, init, undo, redo, copy and paste.</p>
+      <p class="tour-note" data-i18n="tour.inst.note">All 15 instruments. Every editor shares one preset bar: factory and user presets, A/B compare, randomize, init, undo, redo, copy and paste. Open a screen and use the tabs above it to flip through its pages.</p>
       <div class="tour-grid">
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PAD">
-          <div class="tour-img"><img src="images/tour/synth-pad.jpg" alt="GUR PAD screen" loading="lazy"></div>
-          <figcaption><strong data-i18n="tour.synth-pad.h">PAD</strong><span data-i18n="tour.synth-pad.p">A 6-voice wavetable cloud with motion and diffusion. The CHORDS page lays every chord on a 3D chord donut, coloured home, away and tension, with voice leading and ready progressions.</span></figcaption>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: KICK">
+          <div class="tour-img"><img src="images/tour/synth-kick.jpg" alt="GUR KICK screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-kick.h">KICK</strong><span data-i18n="tour.synth-kick.p">Body and transient shaping: pitch, decay and sub for the body, click and tone for the attack, a low EQ, then drive, distortion and send knobs.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ARP">
-          <div class="tour-img"><img src="images/tour/synth-arp.jpg" alt="GUR ARP screen" loading="lazy"></div>
-          <figcaption><strong data-i18n="tour.synth-arp.h">ARP</strong><span data-i18n="tour.synth-arp.p">A saw/PWM pluck engine with step-timed envelopes you can watch on the pluck display, a second oscillator, a ladder filter and a character section. MOD, SEQ and FX pages included.</span></figcaption>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: SNARE">
+          <div class="tour-img"><img src="images/tour/synth-snare.jpg" alt="GUR SNARE screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-snare.h">SNARE</strong><span data-i18n="tour.synth-snare.p">Body plus noise shaping: pitch, decay and humanize, an EQ band, then drive, distortion, reverb and delay.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LEAD">
-          <div class="tour-img"><img src="images/tour/synth-lead.jpg" alt="GUR LEAD screen" loading="lazy"></div>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: HATS">
+          <div class="tour-img"><img src="images/tour/synth-hats.jpg" alt="GUR HATS screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-hats.h">HATS</strong><span data-i18n="tour.synth-hats.p">A closed and open cymbal lab: pitch, spectrum and crush, separate closed and open decays, high-pass EQ, stereo width and pan.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["SAMPLES", "images/tour/synth-perc--samples.jpg"], ["SYNTH PADS", "images/tour/synth-perc--synth.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: PERCUSSION">
+          <div class="tour-img"><img src="images/tour/synth-perc--samples.jpg" alt="GUR PERCUSSION screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
+          <figcaption><strong data-i18n="tour.synth-perc.h">PERCUSSION</strong><span data-i18n="tour.synth-perc.p">A pad engine with 16 synthesized voices and 48 sample pads, with region, reverse, choke, tempo and key sync. Load your own samples, trim them in the waveform editor, or record them straight from an input.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICES", "images/tour/synth-gr808--voices.jpg"], ["SEQUENCER", "images/tour/synth-gr808--sequencer.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: GR-808">
+          <div class="tour-img"><img src="images/tour/synth-gr808--voices.jpg" alt="GUR GR-808 screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
+          <figcaption><strong data-i18n="tour.synth-gr808.h">GR-808</strong><span data-i18n="tour.synth-gr808.p">A 16-instrument analog rhythm machine. VOICES holds level, tune, decay, tone and pan per instrument, plus accent, drive, analog drift, delay and reverb; SEQUENCER holds its own TR-style step grid.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICES", "images/tour/synth-gr909--voices.jpg"], ["SEQUENCER", "images/tour/synth-gr909--sequencer.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: GR-909">
+          <div class="tour-img"><img src="images/tour/synth-gr909--voices.jpg" alt="GUR GR-909 screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
+          <figcaption><strong data-i18n="tour.synth-gr909.h">GR-909</strong><span data-i18n="tour.synth-gr909.p">An 11-instrument hybrid drum machine with bass-drum attack and bend, and tune, decay and tone on every voice. VOICES and SEQUENCER tabs, on the same grid as the GR-808.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: BASS">
+          <div class="tour-img"><img src="images/tour/synth-bass.jpg" alt="GUR BASS screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-bass.h">BASS</strong><span data-i18n="tour.synth-bass.p">A 3-oscillator analog bass with spread, sub and drift into a ladder filter with its own envelope, plus glide, punch and velocity.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["SOUND", "images/tour/synth-teabag--sound.jpg"], ["SEQ", "images/tour/synth-teabag--seq.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: TEABAG 303">
+          <div class="tour-img"><img src="images/tour/synth-teabag--sound.jpg" alt="GUR TEABAG 303 screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
+          <figcaption><strong data-i18n="tour.synth-teabag.h">TEABAG 303</strong><span data-i18n="tour.synth-teabag.p">A computer-controlled transistor bass line for acid: cutoff, resonance, env mod, decay and accent, with slide, attack and drift. The SEQ tab is a classic pattern-write page: 16 steps with note, up and down, accent, slide and tie, written from a one-octave keyboard.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICE", "images/tour/synth-lead--voice.jpg"], ["MOD", "images/tour/synth-lead--mod.jpg"], ["SEQ", "images/tour/synth-lead--seq.jpg"], ["FX", "images/tour/synth-lead--fx.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: LEAD">
+          <div class="tour-img"><img src="images/tour/synth-lead--voice.jpg" alt="GUR LEAD screen" loading="lazy"><span class="tour-badge">4 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-lead.h">LEAD</strong><span data-i18n="tour.synth-lead.p">Two oscillators with FM, sync and mix modes, a ladder filter, vibrato and LFO, sub, noise, pulse width and ring mod. MOD, SEQ and FX pages go deeper.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PERCUSSION">
-          <div class="tour-img"><img src="images/tour/synth-perc.jpg" alt="GUR PERCUSSION screen" loading="lazy"></div>
-          <figcaption><strong data-i18n="tour.synth-perc.h">PERCUSSION</strong><span data-i18n="tour.synth-perc.p">A pad engine with 16 synthesized voices and 48 sample pads, with region, reverse, choke, tempo and key sync. Load your own samples or record them straight from an input.</span></figcaption>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICE", "images/tour/synth-arp--voice.jpg"], ["MOD", "images/tour/synth-arp--mod.jpg"], ["SEQ", "images/tour/synth-arp--seq.jpg"], ["FX", "images/tour/synth-arp--fx.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: ARP">
+          <div class="tour-img"><img src="images/tour/synth-arp--voice.jpg" alt="GUR ARP screen" loading="lazy"><span class="tour-badge">4 <span data-i18n="tour.tabs">TABS</span></span></div>
+          <figcaption><strong data-i18n="tour.synth-arp.h">ARP</strong><span data-i18n="tour.synth-arp.p">A saw/PWM pluck engine with step-timed envelopes you can watch on the pluck display, a second oscillator, a ladder filter and a character section. MOD, SEQ and FX pages included.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GR-808">
-          <div class="tour-img"><img src="images/tour/synth-gr808.jpg" alt="GUR GR-808 screen" loading="lazy"></div>
-          <figcaption><strong data-i18n="tour.synth-gr808.h">GR-808</strong><span data-i18n="tour.synth-gr808.p">A 16-instrument analog rhythm machine with its own step grid. Level, tune, decay, tone and pan per instrument, plus accent, drive, analog drift, delay and reverb.</span></figcaption>
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["CHORDS", "images/tour/synth-pad--chords.jpg"], ["VOICE", "images/tour/synth-pad--voice.jpg"], ["MOD", "images/tour/synth-pad--mod.jpg"], ["SEQ", "images/tour/synth-pad--seq.jpg"], ["FX", "images/tour/synth-pad--fx.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: PAD">
+          <div class="tour-img"><img src="images/tour/synth-pad--chords.jpg" alt="GUR PAD screen" loading="lazy"><span class="tour-badge">5 <span data-i18n="tour.tabs">TABS</span></span></div>
+          <figcaption><strong data-i18n="tour.synth-pad.h">PAD</strong><span data-i18n="tour.synth-pad.p">A 6-voice wavetable cloud with motion and diffusion. The CHORDS page lays every chord on a 3D chord donut, coloured home, away and tension, with voice leading and ready progressions.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GR-909">
-          <div class="tour-img"><img src="images/tour/synth-gr909.jpg" alt="GUR GR-909 screen" loading="lazy"></div>
-          <figcaption><strong data-i18n="tour.synth-gr909.h">GR-909</strong><span data-i18n="tour.synth-gr909.p">An 11-instrument hybrid drum machine on the same grid, with bass-drum attack and bend, and tune, decay and tone on every voice.</span></figcaption>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: MODEL G">
+          <div class="tour-img"><img src="images/tour/synth-modelg.jpg" alt="GUR MODEL G screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-modelg.h">MODEL G</strong><span data-i18n="tour.synth-modelg.p">Three oscillators, a mixer, a ladder filter and a loudness contour in a vintage monophonic layout. Part of the Classics pack.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GUNO">
+          <div class="tour-img"><img src="images/tour/synth-guno.jpg" alt="GUR GUNO screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-guno.h">GUNO</strong><span data-i18n="tour.synth-guno.p">A polyphonic DCO synth on sliders: LFO, DCO, high-pass, VCF, envelope and the classic chorus. Part of the Classics pack.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PRO-V">
+          <div class="tour-img"><img src="images/tour/synth-prov.jpg" alt="GUR PRO-V screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-prov.h">PRO-V</strong><span data-i18n="tour.synth-prov.p">A polyphonic analog-style synth with POLY-MOD, two oscillators, filter and amplifier envelopes and a poly or unison mode. Part of the Classics pack.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GH-101">
+          <div class="tour-img"><img src="images/tour/synth-gh101.jpg" alt="GUR GH-101 screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.synth-gh101.h">GH-101</strong><span data-i18n="tour.synth-gh101.p">A one-oscillator monosynth on sliders: modulator, VCO with sub, source mixer, VCF, envelope and portamento, with a gate control for ties and legato.</span></figcaption>
         </figure>
       </div>
     </div>
@@ -218,6 +255,61 @@
           <figcaption><strong data-i18n="tour.livefx-panel.h">LIVEFX (F5)</strong><span data-i18n="tour.livefx-panel.p">Eleven throw effects with an XY macro pad, HOLD, and beat lengths from 4 bars down to 1/32.</span></figcaption>
         </figure>
       </div>
+      <p class="tour-note tour-note--sub" data-i18n="tour.fx.inserts">INSERT EFFECTS: 13 inserts, up to 8 per channel in the PRO MIXER, each with its own presets, A/B, undo and automation.</p>
+      <div class="tour-grid tour-grid--inserts">
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: COMP">
+          <div class="tour-img"><img src="images/tour/insert-comp.jpg" alt="GUR COMP screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-comp.h">COMP</strong><span data-i18n="tour.insert-comp.p">Compressor with threshold, ratio, knee, auto-release, sidechain high-pass, character and mix, with a gain-reduction meter.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LIMIT">
+          <div class="tour-img"><img src="images/tour/insert-limit.jpg" alt="GUR LIMIT screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-limit.h">LIMIT</strong><span data-i18n="tour.insert-limit.p">Limiter with auto-release, stereo link, soft knee, true-peak mode and a gain-reduction history.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: CRUSH">
+          <div class="tour-img"><img src="images/tour/insert-crush.jpg" alt="GUR CRUSH screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-crush.h">CRUSH</strong><span data-i18n="tour.insert-crush.p">Bit depth, downsampling and jitter, then drive and tone to colour it.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: TRANS">
+          <div class="tour-img"><img src="images/tour/insert-trans.jpg" alt="GUR TRANS screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-trans.h">TRANS</strong><span data-i18n="tour.insert-trans.p">Trance gate: synced rate, depth and duty, with shape, swing, patterns and stereo phase.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: FLANG">
+          <div class="tour-img"><img src="images/tour/insert-flang.jpg" alt="GUR FLANG screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-flang.h">FLANG</strong><span data-i18n="tour.insert-flang.p">Flanger with a synced or free sweep, comb feedback with polarity, stereo phase, shape and tone.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PHASER">
+          <div class="tour-img"><img src="images/tour/insert-phaser.jpg" alt="GUR PHASER screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-phaser.h">PHASER</strong><span data-i18n="tour.insert-phaser.p">Synced sweep, adjustable stage count, centre and feedback, with stereo phase.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: CHORUS">
+          <div class="tour-img"><img src="images/tour/insert-chorus.jpg" alt="GUR CHORUS screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-chorus.h">CHORUS</strong><span data-i18n="tour.insert-chorus.p">Multi-voice chorus with tempo sync, drift, tone and stereo width.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: DELAY">
+          <div class="tour-img"><img src="images/tour/insert-delay.jpg" alt="GUR DELAY screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-delay.h">DELAY</strong><span data-i18n="tour.insert-delay.p">Synced or free time with offset, feedback, width and modulation, a loop filter with saturation, and ducking.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: P-PONG">
+          <div class="tour-img"><img src="images/tour/insert-ppong.jpg" alt="GUR P-PONG screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-ppong.h">P-PONG</strong><span data-i18n="tour.insert-ppong.p">Stereo ping-pong delay with the same loop filter, saturation and ducking.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ECHO">
+          <div class="tour-img"><img src="images/tour/insert-echo.jpg" alt="GUR ECHO screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-echo.h">ECHO</strong><span data-i18n="tour.insert-echo.p">Synced echo with feedback, tone, width, high-pass and ducking.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: SPRING">
+          <div class="tour-img"><img src="images/tour/insert-spring.jpg" alt="GUR SPRING screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-spring.h">SPRING</strong><span data-i18n="tour.insert-spring.p">Spring reverb tank: decay, tension, spring count, drive and splash.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PLATE">
+          <div class="tour-img"><img src="images/tour/insert-plate.jpg" alt="GUR PLATE screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-plate.h">PLATE</strong><span data-i18n="tour.insert-plate.p">Plate reverb with decay, size, tension, damping, modulation, pre-delay and band filters.</span></figcaption>
+        </figure>
+        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ROOM">
+          <div class="tour-img"><img src="images/tour/insert-room.jpg" alt="GUR ROOM screen" loading="lazy"></div>
+          <figcaption><strong data-i18n="tour.insert-room.h">ROOM</strong><span data-i18n="tour.insert-room.p">Room reverb with size, early/late balance, distance, diffusion and absorption.</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -228,6 +320,7 @@
     <button class="lb-nav lb-prev" aria-label="Previous screenshot">‹</button>
     <button class="lb-nav lb-next" aria-label="Next screenshot">›</button>
     <figure class="lb-stage">
+      <div class="lb-tabs" id="lbTabs" role="tablist" aria-label="Editor pages" hidden></div>
       <img id="lbImg" src="" alt="">
       <figcaption id="lbCap"></figcaption>
     </figure>

@@ -198,11 +198,14 @@ function initSynthFullscreen() {
    Each .shot figure has data-lightbox. Click / Enter / Space opens it;
    ← / → cycle within the shot's group (the closest [data-lb-group], so the
    teaser grid and each tour tab cycle separately); click stage or × closes.
-   The caption is read when the lightbox opens, so it follows the language. */
+   The caption is read when the lightbox opens, so it follows the language.
+   A shot with data-tabs='[["VOICE","img.jpg"],...]' gets a tab strip above
+   the image (an editor's pages); click a tab or press 1-9 to switch. */
 function initLightbox() {
   const lb     = document.getElementById('lightbox');
   const lbImg  = document.getElementById('lbImg');
   const lbCap  = document.getElementById('lbCap');
+  const lbTabs = document.getElementById('lbTabs');
   if (!lb || !lbImg || !lbCap) return;
 
   const all = Array.from(document.querySelectorAll('.shot[data-lightbox]'));
@@ -210,6 +213,33 @@ function initLightbox() {
 
   let group = [];
   let current = -1;
+  let tabList = [];
+
+  function selectTab(t) {
+    if (!tabList.length || t < 0 || t >= tabList.length) return;
+    lbImg.src = tabList[t][1];
+    if (!lbTabs) return;
+    Array.from(lbTabs.children).forEach((b, i) => {
+      b.setAttribute('aria-selected', i === t ? 'true' : 'false');
+      b.tabIndex = i === t ? 0 : -1;
+    });
+  }
+  function buildTabs(el) {
+    tabList = [];
+    try { tabList = el.dataset.tabs ? JSON.parse(el.dataset.tabs) : []; } catch (_) { tabList = []; }
+    if (!lbTabs) return;
+    lbTabs.textContent = '';
+    lbTabs.hidden = tabList.length < 2;
+    tabList.forEach(([label], i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lb-tab';
+      b.setAttribute('role', 'tab');
+      b.textContent = label;
+      b.addEventListener('click', e => { e.stopPropagation(); selectTab(i); });
+      lbTabs.appendChild(b);
+    });
+  }
 
   function captionOf(el) {
     const cap = el.querySelector('figcaption');
@@ -224,6 +254,8 @@ function initLightbox() {
     const img = el.querySelector('img');
     lbImg.src = img.getAttribute('src');
     lbImg.alt = img.getAttribute('alt') || '';
+    buildTabs(el);
+    selectTab(0);
     lbCap.textContent = captionOf(el);
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -267,6 +299,7 @@ function initLightbox() {
     if (e.key === 'Escape')      close();
     else if (e.key === 'ArrowLeft')  next(-1);
     else if (e.key === 'ArrowRight') next( 1);
+    else if (/^[1-9]$/.test(e.key)) selectTab(Number(e.key) - 1);
   });
 }
 
