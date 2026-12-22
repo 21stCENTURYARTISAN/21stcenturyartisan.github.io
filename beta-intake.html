@@ -77,13 +77,22 @@
   button:active{transform:translateY(1px)}
   .foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
   .hp{position:absolute;left:-9999px}
+  ::placeholder{color:var(--muted);opacity:1}
+  fieldset.field{border:0;margin:0 0 16px;padding:0;min-width:0}
+  fieldset.field:last-child{margin-bottom:0}
+  legend{display:block;padding:0;font-size:14px;font-weight:600;margin:0 0 7px}
+  .opt:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,215,212,.14)}
+  .err{color:var(--danger);font-size:13.5px;font-weight:600;margin:8px 0 0}
+  .err[hidden]{display:none}
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="brand"><span class="dot"></span>GUR</div>
+  <main class="wrap">
+    <div class="brand"><span class="dot" aria-hidden="true"></span>GUR</div>
     <h1>Welcome to the beta.</h1>
-    <p class="sub">One quick step before your direct download. Takes about 2 minutes - it helps me understand your setup and makes your feedback count.</p>
+    <p class="sub">One quick step before your direct download. Takes about 2 minutes - it helps me understand your setup and makes your feedback count. Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
 
     <form action="https://formsubmit.co/contact@21stcenturyartisan.com" method="POST">
       <!-- FormSubmit config -->
@@ -93,26 +102,26 @@
       <!-- After submit, land on the neon thank-you page. -->
       <input type="hidden" name="_next" value="https://21stcenturyartisan.github.io/thanks.html">
       <!-- Honeypot: bots fill this, humans don't -->
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <div class="card">
         <h2>The essentials</h2>
         <div class="field">
-          <label>Your name <span class="req">*</span></label>
-          <input type="text" name="Name" required placeholder="First name is fine">
+          <label for="f-name">Your name <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="f-name" name="Name" autocomplete="name" required placeholder="First name is fine">
         </div>
         <div class="field">
-          <label>Email <span class="req">*</span></label>
-          <div class="hint">Used only for beta communication and download follow-up.</div>
-          <input type="email" name="email" required placeholder="you@email.com">
+          <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+          <div class="hint" id="h-email">Used only for beta communication and download follow-up.</div>
+          <input type="email" id="f-email" name="email" autocomplete="email" aria-describedby="h-email" required placeholder="you@email.com">
         </div>
       </div>
 
       <div class="card">
         <h2>About you</h2>
 
-        <div class="field">
-          <label>How did you hear about GUR? <span class="req">*</span></label>
+        <fieldset class="field">
+          <legend>How did you hear about GUR? <span class="req" aria-hidden="true">*</span></legend>
           <div class="opts">
             <label class="opt"><input type="radio" name="Heard about us" value="Instagram" required> Instagram</label>
             <label class="opt"><input type="radio" name="Heard about us" value="YouTube"> YouTube</label>
@@ -121,11 +130,11 @@
             <label class="opt"><input type="radio" name="Heard about us" value="Reddit / forum"> Reddit / forum</label>
             <label class="opt"><input type="radio" name="Heard about us" value="Other"> Other</label>
           </div>
-        </div>
+        </fieldset>
 
-        <div class="field">
-          <label>What's your background? <span class="req">*</span></label>
-          <div class="hint">Tick all that apply - "all of the above" is a great answer.</div>
+        <fieldset class="field" aria-describedby="h-bg e-bg">
+          <legend>What's your background? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
+          <div class="hint" id="h-bg">Tick all that apply - "all of the above" is a great answer.</div>
           <div class="opts row">
             <label class="opt"><input type="checkbox" name="Background" value="Music"> Music</label>
             <label class="opt"><input type="checkbox" name="Background" value="Production"> Production</label>
@@ -133,35 +142,36 @@
             <label class="opt"><input type="checkbox" name="Background" value="Live performance"> Live performance</label>
             <label class="opt"><input type="checkbox" name="Background" value="Other"> Other</label>
           </div>
-        </div>
+          <p class="err" id="e-bg" role="alert" hidden>Please tick at least one background.</p>
+        </fieldset>
 
-        <div class="field">
-          <label>What do you mainly want to use GUR for?</label>
+        <fieldset class="field">
+          <legend>What do you mainly want to use GUR for?</legend>
           <div class="opts">
             <label class="opt"><input type="radio" name="Main use" value="Live performance"> Live performance</label>
             <label class="opt"><input type="radio" name="Main use" value="Studio production"> Studio production</label>
             <label class="opt"><input type="radio" name="Main use" value="Jamming / fun"> Jamming / fun</label>
             <label class="opt"><input type="radio" name="Main use" value="Other"> Other</label>
           </div>
-        </div>
+        </fieldset>
 
-        <div class="field">
-          <label>Your experience level, roughly?</label>
+        <fieldset class="field">
+          <legend>Your experience level, roughly?</legend>
           <div class="opts row">
             <label class="opt"><input type="radio" name="Experience" value="Just starting"> Just starting</label>
             <label class="opt"><input type="radio" name="Experience" value="Hobbyist"> Hobbyist</label>
             <label class="opt"><input type="radio" name="Experience" value="Gigging"> Gigging</label>
             <label class="opt"><input type="radio" name="Experience" value="Pro"> Pro</label>
           </div>
-        </div>
+        </fieldset>
       </div>
 
       <div class="card">
         <h2>Your setup</h2>
 
-        <div class="field">
-          <label>What operating system(s) do you use? <span class="req">*</span></label>
-          <div class="hint">Tick all that apply - you can choose both Windows and macOS.</div>
+        <fieldset class="field" aria-describedby="h-os e-os">
+          <legend>What operating system(s) do you use? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
+          <div class="hint" id="h-os">Tick all that apply - you can choose both Windows and macOS.</div>
           <div class="opts row">
             <label class="opt"><input type="checkbox" name="OS" value="Windows 11"> Windows 11</label>
             <label class="opt"><input type="checkbox" name="OS" value="Windows 10"> Windows 10</label>
@@ -169,18 +179,19 @@
             <label class="opt"><input type="checkbox" name="OS" value="Other"> Other</label>
           </div>
           <div class="note">GUR runs on <strong>Windows and macOS</strong> - this just helps me send you the right build.</div>
+          <p class="err" id="e-os" role="alert" hidden>Please pick at least one operating system.</p>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-gear">Do you use any MIDI controllers or DJ gear?</label>
+          <div class="hint" id="h-gear">e.g. Traktor S2 / S4, Pioneer DDJ, a keyboard... GUR maps to controllers, so this matters.</div>
+          <input type="text" id="f-gear" aria-describedby="h-gear" name="Controllers / gear" placeholder="Or type 'none' - laptop-only is totally fine">
         </div>
 
         <div class="field">
-          <label>Do you use any MIDI controllers or DJ gear?</label>
-          <div class="hint">e.g. Traktor S2 / S4, Pioneer DDJ, a keyboard... GUR maps to controllers, so this matters.</div>
-          <input type="text" name="Controllers / gear" placeholder="Or type 'none' - laptop-only is totally fine">
-        </div>
-
-        <div class="field">
-          <label>What do you currently use to produce or perform?</label>
-          <div class="hint">DAW, other DJ / live software, hardware...</div>
-          <input type="text" name="Current tools" placeholder="e.g. Ableton, Traktor, Serato, hardware...">
+          <label for="f-tools">What do you currently use to produce or perform?</label>
+          <div class="hint" id="h-tools">DAW, other DJ / live software, hardware...</div>
+          <input type="text" id="f-tools" aria-describedby="h-tools" name="Current tools" placeholder="e.g. Ableton, Traktor, Serato, hardware...">
         </div>
       </div>
 
@@ -188,33 +199,33 @@
         <h2>The fun part</h2>
 
         <div class="field">
-          <label>Anything else you're up to creatively?</label>
-          <div class="hint">A project, a band, an event, a label - I'm curious.</div>
-          <textarea name="Other projects" placeholder="Optional"></textarea>
+          <label for="f-projects">Anything else you're up to creatively?</label>
+          <div class="hint" id="h-projects">A project, a band, an event, a label - I'm curious.</div>
+          <textarea id="f-projects" aria-describedby="h-projects" name="Other projects" placeholder="Optional"></textarea>
         </div>
 
         <div class="field">
-          <label>Do you make content? Drop your handle.</label>
-          <div class="hint">YouTube, Instagram, Twitch, TikTok - I'd love to see what you make.</div>
-          <input type="text" name="Socials / content" placeholder="@yourhandle (optional)">
+          <label for="f-socials">Do you make content? Drop your handle.</label>
+          <div class="hint" id="h-socials">YouTube, Instagram, Twitch, TikTok - I'd love to see what you make.</div>
+          <input type="text" id="f-socials" aria-describedby="h-socials" name="Socials / content" placeholder="@yourhandle (optional)">
         </div>
 
         <div class="field">
-          <label>What made GUR catch your eye?</label>
-          <textarea name="Why GUR" placeholder="What are you hoping it does for you? (optional)"></textarea>
+          <label for="f-why">What made GUR catch your eye?</label>
+          <textarea id="f-why" name="Why GUR" placeholder="What are you hoping it does for you? (optional)"></textarea>
         </div>
       </div>
 
       <div class="card">
         <h2>One last thing</h2>
-        <div class="field">
-          <label>Beta means rough edges. Are you up for reporting bugs and sharing honest feedback? <span class="req">*</span></label>
-          <div class="hint">That's the whole point of this round - your feedback shapes the release.</div>
+        <fieldset class="field" aria-describedby="h-fb">
+          <legend>Beta means rough edges. Are you up for reporting bugs and sharing honest feedback? <span class="req" aria-hidden="true">*</span></legend>
+          <div class="hint" id="h-fb">That's the whole point of this round - your feedback shapes the release.</div>
           <div class="opts row">
             <label class="opt"><input type="radio" name="Feedback OK" value="Yes, count me in" required> Yes, count me in</label>
             <label class="opt"><input type="radio" name="Feedback OK" value="I'll try when I can"> I'll try when I can</label>
           </div>
-        </div>
+        </fieldset>
       </div>
 
       <button type="submit">Send &amp; download GUR</button>
@@ -224,7 +235,7 @@
         GUR - DJ Live Sequencer Workstation - 21st Century Artisan
       </div>
     </form>
-  </div>
+  </main>
   <script>
     // Label every submission by device so mobile/tablet applications stand out
     // in the owner notification. Do not use FormSubmit's _autoresponse here:
@@ -246,12 +257,27 @@
       }
     }());
 
+    // Clear a group's message as soon as a box in it is ticked.
+    document.querySelectorAll('input[name="Background"], input[name="OS"]').forEach(function (box) {
+      box.addEventListener('change', function () {
+        var id = box.name === 'OS' ? 'e-os' : 'e-bg';
+        if (document.querySelectorAll('input[name="' + box.name + '"]:checked').length) document.getElementById(id).hidden = true;
+      });
+    });
+
     // Require at least one OS checkbox (HTML can't group-require checkboxes).
     document.querySelector('form').addEventListener('submit', function (e) {
-      var os = document.querySelectorAll('input[name="OS"]:checked');
-      if (os.length === 0) {
+      // Checkbox groups can't be marked required in HTML, so check them here and
+      // show an inline message (announced by role="alert") instead of alert().
+      var firstBad = null;
+      [['Background', 'e-bg'], ['OS', 'e-os']].forEach(function (g) {
+        var ok = document.querySelectorAll('input[name="' + g[0] + '"]:checked').length > 0;
+        document.getElementById(g[1]).hidden = ok;
+        if (!ok && !firstBad) firstBad = document.querySelector('input[name="' + g[0] + '"]');
+      });
+      if (firstBad) {
         e.preventDefault();
-        alert('Please pick at least one operating system.');
+        firstBad.focus();
         return;
       }
 

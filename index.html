@@ -11,13 +11,14 @@
   <meta property="og:description" content="15 instruments, 8 live channels, four decks, stems, insert FX, LiveFX, VST3 plugin hosting and MIDI mapping. Standalone or VST3. By 21st Century Artisan.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.21stcenturyartisan.com/">
-  <meta property="og:image" content="https://www.21stcenturyartisan.com/images/gur-live.png">
+  <meta property="og:image" content="https://www.21stcenturyartisan.com/images/tour/live-sequencer.jpg">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261206a">
+  <link rel="stylesheet" href="css/style.css?v=20261223d">
+  <link rel="stylesheet" href="css/play.css?v=20261223b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -25,7 +26,7 @@
     "name": "GUR",
     "alternateName": "GUR - DJ Live Sequencer Workstation",
     "url": "https://www.21stcenturyartisan.com/",
-    "image": "https://www.21stcenturyartisan.com/images/gur-live.png",
+    "image": "https://www.21stcenturyartisan.com/images/tour/live-sequencer.jpg",
     "applicationCategory": "MultimediaApplication",
     "applicationSubCategory": "DJ and live performance software",
     "operatingSystem": "Windows 10, Windows 11, macOS",
@@ -54,6 +55,7 @@
   </script>
 </head>
 <body data-page="index">
+<a class="skip-link" href="#top" data-i18n="a11y.skip">Skip to main content</a>
 
 <!-- HEADER -->
 <header class="site-header">
@@ -61,7 +63,7 @@
     <img src="images/logo.png" alt="21st Century Artisan" class="brand-mark">
     <span class="brand-name">21st Century Artisan</span>
   </a>
-  <nav class="header-nav">
+  <nav class="header-nav" aria-label="Main" data-i18n-attr="aria-label:a11y.nav">
     <a href="#try"      class="header-link" data-i18n="nav.try">Try It</a>
     <a href="#inside"   class="header-link" data-i18n="nav.inside">Inside</a>
     <a href="#fx"       class="header-link" data-i18n="nav.fx">FX</a>
@@ -70,12 +72,12 @@
     <a href="#pricing"  class="header-link" data-i18n="nav.pricing">Pricing</a>
     <a href="academy.html" class="header-link" data-i18n="nav.academy">Academy</a>
     <a href="#about"    class="header-link" data-i18n="nav.about">About</a>
-    <div class="lang-switch" role="group" aria-label="Language">
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:a11y.lang">
       <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="he" lang="he" aria-pressed="false">עב</button>
     </div>
     <a href="https://www.instagram.com/21stcenturyartisan/" target="_blank" rel="noopener" class="header-ig" aria-label="Instagram">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
         <rect x="3" y="3" width="18" height="18" rx="5"/>
         <circle cx="12" cy="12" r="4"/>
         <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>
@@ -84,7 +86,7 @@
   </nav>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
   <!-- HERO -->
   <section class="hero">
@@ -106,40 +108,60 @@
       <span data-i18n="hero.pricenote">$129.99 from January 1. Buy during your 30-day trial and the 3 classic synths are yours free.</span><br>
       <a class="hero-demo-link" href="#try" data-i18n="hero.demolink">or hear it in your browser first</a>
     </p>
-  </section>
 
-  <!-- SCREENSHOTS - teaser of the native JUCE app -->
-  <section id="shots" class="shots-section">
-    <div class="section-head">
-      <h2 data-i18n="shots.h2">THE NATIVE APP</h2>
-      <p data-i18n="shots.p">A glance. Standalone Windows / macOS, low-latency, ASIO + MIDI.</p>
+    <!-- PLAYABLE SEQUENCER: runs from page load with the MASTER muted; js/play.js. Write the
+         welcome beat at index.html?beat=edit -->
+    <div id="playBox" class="play-box" hidden>
+      <div class="play-master">
+        <p class="play-hint" role="status"><span data-when="muted" data-i18n="play.hint">The beat is already playing, but the sound is muted. Switch the master on to hear it.</span><span data-when="sound" data-i18n="play.hint2">You are live. Change the steps and make the beat yours.</span></p>
+        <button id="playMaster" class="play-switch" type="button" role="switch" aria-checked="false" aria-label="Master sound" data-i18n-attr="aria-label:play.master"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span data-when="muted" data-i18n="play.muted">MUTED</span><span data-when="sound" data-i18n="play.on">SOUND ON</span></button>
+      </div>
+      <div class="play-rows">
+        <div class="play-row" data-ch="kick">
+          <button class="play-ch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>KICK</button>
+          <div class="play-steps" role="group" aria-label="kick"></div>
+          <div class="play-knobs"></div>
+        </div>
+        <div class="play-row" data-ch="snare">
+          <button class="play-ch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>SNARE</button>
+          <div class="play-steps" role="group" aria-label="snare"></div>
+          <div class="play-knobs"></div>
+        </div>
+        <div class="play-row" data-ch="hats">
+          <button class="play-ch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>HATS</button>
+          <div class="play-steps" role="group" aria-label="hats"></div>
+          <div class="play-knobs"></div>
+        </div>
+        <div class="play-row" data-ch="bass">
+          <button class="play-ch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>BASS</button>
+          <div class="play-steps" role="group" aria-label="bass"></div>
+          <div class="play-knobs"></div>
+        </div>
+        <div class="play-row play-notes">
+          <p class="play-note-label"><span data-i18n="play.note">Bass step</span> <b id="playNote" dir="ltr"></b></p>
+          <div id="playKeys" class="play-keys" role="group" aria-label="Bass note" data-i18n-attr="aria-label:play.keys"></div>
+          <div class="play-oct" role="group" aria-label="Octave" data-i18n-attr="aria-label:play.oct">
+            <button id="playOctDown" type="button">OCT -</button><button id="playOctUp" type="button">OCT +</button>
+          </div>
+        </div>
+      </div>
+      <p class="play-tip" data-i18n="play.tip">Click a bass note, then a key, to change its pitch. Click a hat again to open it. Drag the knobs up or down.</p>
+      <div class="play-bar">
+        <button id="playToggle" class="gur-btn gur-btn--ghost" type="button"><span data-when="playing" data-i18n="play.stop">STOP</span><span data-when="stopped" data-i18n="play.play">PLAY</span></button>
+        <button id="playReset" class="gur-btn gur-btn--ghost" type="button" data-i18n="play.reset">RESET BEAT</button>
+        <label class="play-tempo"><span data-i18n="play.tempo">Tempo</span><input id="playTempo" type="range" min="80" max="170" step="1" dir="ltr"><output id="playTempoOut" for="playTempo"></output></label>
+      </div>
+      <!-- Owner only (?beat=edit), so English only. -->
+      <div id="playEdit" class="play-edit" dir="ltr" hidden>
+        <p>Editing the welcome beat. Click a step to cycle it: on, accent, off (hats also: open, open accent). On a bass note, the first click picks it; change its pitch with the keys below, the mouse wheel, or up / down. Knobs are saved with the beat. Your draft is saved in this browser.</p>
+        <div class="play-bar">
+          <label class="play-tempo">Swing<input id="playSwing" type="range" min="0" max="50" step="1"></label>
+          <button id="playCopy" class="gur-btn gur-btn--primary" type="button">COPY BEAT</button>
+        </div>
+        <pre id="playCode"></pre>
+      </div>
     </div>
-    <div class="shots-grid">
-      <figure class="shot" data-lightbox="0" tabindex="0" role="button" aria-label="Open larger view of LIVE mode screenshot">
-        <img src="images/gur-live.png" alt="GUR live mode - mixer and live sequencer" loading="lazy">
-        <figcaption data-i18n="shots.c0">LIVE MODE - the mixer and sequencer</figcaption>
-      </figure>
-      <figure class="shot" data-lightbox="1" tabindex="0" role="button" aria-label="Open larger view of LiveFX and performance panel screenshot">
-        <img src="images/gur-master-fx.png" alt="GUR master dynamics, channel FX engines and LiveFX performance panel" loading="lazy">
-        <figcaption data-i18n="shots.c1">LIVEFX + MASTER - dynamics, channel FX engines + performance panel</figcaption>
-      </figure>
-      <figure class="shot" data-lightbox="2" tabindex="0" role="button" aria-label="Open larger view of MIDI mapping screenshot">
-        <img src="images/gur-midi-map.png" alt="GUR MIDI mapping dialog with per-device controller profiles" loading="lazy">
-        <figcaption data-i18n="shots.c2">MIDI MAPPING - table-driven MIDI Learn, per-device profiles</figcaption>
-      </figure>
-      <figure class="shot" data-lightbox="3" tabindex="0" role="button" aria-label="Open larger view of DJ library screenshot">
-        <img src="images/gur-dj-library.png" alt="GUR DJ mixer with the built-in collection and playlists" loading="lazy">
-        <figcaption data-i18n="shots.c3">DJ LIBRARY - collection, playlists + analysed overviews</figcaption>
-      </figure>
-      <figure class="shot" data-lightbox="4" tabindex="0" role="button" aria-label="Open larger view of performance waveform screenshot">
-        <img src="images/gur-performance.png" alt="GUR performance view - dual track-deck waveforms over decks and library" loading="lazy">
-        <figcaption data-i18n="shots.c4">PERFORMANCE - dual track-deck waveforms, decks + library</figcaption>
-      </figure>
-      <figure class="shot" data-lightbox="5" tabindex="0" role="button" aria-label="Open larger view of track-deck waveform screenshot">
-        <img src="images/gur-dj-waveforms.png" alt="GUR waveform band with track decks and the sequencer" loading="lazy">
-        <figcaption data-i18n="shots.c5">WAVEFORMS - track decks, beatgrids + sequencer</figcaption>
-      </figure>
-    </div>
+    <button id="playFloat" class="play-float" type="button" role="switch" aria-checked="false" aria-label="Master sound" data-i18n-attr="aria-label:play.master" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span class="play-float-text" data-i18n="play.float">Sound is muted. Tap to unmute</span></button>
   </section>
 
   <!-- TOUR - every screen with an explanation. Tabs switch panels; each panel is
@@ -150,22 +172,22 @@
       <h2 data-i18n="tour.h2">EVERY SCREEN, EXPLAINED</h2>
       <p data-i18n="tour.p">Real screenshots from the app. Click any screen to see it full size.</p>
     </div>
-    <div class="tour-tabs" role="tablist" aria-label="Screens">
+    <div class="tour-tabs" role="tablist" aria-label="Screens" data-i18n-attr="aria-label:a11y.tourtabs">
       <button class="tour-tab" type="button" role="tab" id="tourtab-seq" aria-controls="tour-seq" aria-selected="true" data-i18n="tour.tab.seq">SEQUENCING</button>
       <button class="tour-tab" type="button" role="tab" id="tourtab-inst" aria-controls="tour-inst" aria-selected="false" data-i18n="tour.tab.inst">INSTRUMENTS</button>
       <button class="tour-tab" type="button" role="tab" id="tourtab-fx" aria-controls="tour-fx" aria-selected="false" data-i18n="tour.tab.fx">MIXER + EFFECTS</button>
     </div>
     <div class="tour-panel" id="tour-seq" role="tabpanel" aria-labelledby="tourtab-seq" data-lb-group="seq">
       <div class="tour-grid tour-grid--2">
-        <figure class="shot tour-shot tour-shot--wide" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LIVE MODE">
+        <figure class="shot tour-shot tour-shot--wide" data-lightbox>
           <div class="tour-img"><img src="images/tour/live-sequencer.jpg" alt="GUR LIVE MODE screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.live-sequencer.h">LIVE MODE</strong><span data-i18n="tour.live-sequencer.p">Eight channels, each with its own engine, mixer strip and step row. Drum rows run on a 32-step grid with per-step accents and modulation; melodic rows can switch to a piano-roll lane. Eight patterns per project, one click apart.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ANY ENGINE, ANY SLOT">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/engine-menu.jpg" alt="GUR ANY ENGINE, ANY SLOT screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.engine-menu.h">ANY ENGINE, ANY SLOT</strong><span data-i18n="tour.engine-menu.p">Click a channel&#x27;s name to swap its engine: the drums, GUR&#x27;s own synths, the classics and drum machines, or one of your own VST3 instruments.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PIANO ROLL">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/piano-roll.jpg" alt="GUR PIANO ROLL screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.piano-roll.h">PIANO ROLL</strong><span data-i18n="tour.piano-roll.p">Up to 256 bars per channel. Velocity and probability rows, automation lanes, ghost notes, scale or chromatic view, per-note pitch, amp and filter curves (EXPR), and save/load for single parts.</span></figcaption>
         </figure>
@@ -174,63 +196,63 @@
     <div class="tour-panel" id="tour-inst" role="tabpanel" aria-labelledby="tourtab-inst" data-lb-group="inst" hidden>
       <p class="tour-note" data-i18n="tour.inst.note">All 15 instruments. Every editor shares one preset bar: factory and user presets, A/B compare, randomize, init, undo, redo, copy and paste. Open a screen and use the tabs above it to flip through its pages.</p>
       <div class="tour-grid">
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: KICK">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-kick.jpg" alt="GUR KICK screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-kick.h">KICK</strong><span data-i18n="tour.synth-kick.p">Body and transient shaping: pitch, decay and sub for the body, click and tone for the attack, a low EQ, then drive, distortion and send knobs.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: SNARE">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-snare.jpg" alt="GUR SNARE screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-snare.h">SNARE</strong><span data-i18n="tour.synth-snare.p">Body plus noise shaping: pitch, decay and humanize, an EQ band, then drive, distortion, reverb and delay.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: HATS">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-hats.jpg" alt="GUR HATS screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-hats.h">HATS</strong><span data-i18n="tour.synth-hats.p">A closed and open cymbal lab: pitch, spectrum and crush, separate closed and open decays, high-pass EQ, stereo width and pan.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["SAMPLES", "images/tour/synth-perc--samples.jpg"], ["SYNTH PADS", "images/tour/synth-perc--synth.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: PERCUSSION">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["SAMPLES", "images/tour/synth-perc--samples.jpg"], ["SYNTH PADS", "images/tour/synth-perc--synth.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-perc--samples.jpg" alt="GUR PERCUSSION screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-perc.h">PERCUSSION</strong><span data-i18n="tour.synth-perc.p">A pad engine with 16 synthesized voices and 48 sample pads, with region, reverse, choke, tempo and key sync. Load your own samples, trim them in the waveform editor, or record them straight from an input.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICES", "images/tour/synth-gr808--voices.jpg"], ["SEQUENCER", "images/tour/synth-gr808--sequencer.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: GR-808">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICES", "images/tour/synth-gr808--voices.jpg"], ["SEQUENCER", "images/tour/synth-gr808--sequencer.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-gr808--voices.jpg" alt="GUR GR-808 screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-gr808.h">GR-808</strong><span data-i18n="tour.synth-gr808.p">A 16-instrument analog rhythm machine. VOICES holds level, tune, decay, tone and pan per instrument, plus accent, drive, analog drift, delay and reverb; SEQUENCER holds its own TR-style step grid.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICES", "images/tour/synth-gr909--voices.jpg"], ["SEQUENCER", "images/tour/synth-gr909--sequencer.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: GR-909">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICES", "images/tour/synth-gr909--voices.jpg"], ["SEQUENCER", "images/tour/synth-gr909--sequencer.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-gr909--voices.jpg" alt="GUR GR-909 screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-gr909.h">GR-909</strong><span data-i18n="tour.synth-gr909.p">An 11-instrument hybrid drum machine with bass-drum attack and bend, and tune, decay and tone on every voice. VOICES and SEQUENCER tabs, on the same grid as the GR-808.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: BASS">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-bass.jpg" alt="GUR BASS screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-bass.h">BASS</strong><span data-i18n="tour.synth-bass.p">A 3-oscillator analog bass with spread, sub and drift into a ladder filter with its own envelope, plus glide, punch and velocity.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["SOUND", "images/tour/synth-teabag--sound.jpg"], ["SEQ", "images/tour/synth-teabag--seq.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: TEABAG 303">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["SOUND", "images/tour/synth-teabag--sound.jpg"], ["SEQ", "images/tour/synth-teabag--seq.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-teabag--sound.jpg" alt="GUR TEABAG 303 screen" loading="lazy"><span class="tour-badge">2 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-teabag.h">TEABAG 303</strong><span data-i18n="tour.synth-teabag.p">A computer-controlled transistor bass line for acid: cutoff, resonance, env mod, decay and accent, with slide, attack and drift. The SEQ tab is a classic pattern-write page: 16 steps with note, up and down, accent, slide and tie, written from a one-octave keyboard.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICE", "images/tour/synth-lead--voice.jpg"], ["MOD", "images/tour/synth-lead--mod.jpg"], ["SEQ", "images/tour/synth-lead--seq.jpg"], ["FX", "images/tour/synth-lead--fx.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: LEAD">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICE", "images/tour/synth-lead--voice.jpg"], ["MOD", "images/tour/synth-lead--mod.jpg"], ["SEQ", "images/tour/synth-lead--seq.jpg"], ["FX", "images/tour/synth-lead--fx.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-lead--voice.jpg" alt="GUR LEAD screen" loading="lazy"><span class="tour-badge">4 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-lead.h">LEAD</strong><span data-i18n="tour.synth-lead.p">Two oscillators with FM, sync and mix modes, a ladder filter, vibrato and LFO, sub, noise, pulse width and ring mod. MOD, SEQ and FX pages go deeper.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICE", "images/tour/synth-arp--voice.jpg"], ["MOD", "images/tour/synth-arp--mod.jpg"], ["SEQ", "images/tour/synth-arp--seq.jpg"], ["FX", "images/tour/synth-arp--fx.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: ARP">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["VOICE", "images/tour/synth-arp--voice.jpg"], ["MOD", "images/tour/synth-arp--mod.jpg"], ["SEQ", "images/tour/synth-arp--seq.jpg"], ["FX", "images/tour/synth-arp--fx.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-arp--voice.jpg" alt="GUR ARP screen" loading="lazy"><span class="tour-badge">4 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-arp.h">ARP</strong><span data-i18n="tour.synth-arp.p">A saw/PWM pluck engine with step-timed envelopes you can watch on the pluck display, a second oscillator, a ladder filter and a character section. MOD, SEQ and FX pages included.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox data-tabs='[["CHORDS", "images/tour/synth-pad--chords.jpg"], ["VOICE", "images/tour/synth-pad--voice.jpg"], ["MOD", "images/tour/synth-pad--mod.jpg"], ["SEQ", "images/tour/synth-pad--seq.jpg"], ["FX", "images/tour/synth-pad--fx.jpg"]]' tabindex="0" role="button" aria-label="Open larger view: PAD">
+        <figure class="shot tour-shot" data-lightbox data-tabs='[["CHORDS", "images/tour/synth-pad--chords.jpg"], ["VOICE", "images/tour/synth-pad--voice.jpg"], ["MOD", "images/tour/synth-pad--mod.jpg"], ["SEQ", "images/tour/synth-pad--seq.jpg"], ["FX", "images/tour/synth-pad--fx.jpg"]]'>
           <div class="tour-img"><img src="images/tour/synth-pad--chords.jpg" alt="GUR PAD screen" loading="lazy"><span class="tour-badge">5 <span data-i18n="tour.tabs">TABS</span></span></div>
           <figcaption><strong data-i18n="tour.synth-pad.h">PAD</strong><span data-i18n="tour.synth-pad.p">A 6-voice wavetable cloud with motion and diffusion. The CHORDS page lays every chord on a 3D chord donut, coloured home, away and tension, with voice leading and ready progressions.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: MODEL G">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-modelg.jpg" alt="GUR MODEL G screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-modelg.h">MODEL G</strong><span data-i18n="tour.synth-modelg.p">Three oscillators, a mixer, a ladder filter and a loudness contour in a vintage monophonic layout. Part of the Classics pack.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GUNO">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-guno.jpg" alt="GUR GUNO screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-guno.h">GUNO</strong><span data-i18n="tour.synth-guno.p">A polyphonic DCO synth on sliders: LFO, DCO, high-pass, VCF, envelope and the classic chorus. Part of the Classics pack.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PRO-V">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-prov.jpg" alt="GUR PRO-V screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-prov.h">PRO-V</strong><span data-i18n="tour.synth-prov.p">A polyphonic analog-style synth with POLY-MOD, two oscillators, filter and amplifier envelopes and a poly or unison mode. Part of the Classics pack.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: GH-101">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/synth-gh101.jpg" alt="GUR GH-101 screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.synth-gh101.h">GH-101</strong><span data-i18n="tour.synth-gh101.p">A one-oscillator monosynth on sliders: modulator, VCO with sub, source mixer, VCF, envelope and portamento, with a gate control for ties and legato.</span></figcaption>
         </figure>
@@ -238,74 +260,74 @@
     </div>
     <div class="tour-panel" id="tour-fx" role="tabpanel" aria-labelledby="tourtab-fx" data-lb-group="fx" hidden>
       <div class="tour-grid">
-        <figure class="shot tour-shot tour-shot--wide" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PRO MIXER (F3)">
+        <figure class="shot tour-shot tour-shot--wide" data-lightbox>
           <div class="tour-img"><img src="images/tour/pro-mixer.jpg" alt="GUR PRO MIXER (F3) screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.pro-mixer.h">PRO MIXER (F3)</strong><span data-i18n="tour.pro-mixer.p">A strip for every channel: smart LOCUT, DEMUD and DYN knobs, 8 insert slots, 3-band EQ, filters, sends, pan and fader, beside a master strip with mastering presets.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: MASTER DYNAMICS (F1)">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/master-dynamics.jpg" alt="GUR MASTER DYNAMICS (F1) screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.master-dynamics.h">MASTER DYNAMICS (F1)</strong><span data-i18n="tour.master-dynamics.p">Compressor, clipper and a true-peak limiter on the master output.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: CHANNEL FX ENGINES (F2)">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/channel-fx.jpg" alt="GUR CHANNEL FX ENGINES (F2) screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.channel-fx.h">CHANNEL FX ENGINES (F2)</strong><span data-i18n="tour.channel-fx.p">The shared delay, reverb and chorus every channel sends to, with tempo sync, presets, wow, ducking and width.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LIVEFX (F5)">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/livefx-panel.jpg" alt="GUR LIVEFX (F5) screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.livefx-panel.h">LIVEFX (F5)</strong><span data-i18n="tour.livefx-panel.p">Eleven throw effects with an XY macro pad, HOLD, and beat lengths from 4 bars down to 1/32.</span></figcaption>
         </figure>
       </div>
       <p class="tour-note tour-note--sub" data-i18n="tour.fx.inserts">INSERT EFFECTS: 13 inserts, up to 8 per channel in the PRO MIXER, each with its own presets, A/B, undo and automation.</p>
       <div class="tour-grid tour-grid--inserts">
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: COMP">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-comp.jpg" alt="GUR COMP screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-comp.h">COMP</strong><span data-i18n="tour.insert-comp.p">Compressor with threshold, ratio, knee, auto-release, sidechain high-pass, character and mix, with a gain-reduction meter.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: LIMIT">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-limit.jpg" alt="GUR LIMIT screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-limit.h">LIMIT</strong><span data-i18n="tour.insert-limit.p">Limiter with auto-release, stereo link, soft knee, true-peak mode and a gain-reduction history.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: CRUSH">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-crush.jpg" alt="GUR CRUSH screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-crush.h">CRUSH</strong><span data-i18n="tour.insert-crush.p">Bit depth, downsampling and jitter, then drive and tone to colour it.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: TRANS">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-trans.jpg" alt="GUR TRANS screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-trans.h">TRANS</strong><span data-i18n="tour.insert-trans.p">Trance gate: synced rate, depth and duty, with shape, swing, patterns and stereo phase.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: FLANG">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-flang.jpg" alt="GUR FLANG screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-flang.h">FLANG</strong><span data-i18n="tour.insert-flang.p">Flanger with a synced or free sweep, comb feedback with polarity, stereo phase, shape and tone.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PHASER">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-phaser.jpg" alt="GUR PHASER screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-phaser.h">PHASER</strong><span data-i18n="tour.insert-phaser.p">Synced sweep, adjustable stage count, centre and feedback, with stereo phase.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: CHORUS">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-chorus.jpg" alt="GUR CHORUS screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-chorus.h">CHORUS</strong><span data-i18n="tour.insert-chorus.p">Multi-voice chorus with tempo sync, drift, tone and stereo width.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: DELAY">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-delay.jpg" alt="GUR DELAY screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-delay.h">DELAY</strong><span data-i18n="tour.insert-delay.p">Synced or free time with offset, feedback, width and modulation, a loop filter with saturation, and ducking.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: P-PONG">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-ppong.jpg" alt="GUR P-PONG screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-ppong.h">P-PONG</strong><span data-i18n="tour.insert-ppong.p">Stereo ping-pong delay with the same loop filter, saturation and ducking.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ECHO">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-echo.jpg" alt="GUR ECHO screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-echo.h">ECHO</strong><span data-i18n="tour.insert-echo.p">Synced echo with feedback, tone, width, high-pass and ducking.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: SPRING">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-spring.jpg" alt="GUR SPRING screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-spring.h">SPRING</strong><span data-i18n="tour.insert-spring.p">Spring reverb tank: decay, tension, spring count, drive and splash.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: PLATE">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-plate.jpg" alt="GUR PLATE screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-plate.h">PLATE</strong><span data-i18n="tour.insert-plate.p">Plate reverb with decay, size, tension, damping, modulation, pre-delay and band filters.</span></figcaption>
         </figure>
-        <figure class="shot tour-shot" data-lightbox tabindex="0" role="button" aria-label="Open larger view: ROOM">
+        <figure class="shot tour-shot" data-lightbox>
           <div class="tour-img"><img src="images/tour/insert-room.jpg" alt="GUR ROOM screen" loading="lazy"></div>
           <figcaption><strong data-i18n="tour.insert-room.h">ROOM</strong><span data-i18n="tour.insert-room.p">Room reverb with size, early/late balance, distance, diffusion and absorption.</span></figcaption>
         </figure>
@@ -315,10 +337,10 @@
 
   <!-- LIGHTBOX - fullscreen view of the screenshots. Click outside / X / Esc to close,
        arrows or click-image to flip between LIVE and DJ shots. -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
-    <button class="lb-close" aria-label="Close">×</button>
-    <button class="lb-nav lb-prev" aria-label="Previous screenshot">‹</button>
-    <button class="lb-nav lb-next" aria-label="Next screenshot">›</button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" data-i18n-attr="aria-label:lb.dialog" hidden>
+    <button class="lb-close" type="button" aria-label="Close" data-i18n-attr="aria-label:mc.close">×</button>
+    <button class="lb-nav lb-prev" type="button" aria-label="Previous screenshot" data-i18n-attr="aria-label:lb.prev">‹</button>
+    <button class="lb-nav lb-next" type="button" aria-label="Next screenshot" data-i18n-attr="aria-label:lb.next">›</button>
     <figure class="lb-stage">
       <div class="lb-tabs" id="lbTabs" role="tablist" aria-label="Editor pages" hidden></div>
       <img id="lbImg" src="" alt="">
@@ -329,9 +351,9 @@
   <!-- MAIL CHOOSER - in-page "which email app?" picker. We control it, so picking
        Gmail/Outlook opens a pre-filled compose and "Default mail app" fires mailto:.
        Populated + opened by initMailChooser() from any [data-mail-email] link. -->
-  <div class="mailchooser" id="mailChooser" role="dialog" aria-modal="true" aria-label="Choose your email app" hidden>
+  <div class="mailchooser" id="mailChooser" role="dialog" aria-modal="true" aria-label="Choose your email app" data-i18n-attr="aria-label:mc.dialog" hidden>
     <div class="mc-card">
-      <button class="mc-close" aria-label="Close" data-i18n-attr="aria-label:mc.close">×</button>
+      <button class="mc-close" type="button" aria-label="Close" data-i18n-attr="aria-label:mc.close">×</button>
       <h3 class="mc-title" data-i18n="mc.title">Open email with…</h3>
       <p class="mc-sub" id="mcTo" dir="ltr"></p>
       <div class="mc-options">
@@ -356,14 +378,14 @@
            iframe enters fullscreen. The synth's AudioContext is started by the user
            pressing PLAY inside the iframe, which counts as the user gesture. -->
       <iframe id="synthFrame"
-              src="https://21stcenturyartisan.github.io/DJLS-public/"
-              title="GUR-V1 - browser demo"
+              data-src="https://21stcenturyartisan.github.io/DJLS-public/"
+              title="GUR browser demo - interactive synth" data-i18n-attr="title:a11y.iframe"
               allow="autoplay; fullscreen; encrypted-media; clipboard-read; clipboard-write"
               allowfullscreen
               loading="lazy"></iframe>
     </div>
     <div class="try-actions">
-      <button id="synthFsBtn" class="fs-btn" type="button" aria-label="Open synth in fullscreen">
+      <button id="synthFsBtn" class="fs-btn" type="button">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 9V4h5"/><path d="M20 9V4h-5"/>
           <path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
@@ -700,7 +722,8 @@
       <p data-i18n="val.p">One one-time price for a sequencer instrument, 15 engines, four decks, stems, a pro mixer with inserts, VST3 plugin hosting, LiveFX and a VST3.</p>
     </div>
     <table class="value-table">
-      <thead><tr><th data-i18n="val.th0">Software</th><th data-i18n="val.th1">Price</th></tr></thead>
+      <caption class="visually-hidden" data-i18n="val.caption">Price comparison</caption>
+      <thead><tr><th scope="col" data-i18n="val.th0">Software</th><th scope="col" data-i18n="val.th1">Price</th></tr></thead>
       <tbody>
         <tr class="is-gur"><td>GUR DJ</td><td data-i18n="val.gur">$69.99 one-time, $129.99 from January 1</td></tr>
         <tr><td>Ableton Live 12 Standard</td><td data-i18n="val.abl">USD 349 one-time</td></tr>
@@ -832,11 +855,11 @@
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-inner">
-    <span data-i18n="footer.copy">&copy; 2026 21st Century Artisan &middot; <a href="privacy.html">Privacy</a></span>
+    <span data-i18n="footer.copy">&copy; 2026 21st Century Artisan &middot; <a href="privacy.html">Privacy</a> &middot; <a href="accessibility.html">Accessibility</a></span>
     <ul class="footer-socials">
       <li>
         <a href="https://www.instagram.com/21stcenturyartisan/" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
             <rect x="3" y="3" width="18" height="18" rx="5"/>
             <circle cx="12" cy="12" r="4"/>
             <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>
@@ -847,7 +870,8 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=20261206a"></script>
-<script src="js/main.js?v=20261206a"></script>
+<script src="js/i18n.js?v=20261223d"></script>
+<script src="js/main.js?v=20261223a"></script>
+<script src="js/play.js?v=20261223c"></script>
 </body>
 </html>

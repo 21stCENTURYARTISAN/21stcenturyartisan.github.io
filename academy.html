@@ -14,9 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20260903a">
+  <link rel="stylesheet" href="css/style.css?v=20261222a">
 </head>
 <body data-page="academy">
+<a class="skip-link" href="#top" data-i18n="a11y.skip">Skip to main content</a>
 
 <!-- HEADER - same shell as index.html; section links point back to the main page. -->
 <header class="site-header">
@@ -24,18 +25,18 @@
     <img src="images/logo.png" alt="21st Century Artisan" class="brand-mark">
     <span class="brand-name">21st Century Artisan</span>
   </a>
-  <nav class="header-nav">
+  <nav class="header-nav" aria-label="Main" data-i18n-attr="aria-label:a11y.nav">
     <a href="index.html#try"     class="header-link" data-i18n="nav.try">Try It</a>
     <a href="index.html#inside"  class="header-link" data-i18n="nav.inside">Inside</a>
     <a href="index.html#pricing" class="header-link" data-i18n="nav.pricing">Pricing</a>
     <a href="academy.html"       class="header-link is-current" data-i18n="nav.academy" aria-current="page">Academy</a>
     <a href="index.html#about"   class="header-link" data-i18n="nav.about">About</a>
-    <div class="lang-switch" role="group" aria-label="Language">
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:a11y.lang">
       <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="he" lang="he" aria-pressed="false">עב</button>
     </div>
     <a href="https://www.instagram.com/21stcenturyartisan/" target="_blank" rel="noopener" class="header-ig" aria-label="Instagram">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
         <rect x="3" y="3" width="18" height="18" rx="5"/>
         <circle cx="12" cy="12" r="4"/>
         <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>
@@ -44,7 +45,7 @@
   </nav>
 </header>
 
-<main id="top" class="academy">
+<main id="top" class="academy" tabindex="-1">
 
   <!-- HERO -->
   <section class="ac-hero">
@@ -243,16 +244,16 @@
       <p class="beta-note ac-flyer">
         <span data-i18n="ac.contact.flyer">Download the flyer:</span>
         <a href="images/academy-flyer-en.png" target="_blank" rel="noopener" data-i18n="ac.contact.flyer.en">English</a>
-        <span class="ac-sep">/</span>
+        <span class="ac-sep" aria-hidden="true">/</span>
         <a href="images/academy-flyer-he.png" target="_blank" rel="noopener" data-i18n="ac.contact.flyer.he">Hebrew</a>
       </p>
     </div>
   </section>
 
   <!-- MAIL CHOOSER - same in-page picker as index.html (initMailChooser in main.js). -->
-  <div class="mailchooser" id="mailChooser" role="dialog" aria-modal="true" aria-label="Choose your email app" hidden>
+  <div class="mailchooser" id="mailChooser" role="dialog" aria-modal="true" aria-label="Choose your email app" data-i18n-attr="aria-label:mc.dialog" hidden>
     <div class="mc-card">
-      <button class="mc-close" aria-label="Close" data-i18n-attr="aria-label:mc.close">×</button>
+      <button class="mc-close" type="button" aria-label="Close" data-i18n-attr="aria-label:mc.close">×</button>
       <h3 class="mc-title" data-i18n="mc.title">Open email with…</h3>
       <p class="mc-sub" id="mcTo" dir="ltr"></p>
       <div class="mc-options">
@@ -271,11 +272,11 @@
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-inner">
-    <span data-i18n="footer.copy">&copy; 2026 21st Century Artisan &middot; <a href="privacy.html">Privacy</a></span>
+    <span data-i18n="footer.copy">&copy; 2026 21st Century Artisan &middot; <a href="privacy.html">Privacy</a> &middot; <a href="accessibility.html">Accessibility</a></span>
     <ul class="footer-socials">
       <li>
         <a href="https://www.instagram.com/21stcenturyartisan/" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
             <rect x="3" y="3" width="18" height="18" rx="5"/>
             <circle cx="12" cy="12" r="4"/>
             <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>
@@ -286,7 +287,7 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=20260903a"></script>
-<script src="js/main.js?v=20260903a"></script>
+<script src="js/i18n.js?v=20261222a"></script>
+<script src="js/main.js?v=20261222a"></script>
 </body>
 </html>

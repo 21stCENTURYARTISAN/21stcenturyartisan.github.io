@@ -4,10 +4,28 @@ document.addEventListener('DOMContentLoaded', () => {
   // Smooth-scroll anchor behaviour is handled by `html { scroll-behavior: smooth }`.
   initLightbox();
   initTourTabs();
+  initSynthLoad();
   initSynthFullscreen();
   initCountdown();
   initMailChooser();
 });
+
+/* ─── Dialog focus trap ──────────────────────────────────────
+   Both overlays are aria-modal, so Tab must cycle inside them instead of
+   walking into the page behind (WCAG 2.4.3). */
+function trapFocus(dialog, e) {
+  if (e.key !== 'Tab' || dialog.hidden) return;
+  const items = Array.from(dialog.querySelectorAll(
+    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    .filter(el => !el.closest('[hidden]') && el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+    e.preventDefault(); first.focus();
+  }
+}
 
 /* ─── Mail chooser ───────────────────────────────────────────
    The OS "how do you want to open this?" picker can't be made to route
@@ -110,7 +128,9 @@ function initMailChooser() {
   closeBtn.addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   document.addEventListener('keydown', e => {
-    if (!modal.hidden && e.key === 'Escape') close();
+    if (modal.hidden) return;
+    if (e.key === 'Escape') close();
+    else trapFocus(modal, e);
   });
 }
 
@@ -214,10 +234,36 @@ function initLightbox() {
   let group = [];
   let current = -1;
   let tabList = [];
+  let baseAlt = '';
+
+  // The clickable part of each tile is its image area, not the whole figure:
+  // role="button" on the figure would hide the caption text from screen
+  // readers (a button's children are presentational).
+  const he = () => document.documentElement.lang === 'he';
+  const triggerOf = el => el.querySelector('[data-lb-trigger]');
+  function labelTriggers() {
+    all.forEach(el => {
+      const t = triggerOf(el);
+      if (!t) return;
+      const cap = el.querySelector('figcaption strong') || el.querySelector('figcaption');
+      const name = cap ? cap.textContent.trim() : '';
+      t.setAttribute('aria-label', (he() ? 'הגדלה: ' : 'Open larger view: ') + name);
+    });
+  }
+  all.forEach(el => {
+    const t = el.querySelector('.tour-img') || el.querySelector('img');
+    if (!t) return;
+    t.setAttribute('data-lb-trigger', '');
+    t.setAttribute('role', 'button');
+    t.tabIndex = 0;
+  });
+  labelTriggers();
+  document.addEventListener('gur:langchange', labelTriggers);
 
   function selectTab(t) {
     if (!tabList.length || t < 0 || t >= tabList.length) return;
     lbImg.src = tabList[t][1];
+    lbImg.alt = tabList.length > 1 ? baseAlt + ' - ' + tabList[t][0] : baseAlt;
     if (!lbTabs) return;
     Array.from(lbTabs.children).forEach((b, i) => {
       b.setAttribute('aria-selected', i === t ? 'true' : 'false');
@@ -253,7 +299,8 @@ function initLightbox() {
     const el  = group[current];
     const img = el.querySelector('img');
     lbImg.src = img.getAttribute('src');
-    lbImg.alt = img.getAttribute('alt') || '';
+    baseAlt = img.getAttribute('alt') || '';
+    lbImg.alt = baseAlt;
     buildTabs(el);
     selectTab(0);
     lbCap.textContent = captionOf(el);
@@ -273,14 +320,15 @@ function initLightbox() {
     lb.hidden = true;
     document.body.style.overflow = '';
     // Return focus to the shot the user opened, for keyboard users.
-    group[current]?.focus({ preventScroll: true });
+    const back = group[current];
+    (back && triggerOf(back) || back)?.focus({ preventScroll: true });
     current = -1;
   }
   function next(d) { show(current + d); }
 
   all.forEach(el => {
     el.addEventListener('click', () => open(el));
-    el.addEventListener('keydown', e => {
+    triggerOf(el)?.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el); }
     });
   });
@@ -300,6 +348,7 @@ function initLightbox() {
     else if (e.key === 'ArrowLeft')  next(-1);
     else if (e.key === 'ArrowRight') next( 1);
     else if (/^[1-9]$/.test(e.key)) selectTab(Number(e.key) - 1);
+    else trapFocus(lb, e);
   });
 }
 
@@ -330,4 +379,21 @@ function initTourTabs() {
     });
   });
   select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
+}
+
+/* ─── Browser demo: load on arrival ──────────────────────────
+   The demo calls scrollIntoView() while it boots, and browsers pass that up to
+   this page. With loading="lazy" it booted a few screens early and dragged
+   visitors down to it. Waiting until it is mid-screen leaves nothing to scroll. */
+function initSynthLoad() {
+  const frame = document.getElementById('synthFrame');
+  if (!frame || !frame.dataset.src) return;
+  const load = () => { if (!frame.src) frame.src = frame.dataset.src; };
+  const btn = document.getElementById('synthFsBtn');
+  if (btn) btn.addEventListener('click', load);
+  if (!('IntersectionObserver' in window)) { load(); return; }
+  const io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); }
+  }, { rootMargin: '-35% 0px' });
+  io.observe(frame);
 }

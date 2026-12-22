@@ -1,0 +1,177 @@
+/* Playable hero sequencer + on-the-beat page glow. Logic: js/play.js.
+   Grid is always left-to-right, also under dir="rtl" (time runs left to right). */
+
+.play-box[hidden], .play-float[hidden], .play-edit[hidden] { display: none; }
+
+.play-box {
+  max-width: 1032px;
+  margin: 38px auto 0;
+  padding: 20px 22px 18px;
+  text-align: start;
+  background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.play-master {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 18px;
+}
+.play-hint { margin: 0; font-size: 15px; color: var(--text); }
+.play-switch {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 142px; height: 46px; padding: 0 18px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 0.12em;
+  color: var(--warn); background: var(--bg);
+  border: 1px solid var(--warn); border-radius: 10px; cursor: pointer;
+}
+[dir="rtl"] .play-switch { font-family: 'Secular One', 'Heebo', sans-serif; letter-spacing: 0; }
+.play-switch svg { width: 20px; height: 20px; }
+.play-switch[aria-checked="true"] { color: #08090a; background: var(--accent); border-color: var(--accent); }
+.play-box .wave, .play-float .wave { display: none; }
+.play-box [aria-checked="true"] .wave,  .play-float[aria-checked="true"] .wave  { display: inline; }
+.play-box [aria-checked="true"] .cross, .play-float[aria-checked="true"] .cross { display: none; }
+
+.play-rows { direction: ltr; display: grid; gap: 8px; }
+.play-row  { display: grid; grid-template-columns: 104px minmax(0, 1fr) 178px; gap: 12px; align-items: center; }
+
+.play-ch {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 38px; padding: 0 12px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 0.12em;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.play-ch:hover { color: var(--text); border-color: var(--accent); }
+.play-ch svg { width: 17px; height: 17px; flex: none; }
+.play-ch[aria-checked="true"] { color: #08090a; background: var(--accent); border-color: var(--accent); }
+
+/* Knobs keep one column each (CUT RES REV DLY), so they line up row to row. */
+.play-knobs { display: grid; grid-template-columns: repeat(4, 40px); gap: 6px; }
+.play-knob {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font: 600 11px/1 'Inter', sans-serif; color: var(--muted);
+  border-radius: 6px; cursor: ns-resize; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+}
+.play-knob.k-cut { grid-column: 1; } .play-knob.k-res { grid-column: 2; }
+.play-knob.k-rev { grid-column: 3; } .play-knob.k-dly { grid-column: 4; }
+.play-knob:hover { color: var(--text); }
+.play-knob i {
+  position: relative; width: 30px; height: 30px; border-radius: 50%;
+  background:
+    radial-gradient(circle, #232b30 0 10px, transparent 10.5px),
+    conic-gradient(from 225deg, var(--accent) calc(var(--v) * 2.7deg), var(--line) 0 270deg, transparent 0);
+}
+.play-knob i::after {
+  content: ''; position: absolute; left: 14px; top: 6px; width: 2px; height: 8px;
+  background: var(--text); transform-origin: 1px 9px;
+  transform: rotate(calc(var(--v) * 2.7deg - 135deg));
+}
+
+.play-note-label { margin: 0; font-size: 13px; color: var(--muted); }
+.play-note-label b { color: var(--text); white-space: nowrap; }
+.play-keys { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.play-oct  { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.play-key, .play-oct button {
+  min-width: 0; height: 34px; padding: 0;
+  font: 600 12px/1 'Inter', sans-serif;
+  border: 1px solid var(--line); border-radius: 5px; cursor: pointer;
+}
+.play-key { color: #14181b; background: #c3cbd0; }
+.play-key.is-black, .play-oct button { color: var(--text); background: var(--bg); }
+.play-key:hover, .play-oct button:hover { border-color: var(--accent); }
+.play-key.is-on { color: #08090a; background: var(--accent); border-color: var(--accent); }
+.play-tip { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+.play-steps {
+  display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.play-step {
+  min-width: 0; min-height: 38px; padding: 0;
+  font: 600 10px/1 'Inter', sans-serif; color: #08090a;
+  background: #1c2226;
+  border: 1px solid var(--line); border-radius: 5px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.play-step:nth-child(8n+1), .play-step:nth-child(8n+2),
+.play-step:nth-child(8n+3), .play-step:nth-child(8n+4) { background: #232b30; }
+.play-step:hover { border-color: var(--accent); }
+/* Channel off: notes are visible but dim. Channel on: full accent. */
+.play-step.is-on  { background: #3b6f70; border-color: #3b6f70; color: #e7ecef; }
+.play-step.is-acc { background: #4d8f8f; border-color: #4d8f8f; }
+.play-row.is-live .play-step.is-on  { background: #46aaa8; border-color: #46aaa8; color: #08090a; }
+.play-row.is-live .play-step.is-acc { background: #8df0ed; border-color: #8df0ed; }
+.play-step.is-open { font-size: 9px; }
+.play-step.is-picked { outline: 2px solid var(--text); outline-offset: 1px; }
+.play-step.is-now { box-shadow: inset 0 0 0 2px rgba(231,236,239,0.75); }
+.play-row.is-live .play-step.is-on.is-now { background: #fff; border-color: #fff; }
+
+.play-knob:focus-visible, .play-key:focus-visible, .play-oct button:focus-visible,
+.play-switch:focus-visible, .play-ch:focus-visible, .play-step:focus-visible, .play-float:focus-visible, .play-tempo input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.play-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 12px; margin-top: 18px;
+}
+.play-bar .gur-btn { height: 42px; padding: 0 20px; }
+.play-box [data-when] { display: none; }
+.play-box.is-playing  [data-when="playing"],
+.play-box:not(.is-playing) [data-when="stopped"],
+.play-box.is-sound  [data-when="sound"],
+.play-box:not(.is-sound) [data-when="muted"] { display: inline; }
+.play-tempo { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.play-tempo input { width: 120px; accent-color: var(--accent); }
+.play-tempo output { min-width: 3ch; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.play-edit {
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line);
+  font-size: 13px; color: var(--muted);
+}
+.play-edit pre {
+  direction: ltr; margin: 12px 0 0; padding: 12px; overflow-x: auto;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--text); font-size: 12px; user-select: all;
+}
+
+/* Master switch that follows the visitor whenever the real one is off screen.
+   On entry it is a pill saying the page is muted; after first use, just the icon. */
+.play-float {
+  position: fixed; inset-inline-end: 18px; bottom: 18px; z-index: 40;
+  min-width: 48px; height: 48px; padding: 0 18px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 14px/1 'Inter', 'Heebo', sans-serif;
+  color: var(--text); background: var(--panel);
+  border: 1px solid var(--warn); border-radius: 24px; cursor: pointer;
+}
+.play-float[aria-checked="true"] { color: #08090a; background: var(--accent); border-color: var(--accent); }
+.play-float.is-compact { padding: 0; }
+.play-float.is-compact .play-float-text { display: none; }
+.play-float svg { width: 22px; height: 22px; }
+
+/* Page glow, driven from play.js on every audible kick. */
+.play-glow {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(99,215,212,0.17), transparent 70%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgba(99,215,212,0.11), transparent 70%);
+}
+
+@media (max-width: 960px) {
+  .play-row { grid-template-columns: 1fr auto; gap: 8px; }
+  .play-ch { justify-self: start; }
+  .play-steps, .play-keys { grid-column: 1 / -1; grid-row: 2; }
+  .play-rows { gap: 14px; }
+  .play-oct { width: 150px; }
+}
+@media (max-width: 620px) {
+  .play-box { padding: 16px 12px; }
+  .play-master { flex-direction: column; text-align: center; }
+  .play-steps { grid-template-columns: repeat(8, 1fr); }
+}
