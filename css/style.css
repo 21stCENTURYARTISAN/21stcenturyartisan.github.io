@@ -98,6 +98,12 @@ h2, h3 {
 }
 .header-ig:hover { color: var(--accent); }
 
+/* Tablets: the full menu is wider than the screen, so let it wrap. */
+@media (max-width: 860px) {
+  .site-header { gap: 20px; }
+  .header-nav  { flex-wrap: wrap; justify-content: flex-end; gap: 10px 22px; }
+}
+
 @media (max-width: 640px) {
   .site-header { padding: 18px 16px; }
   .brand-name  { display: none; }                /* mark only on small */

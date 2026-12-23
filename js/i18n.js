@@ -75,6 +75,7 @@
       'play.stop': 'עצירה',
       'play.play': 'ניגון',
       'play.reset': 'איפוס הביט',
+      'play.prev': 'הביט הקודם',
       'play.tempo': 'טמפו',
       'play.float': 'הסאונד מושתק. לחצו להפעלה',
       'play.note': 'צעד בס',

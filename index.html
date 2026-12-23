@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223d">
-  <link rel="stylesheet" href="css/play.css?v=20261223b">
+  <link rel="stylesheet" href="css/style.css?v=20261223e">
+  <link rel="stylesheet" href="css/play.css?v=20261223e">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -149,6 +149,7 @@
       <div class="play-bar">
         <button id="playToggle" class="gur-btn gur-btn--ghost" type="button"><span data-when="playing" data-i18n="play.stop">STOP</span><span data-when="stopped" data-i18n="play.play">PLAY</span></button>
         <button id="playReset" class="gur-btn gur-btn--ghost" type="button" data-i18n="play.reset">RESET BEAT</button>
+        <button id="playPrev" class="gur-btn gur-btn--ghost" type="button" data-i18n="play.prev" hidden>PREVIOUS BEAT</button>
         <label class="play-tempo"><span data-i18n="play.tempo">Tempo</span><input id="playTempo" type="range" min="80" max="170" step="1" dir="ltr"><output id="playTempoOut" for="playTempo"></output></label>
       </div>
       <!-- Owner only (?beat=edit), so English only. -->
@@ -870,8 +871,8 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=20261223d"></script>
+<script src="js/i18n.js?v=20261223e"></script>
 <script src="js/main.js?v=20261223a"></script>
-<script src="js/play.js?v=20261223c"></script>
+<script src="js/play.js?v=20261223f"></script>
 </body>
 </html>

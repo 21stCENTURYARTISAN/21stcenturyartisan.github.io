@@ -1,7 +1,7 @@
 /* Playable hero sequencer + on-the-beat page glow. Logic: js/play.js.
    Grid is always left-to-right, also under dir="rtl" (time runs left to right). */
 
-.play-box[hidden], .play-float[hidden], .play-edit[hidden] { display: none; }
+.play-box[hidden], .play-bar [hidden], .play-float[hidden], .play-edit[hidden] { display: none; }
 
 .play-box {
   max-width: 1032px;

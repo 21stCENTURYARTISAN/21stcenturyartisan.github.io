@@ -7,6 +7,10 @@
 //
 // WRITING THE WELCOME BEAT: open the page with ?beat=edit, write it in the grid,
 // press COPY BEAT and paste the result over INTRO below.
+//
+// Every edit is saved in the visitor's browser, on the normal page too. RESET BEAT
+// moves the current beat to a list that PREVIOUS BEAT cycles through, so no beat is
+// ever overwritten.
 
 (function () {
   'use strict';
@@ -17,19 +21,19 @@
     bpm: 124,
     swing: 0,          // 0 to 0.5 of a step, applied to every second step
     kick:  'X...X...X...X...',
-    snare: '....X.......X..x',
-    hats:  '..x...x...x...ox',
-    bass:  '. . A1 A1! . . A1 . . C2 A1! . . G1 A1 .',
+    snare: '....X.......x...',
+    hats:  '..o...oxx.o..xox',
+    bass:  '. D2 . . . . B2 . . C3 . . . . D3 .',
     fx: {
       kick:  { rev: 0,  dly: 0 },
-      snare: { rev: 28, dly: 0 },
-      hats:  { rev: 8,  dly: 22 },
-      bass:  { cut: 50, res: 25, rev: 0, dly: 15 }
+      snare: { rev: 10, dly: 0 },
+      hats:  { rev: 37, dly: 61 },
+      bass:  { cut: 13, res: 0, rev: 40, dly: 45 }
     }
   };
 
   const CHANNELS = ['kick', 'snare', 'hats', 'bass'];
-  const STEPS = 16, LOOKAHEAD = 0.1, DRAFT_KEY = 'gur_beat_draft';
+  const STEPS = 16, LOOKAHEAD = 0.1, DRAFT_KEY = 'gur_beat_draft', OLD_KEY = 'gur_beat_old';
   const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const KNOBS = { kick: ['rev', 'dly'], snare: ['rev', 'dly'], hats: ['rev', 'dly'], bass: ['cut', 'res', 'rev', 'dly'] };
   const KNOB_NAME = { cut: 'filter cutoff', res: 'filter resonance', rev: 'reverb', dly: 'delay' };
@@ -79,12 +83,10 @@
     return out;
   }
   function loadStart() {
-    if (EDIT) {
-      try {
-        const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
-        if (d) return parse(d);
-      } catch (e) { /* no usable draft */ }
-    }
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      if (d) return parse(d);
+    } catch (e) { /* no usable draft */ }
     return parse(INTRO);
   }
   let beat = loadStart();
@@ -543,7 +545,6 @@
     refresh();
   }
   function saveDraft() {
-    if (!EDIT) return;
     const s = serialize();
     $('playCode').textContent = JSON.stringify(s, null, 2);
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
@@ -551,7 +552,27 @@
 
   $('playToggle').addEventListener('click', () => playing ? stop() : start(true));
   $('playMaster').addEventListener('click', () => setSound(!sound));
-  $('playReset').addEventListener('click', () => { beat = parse(INTRO); refreshAll(); saveDraft(); });
+
+  let old = [];
+  try { old = JSON.parse(localStorage.getItem(OLD_KEY)) || []; } catch (e) { /* none */ }
+  if (!Array.isArray(old)) old = [];
+  const introText = JSON.stringify((() => {
+    const now = beat; beat = parse(INTRO);
+    const s = serialize(); beat = now;
+    return s;
+  })());
+  function swapBeat(next, putBack) {
+    const cur = JSON.stringify(serialize());
+    if (cur !== introText && !old.some(o => JSON.stringify(o) === cur)) putBack(JSON.parse(cur));
+    old = old.slice(-30);
+    beat = parse(next);
+    try { localStorage.setItem(OLD_KEY, JSON.stringify(old)); } catch (e) { /* private mode */ }
+    $('playPrev').hidden = !old.length;
+    refreshAll(); saveDraft();
+  }
+  $('playReset').addEventListener('click', () => swapBeat(INTRO, b => old.push(b)));
+  $('playPrev').addEventListener('click', () => { if (old.length) swapBeat(old.pop(), b => old.unshift(b)); });
+  $('playPrev').hidden = !old.length;
   $('playTempo').addEventListener('input', e => {
     beat.bpm = Number(e.target.value);
     $('playTempoOut').textContent = beat.bpm; applyFx(); saveDraft();
@@ -590,6 +611,7 @@
   }
 
   box.hidden = false;
-  refreshAll(); saveDraft();
+  refreshAll();
+  $('playCode').textContent = JSON.stringify(serialize(), null, 2);
   if (document.hidden) resumeOnShow = true; else start(true);
 })();
