@@ -4,8 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Smooth-scroll anchor behaviour is handled by `html { scroll-behavior: smooth }`.
   initLightbox();
   initTourTabs();
-  initSynthLoad();
-  initSynthFullscreen();
   initCountdown();
   initMailChooser();
 });
@@ -178,42 +176,6 @@ function initCountdown() {
   timer = setInterval(tick, 1000);
 }
 
-/* ─── Browser-synth iframe fullscreen ────────────────────────
-   The iframe carries allow="autoplay; fullscreen", so the AudioContext
-   keeps running across the fullscreen transition. We request fullscreen on
-   the iframe element itself so the synth fills the entire screen. */
-function initSynthFullscreen() {
-  const btn   = document.getElementById('synthFsBtn');
-  const frame = document.getElementById('synthFrame');
-  if (!btn || !frame) return;
-
-  // Safari uses webkit-prefixed methods; iOS Safari only supports
-  // webkitEnterFullscreen on <video>, not <iframe>, so we degrade to
-  // window.open(frame.src) on platforms that can't fullscreen an iframe.
-  const canFs =
-    !!(frame.requestFullscreen || frame.webkitRequestFullscreen ||
-       frame.mozRequestFullScreen || frame.msRequestFullscreen);
-
-  btn.addEventListener('click', async () => {
-    try {
-      if (canFs) {
-        const req = frame.requestFullscreen ||
-                    frame.webkitRequestFullscreen ||
-                    frame.mozRequestFullScreen ||
-                    frame.msRequestFullscreen;
-        await req.call(frame);
-      } else {
-        // iOS / older browsers: open the demo in a new tab so the user can
-        // rotate to landscape and use the native browser chrome.
-        window.open(frame.src, '_blank', 'noopener');
-      }
-    } catch (err) {
-      // If fullscreen is blocked (e.g., user gesture lost), fall back to a new tab.
-      window.open(frame.src, '_blank', 'noopener');
-    }
-  });
-}
-
 /* ─── Screenshot lightbox ────────────────────────────────────
    Each .shot figure has data-lightbox. Click / Enter / Space opens it;
    ← / → cycle within the shot's group (the closest [data-lb-group], so the
@@ -381,19 +343,3 @@ function initTourTabs() {
   select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
 }
 
-/* ─── Browser demo: load on arrival ──────────────────────────
-   The demo calls scrollIntoView() while it boots, and browsers pass that up to
-   this page. With loading="lazy" it booted a few screens early and dragged
-   visitors down to it. Waiting until it is mid-screen leaves nothing to scroll. */
-function initSynthLoad() {
-  const frame = document.getElementById('synthFrame');
-  if (!frame || !frame.dataset.src) return;
-  const load = () => { if (!frame.src) frame.src = frame.dataset.src; };
-  const btn = document.getElementById('synthFsBtn');
-  if (btn) btn.addEventListener('click', load);
-  if (!('IntersectionObserver' in window)) { load(); return; }
-  const io = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); }
-  }, { rootMargin: '-35% 0px' });
-  io.observe(frame);
-}

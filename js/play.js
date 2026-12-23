@@ -159,7 +159,8 @@
     });
   }
   const delayTime = () => stepLen() * 3;
-  const sendLevel = (c, k) => Math.pow(beat.fx[c][k] / 100, 1.5) * (k === 'rev' ? 3.6 : 0.8);
+  const fxNow = (c, k) => c === 'bass' && sweep && k in sweep ? sweep[k] : beat.fx[c][k];
+  const sendLevel = (c, k) => Math.pow(fxNow(c, k) / 100, 1.5) * (k === 'rev' ? 3.6 : 0.8);
   function applyFx() {
     if (!ctx) return;
     CHANNELS.forEach(c => ['rev', 'dly'].forEach(k =>
@@ -243,7 +244,7 @@
     },
     bass(t, a, out, s, len) {
       const hz = 440 * Math.pow(2, (s.n - 69) / 12);
-      const fx = beat.fx.bass, open = Math.pow(2, (fx.cut - 50) / 20);
+      const fx = beat.fx.bass, open = Math.pow(2, (fxNow('bass', 'cut') - 50) / 20);
       const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), g = ctx.createGain();
       [f1, f2].forEach((f, i) => {
         f.type = 'lowpass'; f.Q.value = i ? fx.res * 0.2 : 1;
@@ -270,30 +271,55 @@
   let shown = -1, drawQueue = [];
   const stepLen = () => 60 / beat.bpm / 4;
 
+  /* BREAK: from the next bar line, 8 bars without the kick. Bass CUT and DLY climb
+     from their knob settings to 100 at the start of bar 8, then fall back to them
+     by the end of it, so the kick returns on the original sound. */
+  const BREAK_BARS = 8;
+  let breakArmed = false, breakStep = -1, sweep = null;   // breakStep: -1 = no break
+  function advanceBreak() {
+    if (breakStep >= 0 && ++breakStep >= BREAK_BARS * STEPS) breakStep = -1;
+    if (step === 0 && breakArmed) {
+      breakArmed = false;
+      breakStep = breakStep < 0 ? 0 : -1;                 // armed during a break = end it
+    }
+    if (breakStep < 0) { sweep = null; return; }
+    const bar = breakStep / STEPS, top = BREAK_BARS - 1;
+    const amount = bar <= top ? bar / top : BREAK_BARS - bar;
+    const rise = v => v + (100 - v) * amount;
+    sweep = { cut: rise(beat.fx.bass.cut), dly: rise(beat.fx.bass.dly) };
+  }
+  function clearBreak() {
+    breakArmed = false; breakStep = -1; sweep = null;
+    showBreak(-1, null); applyFx();
+  }
+
   function schedule() {
     const t0 = now(), len = stepLen();
     // Behind (tab was asleep): skip forward in tempo instead of bursting.
     while (nextTime < t0 - 0.05) { nextTime += len; step = (step + 1) % STEPS; }
     while (nextTime < t0 + LOOKAHEAD) {
       const t = nextTime + (step % 2 ? beat.swing * len : 0);
+      advanceBreak();
       if (live) {
+        send.bass.dly.gain.setTargetAtTime(sendLevel('bass', 'dly'), Math.max(ctx.currentTime, t - offset), 0.02);
         CHANNELS.forEach(c => {
           const s = beat[c][step];
-          if (s.v) voice[c](Math.max(ctx.currentTime, t - offset), s.v === 2 ? 1 : 0.68, input[c], s, len * 0.95);
+          if (s.v && !(c === 'kick' && sweep)) voice[c](Math.max(ctx.currentTime, t - offset), s.v === 2 ? 1 : 0.68, input[c], s, len * 0.95);
         });
       }
-      drawQueue.push({ step, t });
+      drawQueue.push({ step, t, breakStep, sweep });
       nextTime += len;
       step = (step + 1) % STEPS;
     }
   }
   function draw() {
     const t = now() - (live ? ctx.outputLatency || 0 : 0);
-    let hit = -1;
-    while (drawQueue.length && drawQueue[0].t <= t) hit = drawQueue.shift().step;
+    let hit = -1, q = null;
+    while (drawQueue.length && drawQueue[0].t <= t) { q = drawQueue.shift(); hit = q.step; }
     if (hit >= 0 && hit !== shown) {
       showStep(hit);
-      if (live && sound && channelOn.kick && beat.kick[hit].v) pulse(beat.kick[hit].v);
+      showBreak(q.breakStep, q.sweep);
+      if (!q.sweep && live && sound && channelOn.kick && beat.kick[hit].v) pulse(beat.kick[hit].v);
     }
     frame = requestAnimationFrame(draw);
   }
@@ -322,8 +348,24 @@
     clearInterval(timer); cancelAnimationFrame(frame);
     drawQueue = [];
     showStep(-1);
+    clearBreak();
     applyGains(); refresh();
     if (ctx) sleepSoon();
+  }
+  function showBreak(at, values) {
+    const on = at >= 0;
+    box.classList.toggle('is-break', on);
+    $('playBreak').classList.toggle('is-armed', breakArmed);
+    $('playBreak').setAttribute('aria-pressed', on || breakArmed ? 'true' : 'false');
+    $('playBreakBar').textContent = on ? (Math.floor(at / STEPS) + 1) + '/' + BREAK_BARS : '';
+    ['cut', 'dly'].forEach(k =>
+      box.querySelector('[data-ch="bass"] .k-' + k).style.setProperty('--v', values ? values[k] : beat.fx.bass[k]));
+  }
+  function toggleBreak() {
+    breakArmed = !breakArmed;
+    if (!playing) start(true);
+    $('playBreak').classList.toggle('is-armed', breakArmed);
+    $('playBreak').setAttribute('aria-pressed', breakArmed || breakStep >= 0 ? 'true' : 'false');
   }
   function setSound(on) {
     sound = on;
@@ -551,6 +593,7 @@
   }
 
   $('playToggle').addEventListener('click', () => playing ? stop() : start(true));
+  $('playBreak').addEventListener('click', toggleBreak);
   $('playMaster').addEventListener('click', () => setSound(!sound));
 
   let old = [];
@@ -590,14 +633,16 @@
     });
   }
 
-  // Never play over the full browser demo: focus entering its iframe mutes us.
-  const quiet = () => { if (sound) setSound(false); };
-  window.addEventListener('blur', () => setTimeout(() => {
-    const a = document.activeElement;
-    if (a && a.id === 'synthFrame') quiet();
-  }, 0));
-  const fs = $('synthFsBtn');
-  if (fs) fs.addEventListener('click', quiet);
+  // TRY DEMO: the full browser synth in a new tab, with this beat in the link.
+  // The part after # never leaves the browser. Read by the demo (importSiteBeat).
+  const demo = $('playDemo'), demoUrl = demo.href.split('#')[0];
+  const linkBeat = () => {
+    const b = serialize();
+    b.off = CHANNELS.filter(c => !channelOn[c]);
+    demo.href = demoUrl + '#beat=' + encodeURIComponent(JSON.stringify(b));
+  };
+  ['pointerdown', 'focus', 'click'].forEach(ev => demo.addEventListener(ev, linkBeat));
+  demo.addEventListener('click', () => { if (sound) setSound(false); });   // never play over it
 
   // Background tabs throttle timers, so pause there and pick up on return.
   let resumeOnShow = false;

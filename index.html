@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223e">
-  <link rel="stylesheet" href="css/play.css?v=20261223e">
+  <link rel="stylesheet" href="css/style.css?v=20261223h">
+  <link rel="stylesheet" href="css/play.css?v=20261223h">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -97,20 +97,18 @@
       four decks, insert FX, LiveFX and a sample-accurate sequencer - and it hosts your
       own VST3 effects and instruments. Standalone, or as a VST3 inside your DAW.
     </p>
-    <!-- LAUNCH CTA: buy outright, or start the 30-day trial. The browser demo
-         drops to a tertiary text link - it is still the fastest way to hear the
-         thing, but at launch the money path leads. -->
+    <!-- LAUNCH CTA: buy outright, or start the 30-day trial. The browser demo opens from TRY DEMO on the sequencer below. -->
     <div class="hero-cta">
       <a class="gur-btn gur-btn--primary" href="https://21stcenturyartisan.lemonsqueezy.com/checkout/buy/61d40824-72fb-4e00-8f80-0bd035252667" data-i18n="hero.buy">BUY NOW - $69.99</a>
       <a class="gur-btn gur-btn--ghost" href="download.html" data-i18n="hero.trial">TRY IT FIRST - 30 DAYS FREE</a>
     </div>
     <p class="hero-price-note">
-      <span data-i18n="hero.pricenote">$129.99 from January 1. Buy during your 30-day trial and the 3 classic synths are yours free.</span><br>
-      <a class="hero-demo-link" href="#try" data-i18n="hero.demolink">or hear it in your browser first</a>
+      <span data-i18n="hero.pricenote">$129.99 from January 1. Buy during your 30-day trial and the 3 classic synths are yours free.</span>
     </p>
 
     <!-- PLAYABLE SEQUENCER: runs from page load with the MASTER muted; js/play.js. Write the
          welcome beat at index.html?beat=edit -->
+    <div id="try"></div>
     <div id="playBox" class="play-box" hidden>
       <div class="play-master">
         <p class="play-hint" role="status"><span data-when="muted" data-i18n="play.hint">The beat is already playing, but the sound is muted. Switch the master on to hear it.</span><span data-when="sound" data-i18n="play.hint2">You are live. Change the steps and make the beat yours.</span></p>
@@ -145,11 +143,13 @@
           </div>
         </div>
       </div>
-      <p class="play-tip" data-i18n="play.tip">Click a bass note, then a key, to change its pitch. Click a hat again to open it. Drag the knobs up or down.</p>
+      <p class="play-tip" data-i18n="play.tip">Click a bass note, then a key, to change its pitch. Click a hat again to open it. Drag the knobs up or down. TRY DEMO opens your beat in the full instrument.</p>
       <div class="play-bar">
         <button id="playToggle" class="gur-btn gur-btn--ghost" type="button"><span data-when="playing" data-i18n="play.stop">STOP</span><span data-when="stopped" data-i18n="play.play">PLAY</span></button>
+        <button id="playBreak" class="gur-btn gur-btn--ghost play-break" type="button" aria-pressed="false"><span data-i18n="play.break">BREAK</span><b id="playBreakBar" dir="ltr" aria-hidden="true"></b></button>
         <button id="playReset" class="gur-btn gur-btn--ghost" type="button" data-i18n="play.reset">RESET BEAT</button>
         <button id="playPrev" class="gur-btn gur-btn--ghost" type="button" data-i18n="play.prev" hidden>PREVIOUS BEAT</button>
+        <a id="playDemo" class="gur-btn gur-btn--primary" href="https://www.21stcenturyartisan.com/DJLS-public/" target="_blank" rel="noopener" data-i18n="play.demo">TRY DEMO</a>
         <label class="play-tempo"><span data-i18n="play.tempo">Tempo</span><input id="playTempo" type="range" min="80" max="170" step="1" dir="ltr"><output id="playTempoOut" for="playTempo"></output></label>
       </div>
       <!-- Owner only (?beat=edit), so English only. -->
@@ -367,35 +367,6 @@
       </div>
     </div>
   </div>
-
-  <!-- TRY IT LIVE -->
-  <section id="try" class="try-section">
-    <div class="section-head">
-      <h2 data-i18n="try.h2">TRY IT IN YOUR BROWSER</h2>
-      <p data-i18n="try.p">The browser-based reference. Click LIVE inside the frame to start, then use the mixer and sequencer to build beats.</p>
-    </div>
-    <div class="iframe-wrap">
-      <!-- allow="autoplay; fullscreen" keeps the Web Audio context running when the
-           iframe enters fullscreen. The synth's AudioContext is started by the user
-           pressing PLAY inside the iframe, which counts as the user gesture. -->
-      <iframe id="synthFrame"
-              data-src="https://21stcenturyartisan.github.io/DJLS-public/"
-              title="GUR browser demo - interactive synth" data-i18n-attr="title:a11y.iframe"
-              allow="autoplay; fullscreen; encrypted-media; clipboard-read; clipboard-write"
-              allowfullscreen
-              loading="lazy"></iframe>
-    </div>
-    <div class="try-actions">
-      <button id="synthFsBtn" class="fs-btn" type="button">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 9V4h5"/><path d="M20 9V4h-5"/>
-          <path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
-        </svg>
-        <span data-i18n="try.fs">OPEN FULLSCREEN</span>
-      </button>
-    </div>
-    <p class="try-note" data-i18n="try.note">Press PLAY inside the frame to start audio. Best in Chrome / Edge / Firefox on desktop. The full native app adds low latency, ASIO and MIDI.</p>
-  </section>
 
   <!-- FEATURE GRID -->
   <section id="inside" class="features-section">
@@ -871,8 +842,8 @@
   </div>
 </footer>
 
-<script src="js/i18n.js?v=20261223e"></script>
-<script src="js/main.js?v=20261223a"></script>
-<script src="js/play.js?v=20261223f"></script>
+<script src="js/i18n.js?v=20261223h"></script>
+<script src="js/main.js?v=20261223h"></script>
+<script src="js/play.js?v=20261223h"></script>
 </body>
 </html>

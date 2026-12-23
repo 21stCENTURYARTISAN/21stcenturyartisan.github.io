@@ -677,71 +677,6 @@ h2, h3 {
 .mc-opt:hover { border-color: var(--accent); color: var(--accent); }
 .mc-copy.is-copied { border-color: var(--accent); color: var(--accent); }
 
-/* ── TRY IT (browser demo iframe) ───────────────────────── */
-.try-section { padding: 60px var(--gutter) 70px; }
-/* Iframe gets MUCH wider than the rest of the page (up to 1400px or 94vw)
-   because the synth UI is wide by design. Matching the synth's body bg
-   (#08090a) lets the iframe recede into the page instead of reading as a
-   pasted-on card. No border, no panel-soft fill, no shadow. */
-.iframe-wrap {
-  max-width: min(94vw, 1400px);
-  margin: 0 auto;
-  background: #08090a;
-  border: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  position: relative;
-}
-.iframe-wrap iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-/* Fullscreen button - sits directly under the iframe, right-aligned, with
-   the same max-width so it visually belongs to the player. Right-aligned so
-   it never overlaps the synth's controls (which cluster top-left/center). */
-.try-actions {
-  max-width: min(94vw, 1400px);
-  margin: 12px auto 0;
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 4px;
-}
-.fs-btn {
-  background: rgba(99, 215, 212, 0.06);
-  border: 1px solid var(--accent-dim);
-  color: var(--accent);
-  font-family: 'Bebas Neue', sans-serif;
-  letter-spacing: 0.18em;
-  font-size: 13px;
-  padding: 9px 18px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-.fs-btn:hover,
-.fs-btn:focus-visible {
-  background: rgba(99, 215, 212, 0.14);
-  border-color: var(--accent);
-  color: var(--text);
-  outline: none;
-}
-.fs-btn svg { display: block; }
-.try-note {
-  max-width: 600px;
-  margin: 18px auto 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 /* ── FEATURES ───────────────────────────────────────────── */
 .features-section { padding: 60px var(--gutter) 70px; }
 .feature-grid {
@@ -875,12 +810,10 @@ h2, h3 {
   .hero-tagline  { margin-bottom: 20px; }
   .hero-lede     { margin-bottom: 26px; }
 
-  .try-section,
   .features-section,
   .platforms-section,
   .about-section { padding-left: var(--gutter); padding-right: var(--gutter); }
 
-  .try-section     { padding-top: 44px; padding-bottom: 52px; }
   .features-section{ padding-top: 44px; padding-bottom: 52px; }
   .platforms-section{padding-top: 36px; padding-bottom: 44px; }
   .about-section   { padding-top: 52px; padding-bottom: 60px; }
@@ -889,7 +822,6 @@ h2, h3 {
 
   /* The synth iframe is wide by design. On a tablet, 16/10 still works but
      shrink the surrounding chrome so the iframe gets the most pixels possible. */
-  .iframe-wrap { border-radius: 12px; }
 
   .feature-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 }
@@ -931,10 +863,6 @@ h2, h3 {
   /* Phones: iframe stays 16:9 (matches synth's locked 1280x720). Min-height
      floor so it can't collapse to a sliver. Fullscreen button stays right-
      aligned under the iframe - never overlaps the synth UI. */
-  .iframe-wrap { aspect-ratio: 16 / 9; border-radius: 10px; min-height: 240px; max-width: 96vw; }
-  .try-actions { max-width: 96vw; margin-top: 10px; justify-content: center; }
-  .fs-btn      { font-size: 13px; padding: 12px 24px 11px; }   /* easier tap target */
-  .try-note    { font-size: 12px; margin-top: 12px; padding: 0 8px; }
 
   .card        { padding: 18px 18px; }
   .card h3     { font-size: 15px; }
@@ -955,12 +883,10 @@ h2, h3 {
   .hero-lede    { font-size: 14.5px; }
   .header-nav   { gap: 10px; }
   .header-link  { font-size: 12.5px; }
-  .iframe-wrap  { aspect-ratio: 3 / 4; }   /* portrait-shaped iframe on very small */
 }
 
 /* Landscape phone - give the iframe full screen height since it's the focus. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .iframe-wrap { aspect-ratio: 16 / 9; }
   .hero        { padding: 24px var(--gutter) 20px; }
   .hero-logo   { max-width: 240px; margin-bottom: 14px; }
 }
@@ -1220,7 +1146,7 @@ h2, h3 {
 [dir="rtl"] .brand-name,
 [dir="rtl"] .hero-tagline,
 [dir="rtl"] .cd-eyebrow, [dir="rtl"] .cd-date, [dir="rtl"] .cd-lbl, [dir="rtl"] .cd-done,
-[dir="rtl"] .gur-btn, [dir="rtl"] .fs-btn, [dir="rtl"] .badge,
+[dir="rtl"] .gur-btn, [dir="rtl"] .badge,
 [dir="rtl"] .pc-eyebrow, [dir="rtl"] .pc-launch-tag,
 [dir="rtl"] .shot figcaption, [dir="rtl"] .lb-stage figcaption,
 [dir="rtl"] .platforms-row,
@@ -1237,7 +1163,6 @@ h2, h3 {
 [dir="rtl"] .ac-eyebrow { font-size: 15px; }
 [dir="rtl"] .gur-btn { font-size: 15px; font-weight: 400; }
 [dir="rtl"] .gur-btn--lg { font-size: 16px; }
-[dir="rtl"] .fs-btn { font-size: 14px; }
 [dir="rtl"] .card h3 { font-size: 17px; }
 [dir="rtl"] .section-head h2, [dir="rtl"] .ac-text h2, [dir="rtl"] .ac-manifesto h2 { font-size: 26px; }
 [dir="rtl"] .beta-title { font-size: clamp(30px, 4.6vw, 44px); }
@@ -1251,7 +1176,7 @@ h2, h3 {
 }
 [dir="rtl"] .mc-opt { text-align: right; }
 [dir="rtl"] .mc-close { right: auto; left: 12px; }
-[dir="rtl"] .about-credit, [dir="rtl"] .pc-context, [dir="rtl"] .try-note { letter-spacing: 0; }
+[dir="rtl"] .about-credit, [dir="rtl"] .pc-context { letter-spacing: 0; }
 [dir="rtl"] .header-link { letter-spacing: 0; font-size: 15px; }
 [dir="rtl"] .footer-inner, [dir="rtl"] .pc-status, [dir="rtl"] .beta-note { letter-spacing: 0; }
 
