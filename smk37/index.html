@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a0e">
+<meta name="robots" content="noindex">
+<title>SMK37 Remote</title>
+<style>
+:root { --back:#080a0e; --panel:#182028; --line:#26313c; --text:#e6ecf0; --dim:#8b9aa7; --cyan:#00e5ff; --red:#ff4848; --c:var(--cyan); }
+* { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; background:var(--back); color:var(--text); font:600 15px/1.25 -apple-system, "Segoe UI", system-ui, sans-serif; overflow:hidden; }
+body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
+#app { display:flex; flex-direction:column; height:100%; max-width:620px; margin:0 auto; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button { font:inherit; color:var(--text); background:var(--panel); border:0; border-radius:8px; min-height:44px; padding:0 8px; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+button:active { filter:brightness(1.35); }
+button.on { background:var(--c); color:var(--back); }
+button:focus-visible, [role=slider]:focus-visible { outline:2px solid var(--text); outline-offset:1px; }
+header { display:flex; gap:8px; padding:8px; align-items:stretch; }
+#link { flex:1; text-align:left; display:flex; flex-direction:column; justify-content:center; min-width:0; }
+#link b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#link small { color:var(--dim); font-weight:500; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#link.off { background:var(--cyan); color:var(--back); } #link.off small { color:#04343a; }
+#play, #rec { width:76px; --c:#46e66e; } #rec { width:60px; --c:var(--red); }
+#play.wait { animation:blink .5s steps(2) infinite; }
+@keyframes blink { 0% { background:#46e66e; color:var(--back); } }
+#tracks { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:0 8px 8px; }
+#tracks button { color:var(--c); font-size:14px; padding:0 2px; } #tracks button.on { color:var(--back); } #tracks button.mute { opacity:.45; }
+main { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 8px 12px; }
+nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:8px; border-top:1px solid var(--line); }
+h2 { font-size:13px; font-weight:600; color:var(--dim); padding:14px 2px 6px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.k { position:relative; height:56px; border-radius:8px; background:var(--panel); overflow:hidden; touch-action:pan-y; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; }
+.k i { position:absolute; inset:0; transform-origin:0 0; background:var(--c); opacity:.32; }
+.k.mid i { transform-origin:50% 0; }
+.k.held { outline:2px solid var(--c); }
+.k span { position:relative; font-size:13px; color:var(--dim); } .k b { position:relative; font-size:17px; font-variant-numeric:tabular-nums; }
+.k.none { opacity:.35; }
+.steps { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.steps button { height:54px; position:relative; color:var(--dim); font-variant-numeric:tabular-nums; }
+.steps button.s1 { background:color-mix(in srgb, var(--c) 55%, var(--back)); color:var(--text); }
+.steps button.s1.s2 { background:var(--c); color:var(--back); }
+.steps button.s4::after { content:""; position:absolute; left:14%; right:14%; bottom:7px; height:4px; border-radius:2px; background:currentColor; }
+.steps button.now { box-shadow:inset 0 0 0 3px var(--text); }
+.keys { position:relative; height:150px; touch-action:none; }
+.keys div { position:absolute; top:0; border-radius:0 0 6px 6px; }
+.keys .w { background:#d5dce1; height:100%; border-right:2px solid var(--back); color:#39444d; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; font-size:13px; }
+.keys .b { background:#11161b; height:60%; z-index:1; border:2px solid var(--back); border-top:0; }
+.keys .hit { background:var(--c); }
+.row { display:flex; gap:6px; margin-bottom:6px; } .row .k { flex:1; } .row button { width:74px; }
+#beats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:4px; }
+#beats div { height:64px; border-radius:8px; background:var(--panel); display:grid; place-items:center; font-size:26px; color:var(--dim); }
+#beats div.on { background:var(--cyan); color:var(--back); } #beats div.on:first-child { background:var(--text); }
+#beats.guess div.on { background:var(--dim); color:var(--back); }
+#bpm { font-size:44px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+#say { color:var(--dim); font-weight:500; min-height:38px; }
+.tap { min-height:92px; font-size:22px; width:100%; margin-top:6px; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; }
+.help { color:var(--dim); font-weight:500; padding:8px 2px; }
+#sheet { position:fixed; inset:0; background:var(--back); z-index:5; overflow-y:auto; padding:calc(8px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom)); max-width:620px; margin:0 auto; }
+#sheet[hidden] { display:none; }
+#sheet .grid2 button { text-align:left; padding:0 12px; }
+button:disabled { opacity:.35; }
+@media (orientation:landscape) and (max-height:500px) { #app, #sheet { max-width:none; } #tracks { grid-template-columns:repeat(8,1fr); } #tracks button { font-size:12px; } .steps { grid-template-columns:repeat(8,1fr); } .knobs { grid-template-columns:repeat(4,1fr); } header { padding:4px 8px; } nav { padding:4px 8px; } }
+@media (prefers-reduced-motion:reduce) { #play.wait { animation:none; background:#46e66e88; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="link" class="off"><b>Connect</b><small>tap to find the keyboard</small></button>
+    <button id="rec">REC</button>
+    <button id="play">PLAY</button>
+  </header>
+  <div id="tracks"></div>
+  <main></main>
+  <nav></nav>
+</div>
+<div id="sheet" hidden></div>
+<script>
+'use strict';
+const D = {"tracks":[{"name":"GR-909","knobs":[{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"TUNE","k":3,"lo":0,"hi":1,"l":""},{"n":"DECAY","k":0,"lo":0,"hi":1,"l":""},{"n":"TONE","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":8,"lo":0,"hi":1,"l":""},{"n":"ATTACK","k":0,"lo":0,"hi":1,"l":""},{"n":"BEND","k":0,"lo":0,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"ACCENT","k":0,"lo":0,"hi":1,"l":""},{"n":"ANALOG","k":0,"lo":0,"hi":1,"l":""},0,0,0,0,{"n":"SWING","k":0,"lo":0,"hi":1,"l":""},{"n":"TEMPO","k":7,"lo":40,"hi":220,"l":""}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},0],"sounds":[],"drums":[["BASS DRUM",36],["SNARE DRUM",38],["LOW TOM",45],["MID TOM",47],["HI TOM",50],["RIM SHOT",37],["HAND CLAP",39],["RIDE CYMBAL",51],["CRASH CYMBAL",49],["OPEN HIHAT",46],["CLOSED HIHAT",42]]},{"name":"GR-808","knobs":[{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"TUNE","k":3,"lo":0,"hi":1,"l":""},{"n":"DECAY","k":0,"lo":0,"hi":1,"l":""},{"n":"TONE","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":8,"lo":0,"hi":1,"l":""},{"n":"ATTACK","k":0,"lo":0,"hi":1,"l":""},{"n":"SWEEP","k":0,"lo":0,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"ACCENT","k":0,"lo":0,"hi":1,"l":""},{"n":"ANALOG","k":0,"lo":0,"hi":1,"l":""},0,0,0,0,{"n":"SWING","k":0,"lo":0,"hi":1,"l":""},{"n":"TEMPO","k":7,"lo":40,"hi":220,"l":""}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},0],"sounds":[],"drums":[["BASS DRUM",36],["SNARE DRUM",38],["LOW TOM",45],["MID TOM",47],["HI TOM",50],["RIM SHOT",37],["HAND CLAP",39],["COWBELL",56],["CYMBAL",49],["OPEN HIHAT",46],["CLOSED HIHAT",42],["LOW CONGA",64],["MID CONGA",63],["HI CONGA",62],["CLAVES",75],["MARACAS",70]]},{"name":"TEABAG 303","knobs":[{"n":"CUTOFF","k":1,"lo":30,"hi":8000,"l":""},{"n":"RESO","k":0,"lo":0,"hi":1,"l":""},{"n":"ENV","k":7,"lo":0,"hi":6000,"l":""},{"n":"DECAY","k":2,"lo":0.04,"hi":2,"l":""},{"n":"ACCENT","k":0,"lo":0,"hi":1,"l":""},{"n":"SLIDE","k":2,"lo":0.005,"hi":0.4,"l":""},{"n":"WAVE","k":5,"lo":0,"hi":3,"l":""},{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"A.DECAY","k":2,"lo":0.04,"hi":2,"l":""},{"n":"ATTACK","k":2,"lo":0.001,"hi":0.5,"l":""},{"n":"TUNE 2","k":4,"lo":-24,"hi":24,"l":""},{"n":"FINE 2","k":8,"lo":-50,"hi":50,"l":""},{"n":"OSC MIX","k":6,"lo":0,"hi":1,"l":""},{"n":"DRIFT","k":0,"lo":0,"hi":1,"l":""},{"n":"SWING","k":0,"lo":0,"hi":1,"l":""},{"n":"TEMPO","k":7,"lo":40,"hi":220,"l":""}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},{"n":"TRANSP","k":4,"lo":-24,"hi":24,"l":""}],"sounds":["FIRST SQUELCH","SQUARE BITE","LONG SLIDE","DARK RUBBER","SCREAMING LINE","ACCENT HAMMER","RING BURN","FIFTH ACID","OCTAVE SQUELCH","DETUNE SMEAR","LONG PEEL","BLIP ACID","HOLLOW TRI","WET BURBLE","HEAVY OCTAVE","SOFT ONSET"],"drums":[]},{"name":"GH-101","knobs":[{"n":"FREQ","k":0,"lo":0,"hi":1,"l":""},{"n":"RES","k":0,"lo":0,"hi":1,"l":""},{"n":"ENV","k":0,"lo":0,"hi":1,"l":""},{"n":"KYBD","k":0,"lo":0,"hi":1,"l":""},{"n":"ATTACK","k":0,"lo":0,"hi":1,"l":""},{"n":"DECAY","k":0,"lo":0,"hi":1,"l":""},{"n":"SUSTAIN","k":0,"lo":0,"hi":1,"l":""},{"n":"RELEASE","k":0,"lo":0,"hi":1,"l":""},{"n":"PULSE","k":0,"lo":0,"hi":1,"l":""},{"n":"SAW","k":0,"lo":0,"hi":1,"l":""},{"n":"SUB","k":0,"lo":0,"hi":1,"l":""},{"n":"NOISE","k":0,"lo":0,"hi":1,"l":""},{"n":"PW","k":0,"lo":0,"hi":1,"l":""},{"n":"PWM BY","k":9,"lo":0,"hi":2,"l":"LFO MAN ENV "},{"n":"SUB OCT","k":9,"lo":0,"hi":2,"l":"-1  -2  -2P "},{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO RATE","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO WAV","k":9,"lo":0,"hi":3,"l":"TRI SQR RND NOIS"},{"n":"LFO-VCO","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO-VCF","k":0,"lo":0,"hi":1,"l":""},{"n":"PORTA","k":9,"lo":0,"hi":2,"l":"OFF AUTOON  "},{"n":"PORTA T","k":0,"lo":0,"hi":1,"l":""},{"n":"RANGE","k":9,"lo":0,"hi":3,"l":"16  8   4   2   "},{"n":"FINE","k":0,"lo":0,"hi":1,"l":""},{"n":"GATE","k":0,"lo":0.05,"hi":1,"l":""},{"n":"ACCENT","k":0,"lo":0,"hi":1,"l":""},{"n":"ANALOG","k":0,"lo":0,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"VCA","k":9,"lo":0,"hi":1,"l":"ENV GATE"},{"n":"TRIG","k":9,"lo":0,"hi":2,"l":"G+T GATELFO "},0,0],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},{"n":"TRANSP","k":4,"lo":-24,"hi":24,"l":""}],"sounds":["INIT","SQUARE BASS","RUBBER SUB","PWM LEAD","SCREAMER","NOISE SNARE","OCTAVE STACK"],"drums":[]},{"name":"MODEL G","knobs":[{"n":"CUTOFF","k":1,"lo":30,"hi":12000,"l":""},{"n":"EMPHASIS","k":0,"lo":0,"hi":1,"l":""},{"n":"CONTOUR","k":0,"lo":0,"hi":1,"l":""},{"n":"F.DECAY","k":2,"lo":0.02,"hi":10,"l":""},{"n":"F.SUST","k":0,"lo":0,"hi":1,"l":""},{"n":"A.DECAY","k":2,"lo":0.02,"hi":10,"l":""},{"n":"A.SUST","k":0,"lo":0,"hi":1,"l":""},{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"MIX 1","k":0,"lo":0,"hi":1,"l":""},{"n":"MIX 2","k":0,"lo":0,"hi":1,"l":""},{"n":"MIX 3","k":0,"lo":0,"hi":1,"l":""},{"n":"NOISE","k":0,"lo":0,"hi":1,"l":""},{"n":"WAVE 1","k":9,"lo":0,"hi":5,"l":"TRI SHRKSAW SQR P30 P15 "},{"n":"WAVE 2","k":9,"lo":0,"hi":5,"l":"TRI SHRKSAW SQR P30 P15 "},{"n":"WAVE 3","k":9,"lo":0,"hi":5,"l":"TRI SHRKSAW SQR P30 P15 "},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"RANGE 1","k":9,"lo":0,"hi":4,"l":"32  16  8   4   2   "},{"n":"RANGE 2","k":9,"lo":0,"hi":4,"l":"32  16  8   4   2   "},{"n":"RANGE 3","k":9,"lo":0,"hi":4,"l":"32  16  8   4   2   "},{"n":"GLIDE","k":2,"lo":0.0005,"hi":2,"l":""},{"n":"TUNE 2","k":11,"lo":-12,"hi":12,"l":""},{"n":"TUNE 3","k":11,"lo":-12,"hi":12,"l":""},{"n":"DRIFT","k":0,"lo":0,"hi":1,"l":""},{"n":"KEY TRK","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO RATE","k":10,"lo":0.05,"hi":30,"l":""},{"n":"LFO AMT","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO WAV","k":9,"lo":0,"hi":4,"l":"TRI SAW SQR SIN S+H "},{"n":"LFO-OSC","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"LFO-FLT","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"F.ATTACK","k":2,"lo":0.001,"hi":10,"l":""},{"n":"A.ATTACK","k":2,"lo":0.001,"hi":10,"l":""},{"n":"RELEASE","k":9,"lo":0,"hi":1,"l":"OFF ON  "}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},{"n":"TRANSP","k":4,"lo":-24,"hi":24,"l":""}],"sounds":["INIT","FAT STACK","WOW BASS","THUMB FUNK","OVERLOAD GROWL","ROUND FOUNDATIO","SLOW BEAT BASS","FIFTH FUNK","SOARING GLIDE","FILTER WHISTLE","MELLOW HORN","REED SOLO","OCTAVE SKY","ANALOG HORN","PEW PLUCK","RANDOM BURBLE","PRAIRIE WIND"],"drums":[]},{"name":"GUNO","knobs":[{"n":"CUTOFF","k":1,"lo":30,"hi":14000,"l":""},{"n":"RES","k":0,"lo":0,"hi":1,"l":""},{"n":"ENV","k":0,"lo":0,"hi":1,"l":""},{"n":"KEY TRK","k":0,"lo":0,"hi":1,"l":""},{"n":"ATTACK","k":2,"lo":0.001,"hi":5,"l":""},{"n":"DECAY","k":2,"lo":0.02,"hi":10,"l":""},{"n":"SUSTAIN","k":0,"lo":0,"hi":1,"l":""},{"n":"RELEASE","k":2,"lo":0.02,"hi":10,"l":""},{"n":"SAW","k":0,"lo":0,"hi":1,"l":""},{"n":"PULSE","k":0,"lo":0,"hi":1,"l":""},{"n":"SUB","k":0,"lo":0,"hi":1,"l":""},{"n":"NOISE","k":0,"lo":0,"hi":1,"l":""},{"n":"PW","k":0,"lo":0.05,"hi":0.95,"l":""},{"n":"PWM LFO","k":0,"lo":0,"hi":1,"l":""},{"n":"HPF","k":9,"lo":0,"hi":3,"l":"0   1   2   3   "},{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO RATE","k":10,"lo":0.05,"hi":30,"l":""},{"n":"LFO DLY","k":11,"lo":0,"hi":5,"l":""},{"n":"LFO PIT","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO FLT","k":0,"lo":0,"hi":1,"l":""},{"n":"CHORUS","k":9,"lo":0,"hi":3,"l":"OFF I   II  I+II"},{"n":"VCA","k":9,"lo":0,"hi":1,"l":"ENV GATE"},{"n":"ENV INV","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"VOICES","k":9,"lo":0,"hi":1,"l":"POLYUNI "}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},{"n":"TRANSP","k":4,"lo":-24,"hi":24,"l":""}],"sounds":["INIT","SILK STRINGS","WARM BRASS","DETUNE DREAM","MOON CHOIR","HOUSE ORGAN","RAVE STAB","SUNSET BASS","SUB PLUS SAW","RUBBER BASS","SOFT BELLS","POP PLUCK","DREAM KEYS","THIN RHYTHM","UNISON SOLO","SUNSET HORNS","OCEAN FILTER"],"drums":[]},{"name":"PRO-V","knobs":[{"n":"CUTOFF","k":1,"lo":30,"hi":14000,"l":""},{"n":"RES","k":0,"lo":0,"hi":1,"l":""},{"n":"ENV","k":0,"lo":0,"hi":1,"l":""},{"n":"KEY TRK","k":0,"lo":0,"hi":1,"l":""},{"n":"F.ATTACK","k":2,"lo":0.001,"hi":5,"l":""},{"n":"F.DECAY","k":2,"lo":0.02,"hi":10,"l":""},{"n":"F.SUST","k":0,"lo":0,"hi":1,"l":""},{"n":"F.REL","k":2,"lo":0.02,"hi":10,"l":""},{"n":"ATTACK","k":2,"lo":0.001,"hi":5,"l":""},{"n":"DECAY","k":2,"lo":0.02,"hi":10,"l":""},{"n":"SUSTAIN","k":0,"lo":0,"hi":1,"l":""},{"n":"RELEASE","k":2,"lo":0.02,"hi":10,"l":""},{"n":"MIX A","k":0,"lo":0,"hi":1,"l":""},{"n":"MIX B","k":0,"lo":0,"hi":1,"l":""},{"n":"NOISE","k":0,"lo":0,"hi":1,"l":""},{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"SAW A","k":0,"lo":0,"hi":1,"l":""},{"n":"PULSE A","k":0,"lo":0,"hi":1,"l":""},{"n":"PW A","k":0,"lo":0.05,"hi":0.95,"l":""},{"n":"SYNC","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"SAW B","k":0,"lo":0,"hi":1,"l":""},{"n":"TRI B","k":0,"lo":0,"hi":1,"l":""},{"n":"PULSE B","k":0,"lo":0,"hi":1,"l":""},{"n":"PW B","k":0,"lo":0.05,"hi":0.95,"l":""},{"n":"TUNE B","k":4,"lo":-24,"hi":24,"l":""},{"n":"FINE B","k":8,"lo":-50,"hi":50,"l":""},{"n":"LOW B","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"GLIDE","k":2,"lo":0.0004,"hi":2,"l":""},{"n":"PM ENV","k":0,"lo":0,"hi":1,"l":""},{"n":"PM OSCB","k":0,"lo":0,"hi":1,"l":""},{"n":"PM-FREQ","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"PM-PW","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"PM-FLT","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"LFO RATE","k":10,"lo":0.05,"hi":30,"l":""},{"n":"LFO AMT","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO WAV","k":9,"lo":0,"hi":3,"l":"TRI SAW SQR S+H "},{"n":"LFO-FRQ","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"LFO-PW","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"LFO-FLT","k":9,"lo":0,"hi":1,"l":"OFF ON  "},{"n":"ENV INV","k":9,"lo":0,"hi":1,"l":"OFF ON  "}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},{"n":"TRANSP","k":4,"lo":-24,"hi":24,"l":""}],"sounds":["INIT","TEAR SYNC LEAD","METAL CLANG","SILVER BELL","FILTER FM BASS","UNISON SLAM","FIFTH STAB","BIG BRASS","RICH STRINGS","HOLLOW PAD","SLOW SWEEP PAD","VINTAGE KEYS","CLAV PLUCK","NYLON HARP","PROG SOLO","PULSE CHOIR","BREATH MIST"],"drums":[]},{"name":"PAD","knobs":[{"n":"CUTOFF","k":1,"lo":30,"hi":12000,"l":""},{"n":"RES","k":0,"lo":0,"hi":1,"l":""},{"n":"F.ENV","k":0,"lo":-1,"hi":1,"l":""},{"n":"TABLE","k":9,"lo":0,"hi":15,"l":"WARMCHORVOXYSTRGORGNGLASDARKBRITHOLWREEDDRAWFLUTVOWLBOWDNASLHALO"},{"n":"ATTACK","k":2,"lo":0.001,"hi":2.5,"l":""},{"n":"DECAY","k":2,"lo":0.04,"hi":10,"l":""},{"n":"SUSTAIN","k":0,"lo":0,"hi":1,"l":""},{"n":"RELEASE","k":2,"lo":0.005,"hi":10,"l":""},{"n":"SPREAD","k":0,"lo":0,"hi":2,"l":""},{"n":"DRIFT","k":0,"lo":0,"hi":1,"l":""},{"n":"LFO RATE","k":10,"lo":0.01,"hi":40,"l":""},{"n":"LFO DEP","k":1,"lo":20,"hi":2000,"l":""},{"n":"WIDTH","k":0,"lo":0,"hi":1,"l":""},{"n":"MOVE","k":0,"lo":0,"hi":1,"l":""},{"n":"MOVE RT","k":10,"lo":0.02,"hi":2,"l":""},{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},{"n":"F.ATTACK","k":2,"lo":0.001,"hi":10,"l":""},{"n":"F.DECAY","k":2,"lo":0.005,"hi":10,"l":""},{"n":"F.SUST","k":0,"lo":0,"hi":1,"l":""},{"n":"F.REL","k":2,"lo":0.005,"hi":10,"l":""},{"n":"SCAN","k":0,"lo":0,"hi":1,"l":""},{"n":"NOISE","k":0,"lo":0,"hi":1,"l":""},{"n":"FINE","k":8,"lo":-50,"hi":50,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""}],"fx":[{"n":"DLY SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"REV SEND","k":0,"lo":0,"hi":1,"l":""},{"n":"FILTER","k":0,"lo":-1,"hi":1,"l":""},{"n":"DRIVE","k":0,"lo":0,"hi":1,"l":""},{"n":"CRUSH","k":0,"lo":0,"hi":1,"l":""},{"n":"PAN","k":0,"lo":-1,"hi":1,"l":""},{"n":"CHANCE","k":0,"lo":0,"hi":1,"l":""},{"n":"TRANSP","k":4,"lo":-24,"hi":24,"l":""}],"sounds":["INIT","WARM BED","STONE CATHEDRAL","CHOIR HALL","VOWEL DRIFT","BLACK DRONE","STRING SECTION","CINEMA SWELL","SHIMMER HALO","GOSPEL ORGAN","SLOW TIDE","FOG FIELD","TAPE WASH","UPLIFT AIR","FROST FIELD","PUMP BED","SLOW LATTICE"],"drums":[]}],"level":{"n":"LEVEL","k":0,"lo":0,"hi":1,"l":""},"song":[{"n":"DLY TIME","k":9,"lo":0,"hi":4,"l":"1/161/8T1/8 1/8D1/4 "},{"n":"DLY FEED","k":0,"lo":0,"hi":0.95,"l":""},{"n":"DLY TONE","k":1,"lo":500,"hi":10000,"l":""},{"n":"REV TIME","k":2,"lo":0.3,"hi":6,"l":""},{"n":"REV TONE","k":1,"lo":1000,"hi":10000,"l":""},{"n":"DLY-REV","k":0,"lo":0,"hi":1,"l":""},{"n":"SWING","k":0,"lo":0,"hi":1,"l":""},{"n":"TEMPO","k":7,"lo":40,"hi":220,"l":""}]};
+const COLORS = ['#ffb000', '#ff6028', '#00e5ff', '#5a96ff', '#ff5abe', '#46e66e', '#b478ff', '#dcdcdc'];
+const $ = s => document.querySelector(s), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* What the keyboard has said, by channel * 128 + control. */
+const val = new Map(), local = new Map(); let watch = new Map();
+const key = (ch, cc) => ch * 128 + cc, SONG = 15;
+const get = (ch, cc) => val.get(key(ch, cc));
+function heard(ch, cc, v) {
+  const k = key(ch, cc);
+  if (performance.now() - (local.get(k) || -1e9) < 350) return;   /* a finger is on it */
+  val.set(k, v); changed(k, v);
+}
+function changed(k, v) { (always.get(k) || []).forEach(f => f(v)); (watch.get(k) || []).forEach(f => f(v)); }
+const always = new Map();
+function on(map, ch, cc, f) { const k = key(ch, cc); if (!map.has(k)) map.set(k, []); map.get(k).push(f); if (val.has(k)) f(val.get(k)); }
+
+/* ---- Bluetooth MIDI ---- */
+const SERVICE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700', PORT = '7772e5db-3868-4112-a1a9-f2669d106bf3';
+let device = null, port = null, wanted = false;
+const notes = [], controls = new Map(); let pumping = false;
+async function pump() {
+  if (pumping) return; pumping = true;
+  while (port && (notes.length || controls.size)) {
+    let m;
+    if (notes.length) m = notes.shift(); else { const [k, v] = controls.entries().next().value; controls.delete(k); m = [0xb0 | k >> 7, k & 127, v]; }
+    const t = Math.floor(performance.now()) & 8191, b = new Uint8Array([0x80 | t >> 7, 0x80 | t & 127, ...m]);
+    try { await (port.writeValueWithoutResponse ? port.writeValueWithoutResponse(b) : port.writeValue(b)); }
+    catch (e) { await new Promise(r => setTimeout(r, 15)); if (m.tries === undefined) { m.tries = 1; if (m[0] < 0xb0) notes.unshift(m); else if (!controls.has((m[0] & 15) * 128 + m[1])) controls.set((m[0] & 15) * 128 + m[1], m[2]); } }
+  }
+  pumping = false;
+}
+function put(ch, cc, v) { const k = key(ch, cc); val.set(k, v); local.set(k, performance.now()); controls.delete(k); controls.set(k, v); pump(); changed(k, v); }
+function tell(ch, cc, v) { const k = key(ch, cc); controls.delete(k); controls.set(k, v); pump(); }         /* a button, not a state */
+function midi(...m) { notes.push(m); pump(); }
+let running = 0;
+function parse(d) {
+  let i = 1;
+  while (i < d.length) {
+    let b = d[i];
+    if (b & 0x80) {                                     /* a time, then perhaps a status */
+      if (++i >= d.length) return;
+      b = d[i]; if (b & 0x80) { ++i; if (b >= 0xf8) continue; running = b; if (b >= 0xf0) return; }
+    }
+    const n = (running & 0xe0) === 0xc0 ? 1 : 2; if (!running || i + n > d.length) return;
+    if ((running & 0xf0) === 0xb0) heard(running & 15, d[i], d[i + 1]);
+    i += n;
+  }
+}
+function show(state, title, small) { const l = $('#link'); l.className = state; l.children[0].textContent = title; l.children[1].textContent = small; }
+async function connect() {
+  if (!navigator.bluetooth) { show('off', 'Open this page in Bluefy', 'this browser has no Bluetooth'); return; }
+  try {
+    if (!device) {
+      show('', 'Looking...', 'choose SMK37 Pro Open_BLE');
+      device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }], optionalServices: [SERVICE] });
+      device.addEventListener('gattserverdisconnected', gone);
+    }
+    show('', 'Connecting...', 'allow pairing if the phone asks');
+    const server = await device.gatt.connect(), service = await server.getPrimaryService(SERVICE), p = await service.getCharacteristic(PORT);
+    p.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; parse(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); });
+    await p.startNotifications();
+    port = p; wanted = true; running = 0; val.clear(); local.clear(); controls.clear(); notes.length = 0;
+    show('', 'Connected', 'SMK37 Pro Open'); tell(SONG, 43, 127); draw(); awake();
+  } catch (e) {
+    port = null;
+    if (e && e.name === 'NotFoundError') { device = null; show('off', 'Connect', 'nothing chosen - tap to look again'); }
+    else { show('off', 'Connect again', 'press BT on the keyboard, pad 2 lit'); if (!wanted) device = null; }
+  }
+}
+function gone() {
+  port = null; show('off', 'Connection lost', 'tap to connect again');
+  if (wanted) setTimeout(() => { if (!port && wanted) { wanted = false; connect(); } }, 1200);
+}
+async function awake() { try { await navigator.wakeLock.request('screen'); } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && port) awake(); });
+$('#link').onclick = () => { if (!port) connect(); };
+
+/* ---- values, as the keyboard's screen shows them ---- */
+const K = { PERCENT: 0, HZ: 1, MS: 2, TUNE: 3, SIGNED: 4, WAVE: 5, RING: 6, WHOLE: 7, CENT: 8, LIST: 9, RATE: 10, TENTH: 11 };
+const whole = v => Math.trunc(v + (v < 0 ? -.5 : .5));
+function value(k, at) {
+  const f = Math.fround, p = at / 127, log = k.k === K.HZ || k.k === K.MS || k.k === K.RATE;
+  let v = at >= 127 ? k.hi : log ? k.lo * Math.pow(k.hi / k.lo, p) : k.lo + p * (k.hi - k.lo);
+  if ([K.LIST, K.WAVE, K.RING, K.WHOLE, K.SIGNED].includes(k.k)) v = whole(v); else if (k.k === K.TUNE) v = Math.trunc(v * 48 + .5) / 48;
+  const middle = k.k === K.CENT && k.hi <= 1 ? .5 : 0, near = (k.hi - k.lo) * .6 / 127;
+  if ((middle > 0 || k.lo < 0) && Math.abs(v - middle) < near) v = middle;
+  return f(v);
+}
+function tenths(n) { const wide = n >= 1000 || n <= -100, s = n < 0 ? '-' : ''; n = Math.abs(n); return s + Math.trunc(n / 10) + (wide ? '' : '.' + n % 10); }
+function text(k, at) {
+  const v = value(k, at);
+  if (k.k === K.WAVE) return ['SAW', 'SQR', 'TRI', 'SIN'][v & 3];
+  if (k.k === K.RING) return v ? 'RING' : 'MIX';
+  if (k.k === K.LIST) return k.l.substr(4 * whole(v), 4).split(' ')[0];
+  if (k.k === K.TENTH) return tenths(whole(v * 10));
+  if (k.k === K.RATE) { if (v >= 1) return tenths(whole(v * 10)); const n = whole(v * 100); return n < 10 ? '0.0' + n : n < 100 ? '0.' + n : '1'; }
+  if (k.k === K.TUNE) { const h = whole((v - .5) * 48), a = Math.abs(h); return (h ? h < 0 ? '-' : '+' : '') + (a >> 1) + (a & 1 && a < 20 ? '.5' : ''); }
+  const n = whole(k.k === K.PERCENT ? v * 100 : k.k === K.MS ? v * 1000 : k.k === K.CENT && k.hi <= 1 ? v * 100 - 50 : v);
+  if (n >= 10000) return Math.trunc(n / 1000) + (k.k === K.MS ? 'S' : 'K');
+  return ((k.k === K.SIGNED || k.k === K.CENT) && n > 0 ? '+' : '') + n;
+}
+const UNIT = { 0: '%', 1: ' Hz', 2: ' ms', 10: ' Hz' };
+const nice = (k, at) => { const s = text(k, at); return /\d$/.test(s) ? s + (UNIT[k.k] || '') : s; };
+
+/* A knob: slide sideways. Slow is fine, a double tap brings back what has a middle. */
+function knob(k, ch, cc, color) {
+  const e = el('div', 'k'), bar = el('i'), name = el('span', '', k.n), num = el('b', '', '-');
+  const mid = k.lo < 0 || (k.k === K.CENT && k.hi <= 1) || k.k === K.TUNE; if (mid) e.classList.add('mid');
+  if (color) e.style.setProperty('--c', color);
+  e.append(bar, name, num); e.tabIndex = 0; e.setAttribute('role', 'slider'); e.setAttribute('aria-label', k.n); e.setAttribute('aria-valuemin', 0); e.setAttribute('aria-valuemax', 127);
+  const paint = v => { bar.style.transform = mid ? `translateX(${v < 64 ? (v / 127 - .5) * 100 : 0}%) scaleX(${Math.abs(v / 127 - .5)})` : `scaleX(${v / 127})`; if (mid) { bar.style.transformOrigin = '0 0'; bar.style.transform = `translateX(${Math.min(v / 127, .5) * 100}%) scaleX(${Math.abs(v / 127 - .5)})`; } num.textContent = nice(k, v); e.setAttribute('aria-valuenow', v); e.setAttribute('aria-valuetext', num.textContent); };
+  on(watch, ch, cc, paint);
+  let from = null, pos = 0, x = 0, last = 0;
+  e.onpointerdown = q => { if (!val.has(key(ch, cc))) return; e.setPointerCapture(q.pointerId); from = q.pointerId; x = q.clientX; pos = get(ch, cc); e.classList.add('held');
+    if (performance.now() - last < 300 && mid) { put(ch, cc, 64); pos = 64; } last = performance.now(); };
+  e.onpointermove = q => { if (from !== q.pointerId) return; const by = q.clientX - x; x = q.clientX; if (Math.abs(by) > 0) last = Math.abs(by) > 3 ? 0 : last;
+    pos = Math.min(127, Math.max(0, pos + by * (Math.abs(by) < 2 ? .35 : 1) * 127 / Math.max(200, e.offsetWidth * 1.3))); const v = Math.round(pos); if (v !== get(ch, cc)) put(ch, cc, v); };
+  e.onpointerup = e.onpointercancel = () => { from = null; e.classList.remove('held'); };
+  e.onkeydown = q => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[q.key]; if (d && val.has(key(ch, cc))) { q.preventDefault(); put(ch, cc, Math.min(127, Math.max(0, get(ch, cc) + d))); } };
+  return e;
+}
+
+/* ---- the screens ---- */
+let tab = 'sound', track = 2, paint = 1, octave = 4; const main = $('main');
+const drums = t => D.tracks[t].drums.length > 0;
+/* The knobs of a drum depend on the drum. */
+function knobOf(t, i) {
+  let k = D.tracks[t].knobs[i]; if (!k) return null;
+  if (drums(t) && i < 8) { const d = get(t, 111) || 0; if (i === 5 && d === 1) return { ...k, n: 'SNAPPY' }; if ((i === 5 || i === 6) && d !== 0) return null; }
+  return k;
+}
+function section(title, list) { const g = el('div', 'grid2 knobs'); list.forEach(e => e && g.append(e)); if (g.children.length) main.append(el('h2', '', title), g); }
+function soundName(t) {
+  const v = get(t, 114);
+  return v === undefined ? '-' : v > 64 ? 'MY PRESET ' + (v - 64) : drums(t) ? 'NO PRESET LOADED' : v ? D.tracks[t].sounds[v - 1] : '-';
+}
+const screens = {
+  sound() {
+    const t = track, b = el('button'); b.style.cssText = 'width:100%;font-size:18px;color:var(--c)'; b.onclick = sounds; main.append(b); on(watch, t, 114, () => b.textContent = soundName(t)); if (!b.textContent) b.textContent = 'SOUNDS';
+    if (drums(t)) main.append(el('h2', '', 'Drum'), drumPads(t));
+    const n = D.tracks[t].knobs.length / 8;
+    for (let p = 0; p < n; ++p) section(drums(t) ? p ? 'All drums' : D.tracks[t].drums[get(t, 111) || 0][0] : 'Knobs ' + (p + 1), D.tracks[t].knobs.slice(p * 8, p * 8 + 8).map((_, i) => { const k = knobOf(t, p * 8 + i); return k && k.n !== 'SWING' && k.n !== 'TEMPO' ? knob(k, t, 16 + p * 8 + i) : null; }));
+    section('Effects of this synth', D.tracks[t].fx.map((k, i) => k ? knob(k, t, 102 + i) : null));
+  },
+  steps() {
+    const t = track, g = el('div', 'steps'), seg = el('div', 'seg');
+    if (drums(t)) main.append(el('h2', '', 'Drum'), drumPads(t));
+    main.append(el('h2', '', 'Steps'));
+    const modes = [['STEP', 1], ['ACCENT', 2]]; if (t > 1 && t < 7) modes.push([t < 4 ? 'SLIDE' : 'LONG', 4]); if (!modes.some(m => m[1] === paint)) paint = 1;
+    modes.forEach(([n, bit]) => { const b = el('button', bit === paint ? 'on' : '', n); b.onclick = () => { paint = bit; [...seg.children].forEach(c => c.classList.toggle('on', c === b)); }; seg.append(b); });
+    seg.style.marginBottom = '6px'; main.append(seg, g);
+    for (let s = 0; s < 16; ++s) {
+      const b = el('button', '', s + 1); g.append(b);
+      on(watch, t, 80 + s, v => { b.classList.toggle('s1', !!(v & 1)); b.classList.toggle('s2', !!(v & 2)); b.classList.toggle('s4', !!(v & 4)); b.setAttribute('aria-label', 'step ' + (s + 1) + (v & 1 ? ' on' : ' off')); });
+      b.onpointerdown = () => { const v = get(t, 80 + s); if (v !== undefined) put(t, 80 + s, v ^ paint); };
+    }
+    on(watch, SONG, 42, v => [...g.children].forEach((b, i) => b.classList.toggle('now', i === v)));
+    if (!drums(t)) { main.append(el('h2', '', 'Keys - the last note played goes into the next step you add'), piano(t)); }
+  },
+  mix() {
+    main.append(el('h2', '', 'Synths'));
+    D.tracks.forEach((T, t) => { const r = el('div', 'row'), m = el('button', '', 'MUTE'); m.style.setProperty('--c', 'var(--red)'); on(watch, t, 110, v => m.classList.toggle('on', v > 63)); m.onclick = () => put(t, 110, get(t, 110) > 63 ? 0 : 127); r.append(knob({ ...D.level, n: T.name }, t, 7, COLORS[t]), m); main.append(r); });
+    const pct = n => ({ n, k: 0, lo: 0, hi: 1 }); section('Faders', ['REVERB', 'DELAY', 'VELOCITY / PHONE', 'MASTER VOLUME'].map((n, i) => knob(pct(n), SONG, 24 + i, 'var(--cyan)')));
+    section('Delay, reverb, swing', D.song.map((k, i) => i < 7 ? knob(k, SONG, 16 + i, 'var(--cyan)') : null));
+  },
+  beat() {
+    const top = el('div'); top.style.cssText = 'display:flex;gap:10px;align-items:center;padding:6px 2px'; const n = el('div', '', '-'); n.id = 'bpm'; const less = el('button', '', '-'), more = el('button', '', '+'), u = el('span', '', 'BPM'); u.style.cssText = 'color:var(--dim);flex:1'; [less, more].forEach(b => b.style.cssText = 'width:56px;font-size:24px'); top.append(n, u, less, more); main.append(top);
+    const bpm = () => ((get(SONG, 37) || 0) << 7 | (get(SONG, 38) || 0)) / 10, tempo = () => { if (get(SONG, 38) !== undefined) n.textContent = bpm().toFixed(1); };
+    on(watch, SONG, 37, tempo); on(watch, SONG, 38, tempo);
+    const set = d => () => { if (get(SONG, 38) === undefined) return; const v = Math.min(2200, Math.max(400, Math.round(bpm()) * 10 + d * 10)); put(SONG, 37, v >> 7); put(SONG, 38, v & 127); }; less.onclick = set(-1); more.onclick = set(1);
+    const beats = el('div'); beats.id = 'beats'; for (let i = 1; i < 5; ++i) beats.append(el('div', '', i)); main.append(beats);
+    on(watch, SONG, 36, v => { beats.classList.toggle('guess', v > 4); [...beats.children].forEach((b, i) => b.classList.toggle('on', v > 0 && i === (v - 1) % 4)); });
+    const say = el('div'); say.id = 'say'; say.style.padding = '8px 2px'; const sync = el('button', '', 'BEAT SYNC'), tap = el('button', 'tap', 'TAP THE 1'); sync.style.width = '100%';
+    const words = () => { const s = get(SONG, 35), b = get(SONG, 36); sync.classList.toggle('on', s > 0); less.disabled = more.disabled = s === 3; say.textContent = s === undefined ? 'Connect to the keyboard first.' : s === 0 ? 'Off. The keyboard plays at its own tempo.' : s === 1 ? 'No music heard. Play a song into the keyboard.' : s === 2 ? 'Listening to the music...' : b > 4 ? 'Following the music. Tap once on its 1, and step 1 goes there.' : 'Following the music. Beat 1 is where you tapped.'; };
+    on(watch, SONG, 35, words); on(watch, SONG, 36, words); words();
+    sync.onclick = () => { const s = get(SONG, 35); if (s !== undefined) { tell(SONG, 31, s ? 0 : 127); } }; tap.onpointerdown = () => tell(SONG, 33, 127);
+    main.append(say, sync, tap);
+    const choose = (title, cc, list) => { const s = el('div', 'seg'); list.forEach(([n2, v]) => { const b = el('button', '', n2); b.onclick = () => put(SONG, cc, v); on(watch, SONG, cc, x => b.classList.toggle('on', x === v)); s.append(b); }); main.append(el('h2', '', title), s); };
+    choose('PLAY comes in on', 34, [['1 BAR', 0], ['4 BARS', 1], ['1 BEAT', 2]]);
+    choose('Speed against the music', 40, [['HALF', 63], ['SAME', 64], ['DOUBLE', 65]]);
+    const nd = el('div', 'grid3'), a = el('button', '', 'EARLIER'), z = el('button', '', '0 ms'), l = el('button', '', 'LATER'); on(watch, SONG, 39, v => z.textContent = (v > 64 ? '+' : '') + (v - 64) * 5 + ' ms'); const move = d => () => { const v = get(SONG, 39); if (v !== undefined) put(SONG, 39, d ? Math.min(84, Math.max(44, v + d)) : 64); }; a.onclick = move(-1); l.onclick = move(1); z.onclick = move(0); nd.append(a, z, l); main.append(el('h2', '', 'Nudge'), nd);
+  }
+};
+function drumPads(t) {
+  const g = el('div', 'grid4'); D.tracks[t].drums.forEach(([n, note], i) => { const b = el('button', '', n); b.style.cssText = 'font-size:12px;line-height:1.1;min-height:48px'; b.onpointerdown = () => { midi(0x90 | t, note, 100); setTimeout(() => midi(0x80 | t, note, 0), 60); if (get(t, 111) !== i) put(t, 111, i); }; on(watch, t, 111, v => b.classList.toggle('on', v === i)); g.append(b); }); return g;
+}
+function piano(t) {
+  const box = el('div'), k = el('div', 'keys'), o = el('div', 'grid3'); const W = [0, 2, 4, 5, 7, 9, 11], names = 'CDEFGAB', held = new Map();
+  const build = () => { k.replaceChildren(); const low = 12 * (octave + 1); for (let i = 0; i < 8; ++i) { const w = el('div', 'w', i % 7 ? '' : 'C' + (octave + (i > 6))); w.dataset.n = low + W[i % 7] + (i > 6 ? 12 : 0); w.style.left = i * 12.5 + '%'; w.style.width = '12.5%'; k.append(w); if (i < 7 && ![2, 6].includes(i)) { const b = el('div', 'b'); b.dataset.n = low + W[i] + 1; b.style.left = (i + 1) * 12.5 - 4 + '%'; b.style.width = '8%'; k.append(b); } } };
+  const at = q => { const e = document.elementFromPoint(q.clientX, q.clientY); return e && e.dataset && e.dataset.n && k.contains(e) ? e : null; };
+  const go = (id, e) => { const was = held.get(id); if (was === e) return; if (was) { was.classList.remove('hit'); midi(0x80 | t, +was.dataset.n, 0); } if (e) { e.classList.add('hit'); midi(0x90 | t, +e.dataset.n, 100); held.set(id, e); } else held.delete(id); };
+  k.onpointerdown = q => { q.preventDefault(); k.setPointerCapture(q.pointerId); go(q.pointerId, at(q)); }; k.onpointermove = q => { if (held.has(q.pointerId)) { const e = at(q); if (e) go(q.pointerId, e); } }; k.onpointerup = k.onpointercancel = q => go(q.pointerId, null);
+  release = () => { for (const id of [...held.keys()]) go(id, null); };
+  const step = d => () => { release(); octave = Math.min(7, Math.max(1, octave + d)); build(); }; const a = el('button', '', 'OCT -'), z = el('button', '', 'OCT +'); a.onclick = step(-1); z.onclick = step(1); o.style.cssText = 'grid-template-columns:1fr 1fr;margin-bottom:6px'; o.append(a, z); build(); box.append(o, k); return box;
+}
+let release = () => { };
+function sounds() {
+  const s = $('#sheet'), t = track; s.replaceChildren(); s.style.setProperty('--c', COLORS[t]); s.hidden = false;
+  const close = el('button', '', 'CLOSE'); close.style.width = '100%'; close.onclick = () => s.hidden = true; s.append(close, el('h2', '', D.tracks[t].name + ' - my presets (sound and steps)'));
+  const saved = (get(t, 112) || 0) | (get(t, 113) || 0) << 7, now = get(t, 114), a = el('div', 'grid4'), pick = n => () => { midi(0xc0 | t, n); s.hidden = true; };
+  for (let i = 0; i < 8; ++i) { const b = el('button', now === 65 + i ? 'on' : '', i + 1); b.disabled = !(saved >> i & 1); b.onclick = pick(i); a.append(b); } s.append(a);
+  if (D.tracks[t].sounds.length) { const g = el('div', 'grid2'); D.tracks[t].sounds.forEach((n, i) => { const b = el('button', now === i + 1 ? 'on' : '', n); b.onclick = pick(16 + i); g.append(b); }); s.append(el('h2', '', 'Factory sounds'), g); }
+  s.append(el('p', 'help', 'Presets are saved on the keyboard, with its GLOBE button, pressed twice. Loading one replaces the sound you have now.'));
+}
+function draw() {
+  release(); release = () => { }; watch = new Map(); const top = drawn === tab + track ? main.scrollTop : 0; main.replaceChildren(); $('#app').style.setProperty('--c', COLORS[track]);
+  [...$('#tracks').children].forEach((b, i) => b.classList.toggle('on', i === track)); [...$('nav').children].forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  $('#tracks').style.display = tab === 'sound' || tab === 'steps' ? '' : 'none';
+  if (drums(track) && tab !== 'mix' && tab !== 'beat') { let was = get(track, 111); on(watch, track, 111, v => { if (v !== was) { was = v; if (tab === 'sound') setTimeout(draw, 0); } }); }
+  screens[tab](); main.scrollTop = top; drawn = tab + track;
+}
+let drawn = '';
+D.tracks.forEach((T, t) => { const b = el('button', '', T.name.replace('TEABAG 303', 'TB 303')); b.style.setProperty('--c', COLORS[t]); b.onclick = () => { track = t; put(SONG, 30, t); draw(); }; $('#tracks').append(b); on(always, t, 110, v => b.classList.toggle('mute', v > 63)); });
+[['sound', 'SOUND'], ['steps', 'STEPS'], ['mix', 'MIXER'], ['beat', 'BEAT']].forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = () => { tab = t; draw(); }; $('nav').append(b); });
+on(always, SONG, 30, v => { if (v < 8 && v !== track) { track = v; draw(); } });
+on(always, SONG, 41, v => { const p = $('#play'); p.classList.toggle('on', v === 2); p.classList.toggle('wait', v === 1); p.textContent = v ? 'STOP' : 'PLAY'; });
+on(always, SONG, 29, v => $('#rec').classList.toggle('on', v > 63));
+$('#play').onclick = () => { const v = get(SONG, 41); if (v !== undefined) tell(SONG, 28, v ? 0 : 127); };
+$('#rec').onclick = () => { const v = get(SONG, 29); if (v !== undefined) put(SONG, 29, v > 63 ? 0 : 127); };
+window.addEventListener('blur', () => release());
+if (!navigator.bluetooth) show('off', 'Open this page in Bluefy', 'this browser has no Bluetooth');
+draw();
+</script>
+</body>
+</html>
