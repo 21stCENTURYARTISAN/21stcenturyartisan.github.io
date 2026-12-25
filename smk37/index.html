@@ -43,12 +43,14 @@ h2 { font-size:13px; font-weight:600; color:var(--dim); padding:14px 2px 6px; }
 .steps button.s1 { background:color-mix(in srgb, var(--c) 55%, var(--back)); color:var(--text); }
 .steps button.s1.s2 { background:var(--c); color:var(--back); }
 .steps button.s4::after { content:""; position:absolute; left:14%; right:14%; bottom:7px; height:4px; border-radius:2px; background:currentColor; }
+.steps button.s16 { opacity:.25; }
 .steps button.now { box-shadow:inset 0 0 0 3px var(--text); }
 .keys { position:relative; height:150px; touch-action:none; }
 .keys div { position:absolute; top:0; border-radius:0 0 6px 6px; }
 .keys .w { background:#d5dce1; height:100%; border-right:2px solid var(--back); color:#39444d; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; font-size:13px; }
 .keys .b { background:#11161b; height:60%; z-index:1; border:2px solid var(--back); border-top:0; }
 .keys .hit { background:var(--c); }
+.len { display:grid; grid-template-columns:1fr 1fr 1.5fr 1fr 1fr; gap:6px; align-items:center; text-align:center; }
 .row { display:flex; gap:6px; margin-bottom:6px; } .row .k { flex:1; } .row button { width:74px; }
 #beats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:4px; }
 #beats div { height:64px; border-radius:8px; background:var(--panel); display:grid; place-items:center; font-size:26px; color:var(--dim); }
@@ -233,12 +235,19 @@ const screens = {
     const modes = [['STEP', 1], ['ACCENT', 2]]; if (t > 1 && t < 7) modes.push([t < 4 ? 'SLIDE' : 'LONG', 4]); if (!modes.some(m => m[1] === paint)) paint = 1;
     modes.forEach(([n, bit]) => { const b = el('button', bit === paint ? 'on' : '', n); b.onclick = () => { paint = bit; [...seg.children].forEach(c => c.classList.toggle('on', c === b)); }; seg.append(b); });
     seg.style.marginBottom = '6px'; main.append(seg, g);
+    /* Which 16 of them, and how many there are. */
+    const parts = el('div', 'seg'), size = el('div', 'len'), count = el('b'); parts.style.marginTop = size.style.marginTop = '6px'; const all = () => get(t, 115) || 16, part = () => get(t, 116) || 0;
+    const resize = d => () => { if (get(t, 115) === undefined) return; const n = Math.min(64, Math.max(1, all() + d)); if (d === -16 && all() <= 16) return; put(t, 115, n); if (part() * 16 >= n) put(t, 116, Math.floor((n - 1) / 16)); tell(SONG, 43, 127); };
+    [['-16', -16], ['-1', -1], null, ['+1', 1], ['+16', 16]].forEach(x => { if (!x) { size.append(count); return; } const b = el('button', '', x[0]); b.onclick = resize(x[1]); size.append(b); });
+    const paged = () => { const n = Math.ceil(all() / 16); count.textContent = all() + (all() === 1 ? ' step' : ' steps'); parts.replaceChildren(); parts.style.display = n > 1 ? '' : 'none'; for (let i = 0; i < n; ++i) { const b = el('button', i === part() ? 'on' : '', i * 16 + 1 + '-' + Math.min(all(), i * 16 + 16)); b.onclick = () => put(t, 116, i); parts.append(b); } [...g.children].forEach((b, i) => b.textContent = part() * 16 + i + 1); };
+    main.append(parts, size);
     for (let s = 0; s < 16; ++s) {
       const b = el('button', '', s + 1); g.append(b);
-      on(watch, t, 80 + s, v => { b.classList.toggle('s1', !!(v & 1)); b.classList.toggle('s2', !!(v & 2)); b.classList.toggle('s4', !!(v & 4)); b.setAttribute('aria-label', 'step ' + (s + 1) + (v & 1 ? ' on' : ' off')); });
-      b.onpointerdown = () => { const v = get(t, 80 + s); if (v !== undefined) put(t, 80 + s, v ^ paint); };
+      on(watch, t, 80 + s, v => { b.classList.toggle('s1', !!(v & 1)); b.classList.toggle('s2', !!(v & 2)); b.classList.toggle('s4', !!(v & 4)); b.classList.toggle('s16', v > 15); b.setAttribute('aria-label', 'step ' + b.textContent + (v & 1 ? ' on' : ' off')); });
+      b.onpointerdown = () => { const v = get(t, 80 + s); if (v !== undefined && v < 16) put(t, 80 + s, v ^ paint); };
     }
-    on(watch, SONG, 42, v => [...g.children].forEach((b, i) => b.classList.toggle('now', i === v)));
+    on(watch, t, 115, paged); on(watch, t, 116, paged); paged();
+    on(watch, SONG, 42, v => [...g.children].forEach((b, i) => b.classList.toggle('now', v < 127 && i + 16 * part() === v)));
     if (!drums(t)) { main.append(el('h2', '', 'Keys - the last note played goes into the next step you add'), piano(t)); }
   },
   mix() {
