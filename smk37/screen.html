@@ -109,14 +109,14 @@ function tell(cc, v) {
 /* Sends a control and waits for its mark. */
 function ask(cc, n, most) { return new Promise(done => { const w = waiting = { n, at: performance.now(), done }; tell(cc, n); setTimeout(() => { if (waiting === w) { waiting = null; done(null); } }, most); }); }
 let before = 0;
-setInterval(() => { if (!port) return; tell(44, 1); const b = mirror.bytes; $('#live').textContent = ((b - before) / 1000).toFixed(1) + ' KB/s, ' + frames + ' pictures/s, keyboard load ' + load + '%, sound dropouts ' + lost; before = b; frames = 0; }, 1000);
+setInterval(() => { if (!port) return; tell(44, 1); const b = mirror.bytes; $('#live').textContent = ((b - before) / 1000).toFixed(1) + ' KB/s, ' + frames + ' pictures/s, keyboard load ' + load + '%, sound dropouts ' + lost + ', packets ' + packets; before = b; frames = 0; }, 1000);
 async function connect() {
   if (!navigator.bluetooth) { $('#say').textContent = 'This browser has no Bluetooth. Open this page in the Bluefy app.'; return; }
   try {
     if (!device) { device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }], optionalServices: [SERVICE] }); device.addEventListener('gattserverdisconnected', () => { port = null; $('#link').disabled = false; $('#link').textContent = 'Connect again'; $('#test').disabled = true; $('#say').textContent = 'The connection was lost.'; }); }
     $('#say').textContent = 'Connecting...';
     const service = await (await device.gatt.connect()).getPrimaryService(SERVICE), p = await service.getCharacteristic(PORT);
-    p.oncharacteristicvaluechanged = e => { const v = e.target.value; ++packets; if (v.byteLength > biggest) biggest = v.byteLength; parts.packet(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); };
+    p.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; ++packets; if (v.byteLength > biggest) biggest = v.byteLength; parts.packet(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); });
     await p.startNotifications(); port = p; lost0 = null; tell(44, 2);
     $('#link').disabled = true; $('#link').textContent = 'Connected'; $('#test').disabled = false; $('#say').textContent = 'This is the screen, live. Play something, turn knobs, open pages. Then start the test.';
     try { await navigator.wakeLock.request('screen'); } catch (e) { }
@@ -124,7 +124,9 @@ async function connect() {
 }
 const middle = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : NaN, most = a => a.length ? Math.max(...a) : NaN, ms = v => Number.isFinite(v) ? Math.round(v) + ' ms' : 'no answer';
 async function test() {
-  if (testing || !port) return; testing = true; $('#test').disabled = true; $('#result').hidden = true;
+  if (testing || !port) return;
+  if (!packets) { $('#say').textContent = 'Connected, but nothing has arrived from the keyboard yet. Tell me it said this.'; tell(44, 2); return; }
+  testing = true; $('#test').disabled = true; $('#result').hidden = true;
   const way = [], full = [], m0 = missed, sound0 = lost; let bytes = 0, time = 0;
   $('#say').textContent = 'Test 1 of 3: how long a message takes...';
   for (let i = 0; i < 20 && port; ++i) { const t = await ask(45, i + 1, 2000); if (t !== null) way.push(t); await wait(150); }
