@@ -30,7 +30,7 @@ header { display:flex; gap:8px; padding:8px; align-items:stretch; }
 #tracks { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:0 8px 8px; }
 #tracks button { color:var(--c); font-size:14px; padding:0 2px; } #tracks button.on { color:var(--back); } #tracks button.mute { opacity:.45; }
 main { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 8px 12px; }
-nav { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; padding:8px; border-top:1px solid var(--line); } nav button { min-width:0; padding:0 2px; font:400 17px/1 Bebas; letter-spacing:.03em; }
+nav { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; padding:6px 8px; border-top:1px solid var(--line); } nav button { min-width:0; padding:0 2px; font:400 17px/1 Bebas; letter-spacing:.03em; }
 h2 { font:400 17px/1 Bebas; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); padding:16px 2px 8px; display:flex; align-items:center; gap:8px; } h2::after { content:''; flex:1; height:1px; background:var(--line); }
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
@@ -86,36 +86,58 @@ h2 { font:400 17px/1 Bebas; letter-spacing:.05em; text-transform:uppercase; colo
 #live { position:fixed; z-index:9; top:0; left:0; width:100vw; height:100vh; width:100dvw; height:100dvh; background:#000; display:flex; justify-content:center; gap:8px; padding:0 calc(4px + env(safe-area-inset-right)) 0 calc(4px + env(safe-area-inset-left)); touch-action:none; }
 #live[hidden] { display:none; }
 @media (orientation:portrait) { #live { width:100vh; height:100vw; width:100dvh; height:100dvw; transform-origin:0 0; transform:translateX(100vw) rotate(90deg); padding:0 calc(4px + env(safe-area-inset-bottom)) 0 calc(4px + env(safe-area-inset-top)); } }
-#glass { position:relative; } #glass canvas { display:block; }
 #livesay { position:absolute; left:10%; right:10%; top:42%; min-height:56px; background:var(--cyan); color:var(--back); } #livesay[hidden] { display:none; }
 #livesay { z-index:3; }
 #live { flex-direction:column; gap:4px; background:var(--back); }
-#bar { display:flex; gap:4px; align-items:stretch; height:36px; flex:none; margin-top:4px; } #bar button { min-height:0; padding:0 11px; font:400 18px/1 Bebas; letter-spacing:.04em; } #bar .seg { display:flex; gap:2px; background:var(--well); padding:2px; border-radius:3px; } #bar .seg button { background:none; border:0; box-shadow:none; color:var(--dim); padding:0 10px; } #bar .seg button.on { background:var(--c); color:#0c0d0e; }
-#barsay { flex:1; min-width:0; display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:0 6px; font:400 19px/1 Bebas; letter-spacing:.03em; white-space:nowrap; overflow:hidden; } #barsay b { font-weight:400; font-size:23px; color:var(--cyan); font-variant-numeric:tabular-nums; }
-#stage { flex:1; min-height:0; display:flex; flex-direction:column; gap:4px; padding-bottom:4px; } #stage[hidden], #glass[hidden] { display:none; }
-#glass { flex:1; min-height:0; height:auto; aspect-ratio:auto; display:flex; justify-content:center; } #glass canvas { width:auto; height:100%; aspect-ratio:1; } main #glass canvas { width:100%; height:auto; border-radius:3px; }
+#bar { display:flex; gap:4px; align-items:stretch; height:36px; flex:none; margin-top:4px; } #bar button { min-height:0; padding:0 11px; font:400 18px/1 Bebas; letter-spacing:.04em; } #bar .seg { min-width:0; flex:0 1 auto; overflow-x:auto; scrollbar-width:none; touch-action:pan-x; display:flex; gap:1px; background:var(--well); padding:2px; border-radius:3px; } #bar .seg button { background:none; border:0; box-shadow:none; color:var(--dim); flex:none; padding:0 6.5px; font-size:17px; letter-spacing:.02em; } #bar .seg button.on { background:var(--c); color:#0c0d0e; }
+#barsay { flex:1 0 auto; display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:0 6px; font:400 19px/1 Bebas; letter-spacing:.03em; white-space:nowrap; overflow:hidden; } #barsay b { font-weight:400; font-size:23px; color:var(--cyan); font-variant-numeric:tabular-nums; }
+#stage { flex:1; min-height:0; display:flex; flex-direction:column; gap:4px; padding-bottom:4px; } 
 #stage .desk { flex:1; min-height:0; grid-template-columns:repeat(8,minmax(0,1fr)) minmax(0,3.7fr); } #stage .move { min-height:0; } #stage .strip { gap:5px; padding:5px 5px 6px; }
 #stage .ends { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 8px; } #stage .ends > div { display:flex; flex-direction:column; gap:5px; min-height:0; min-width:0; } #stage .dial, #stage .pan { touch-action:none; } #stage .strip h3 { font-size:18px; letter-spacing:0; } #stage .strip.ends h3 { font-size:17px; } #stage .rack svg { max-width:min(54px, 14vmin); } #stage .rack .dial span, #stage .rack .dial b { line-height:15px; }
 main .ends { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,1fr); gap:0 10px; } main .ends > div { display:flex; flex-direction:column; gap:6px; min-width:0; } main .ends .move { min-height:170px; }
-#stage .tabs { display:flex; gap:2px; background:var(--well); padding:2px; border-radius:3px; flex:none; height:34px; } #stage .tabs button { flex:1; min-width:0; min-height:0; padding:0 2px; background:none; border:0; box-shadow:none; font:400 17px/1 Bebas; letter-spacing:.03em; color:var(--dim); } #stage .tabs button.on { background:var(--c); color:#0c0d0e; }
+#stage .tabs { height:32px; } #stage .tabs button { flex:1; min-height:0; padding:0 2px; } #stage .tabs button.on { background:var(--c); color:#0c0d0e; }
 #stage .tabs .name { flex:2.4; color:var(--c); background:#07090a; border:1px solid color-mix(in srgb, var(--c) 40%, #000); } #stage .tabs .hue:not(.on) { color:var(--c); } #stage .tabs .gap { flex:.2; }
 .rack { flex:1; min-height:0; display:grid; grid-template-rows:1fr 1fr; gap:4px; } .rack > div { background:var(--chassis); border-radius:3px; padding:5px 8px; display:flex; flex-direction:column; min-height:0; } .rack h3 { font:400 15px/1 Bebas; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); display:flex; align-items:center; gap:8px; } .rack h3::after { content:''; flex:1; height:1px; background:var(--line); } .rack .on h3 { color:var(--c); }
 .rack .line { flex:1; min-height:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; }
 .lanes { flex:1; min-height:0; display:grid; grid-template-rows:repeat(8,1fr); gap:3px; } .lane { display:grid; grid-template-columns:84px repeat(4,minmax(0,1fr)); gap:6px; min-height:0; } .lane > button { min-height:0; font:400 19px/1 Bebas; text-align:left; border:0; border-left:3px solid var(--line2); padding:0 7px; background:var(--chassis); color:var(--dim); box-shadow:none; white-space:nowrap; overflow:hidden; } .lane > button { color:var(--c); border-left-color:var(--c); } .lane.on > button { color:var(--text); background:var(--panel); } .lane.mute { opacity:.45; }
 .lane > div { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; } .lane div button { min-height:0; padding:0; background:var(--panel); position:relative; } .lane div button.s1 { background:color-mix(in srgb, var(--c) 50%, var(--back)); } .lane div button.s2.s1 { background:var(--c); } .lane div button.s4::after { content:''; position:absolute; left:15%; right:15%; bottom:4px; height:3px; background:#eafffe; } .lane div button.s16 { opacity:.2; } .lane div button.now { box-shadow:inset 0 0 0 2px var(--text); }
 button:disabled { opacity:.35; }
-/* A page as the keyboard says it is: knobs, pads, a list, and its buttons. */
-.face { display:flex; flex-direction:column; gap:6px; min-height:0; } #stage .face { flex:1; } .face h1 { font:400 26px/1 Bebas; letter-spacing:.03em; text-transform:uppercase; color:var(--c); display:flex; gap:10px; align-items:baseline; padding:6px 2px 0; white-space:nowrap; overflow:hidden; } .face h1 span { font-size:19px; color:var(--dim); flex:1; overflow:hidden; } .face h1 b { font-weight:400; font-size:19px; color:var(--text); }
-#stage .face h1 { padding:0 4px; font-size:21px; flex:none; }
+#wide { width:52px; padding:0 2px; font:400 17px/1 Bebas; letter-spacing:.03em; } #rec { width:52px !important; } #play { width:66px !important; }
+/* The pages: title, the pages inside, then what the page is for. The same pieces upright and sideways. */
+.page { display:flex; flex-direction:column; gap:6px; min-height:0; } #stage .page { flex:1; gap:4px; }
+.tabs { display:flex; gap:2px; background:var(--well); padding:2px; border-radius:3px; flex:none; } .tabs button { flex:1 1 auto; min-width:0; min-height:34px; padding:0 7px; background:none; border:0; box-shadow:none; font:400 16px/1 Bebas; letter-spacing:.03em; color:var(--dim); white-space:nowrap; } .tabs button.on { background:var(--c); color:#0c0d0e; } main .tabs { flex-wrap:wrap; margin-bottom:6px; } main .page .tabs { margin:0; }
+.top { display:flex; align-items:center; gap:10px; font:400 19px/1 Bebas; letter-spacing:.03em; color:var(--dim); min-height:24px; padding:0 3px; flex:none; white-space:nowrap; overflow:hidden; } .top b { font-weight:400; color:var(--text); flex:1; overflow:hidden; text-overflow:ellipsis; } .top button { min-height:32px; font:inherit; font-size:17px; color:var(--c); } #stage .top button { min-height:28px; }
+.fill { flex:1; min-height:0; } #stage .fill { display:grid; } .two { display:grid; gap:6px; grid-template-columns:1fr; } #stage .two { flex:1; min-height:0; grid-template-columns:1fr 1fr; gap:4px; } #stage .two.wide1 { grid-template-columns:3fr 2fr; }
+.box { background:var(--chassis); border-radius:3px; border-top:3px solid var(--c); padding:8px; display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; } .box > h3, .head3 { font:400 17px/1 Bebas; letter-spacing:.05em; color:var(--c); text-transform:uppercase; } #stage .box { padding:6px 8px; gap:4px; }
+.row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 4px; align-items:center; } #stage .row { flex:1; min-height:0; } #stage .row .dial svg { max-width:min(76px, 17vmin); } .row.r2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .row.r5 { grid-template-columns:repeat(3,minmax(0,1fr)); } #stage .row.r5 { grid-template-columns:repeat(5,minmax(0,1fr)); } .row.r8 { grid-template-columns:repeat(4,minmax(0,1fr)); } #stage .row.r8 { grid-template-columns:repeat(8,minmax(0,1fr)); }
+.big { min-height:72px; font:400 26px/1.05 Bebas; letter-spacing:.04em; width:100%; touch-action:none; } #stage .big { min-height:44px; } .big.on { background:var(--c); color:#0c0d0e; }
+.pads.c2 { grid-template-columns:repeat(2,1fr); } #stage .pads.c4 { grid-template-columns:repeat(4,minmax(0,1fr)); } #stage .pads.c5 { grid-template-columns:repeat(5,minmax(0,1fr)); } #stage .pads.c2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .pads.tall button { min-height:92px; font-size:22px; } #stage .pads.tall button { min-height:0; }
+.who { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; flex:none; } #stage .who { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .who button { min-height:40px; padding:0 2px; color:var(--c); font:400 18px/1 Bebas; letter-spacing:.03em; } #stage .who button { min-height:32px; } .who button.on { color:#0c0d0e; background:var(--c); } .who button.mute { opacity:.45; }
+.slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; } #stage .slots { flex:1; min-height:0; grid-template-columns:repeat(8,minmax(0,1fr)); } .slots .strip .move { min-height:150px; } #stage .slots .strip .move { min-height:0; } .slots .strip[hidden] { display:none; } .slots .strip h3 { font-size:20px; } .fader.mid::after { content:''; position:absolute; left:20%; right:20%; top:50%; height:2px; margin-top:-1px; background:var(--line2); }
+.scales { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; } #stage .scales { flex:1; min-height:0; grid-template-columns:repeat(8,minmax(0,1fr)); grid-auto-rows:1fr; gap:4px; } .scales button { font:400 17px/1.05 Bebas; letter-spacing:.02em; min-height:40px; padding:0 4px; } #stage .scales button { min-height:0; }
+.oct { position:relative; height:104px; } #stage .oct { height:26%; min-height:62px; flex:none; } .oct button { position:absolute; top:0; min-height:0; border-radius:0 0 5px 5px; font:400 18px/1 Bebas; display:flex; align-items:flex-end; justify-content:center; padding:0 0 7px; } .oct .w { height:100%; width:calc(100%/7 - 3px); background:#d5dce1; color:#39444d; } .oct .k { height:58%; width:9.5%; background:#11161b; color:var(--dim); z-index:1; font-size:14px; padding-bottom:4px; } .oct .on { background:var(--c); color:#0c0d0e; }
+.fxcol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 5px; } #stage .fxcol { flex:1; min-height:0; grid-template-columns:repeat(8,minmax(0,1fr)); } .fxcol > div { background:var(--chassis); border-top:3px solid var(--c); border-radius:3px; padding:6px 4px 4px; display:flex; flex-direction:column; gap:5px; min-height:0; min-width:0; } .fxcol .dial span { color:var(--c); } #stage .fxcol .dial svg { max-width:min(58px, 14vmin); } .fxcol .pads { display:flex; flex-direction:column; flex:1; } .fxcol .pads button { flex:1; min-height:58px; border-top:0; } #stage .fxcol .pads button { min-height:0; }
+.gr { display:flex; align-items:center; gap:8px; font:400 15px/1 Bebas; color:var(--dim); } .gr i { flex:1; height:9px; border-radius:2px; background:var(--well); box-shadow:inset 0 1px #000; position:relative; overflow:hidden; } .gr i u { position:absolute; right:0; top:0; bottom:0; background:var(--amber); }
+.tip { color:var(--dim); font-size:12.5px; font-weight:500; padding:2px 3px; flex:none; } #stage .tip { font-size:12px; padding:0 3px; }
+#stage .scroll { flex:1; min-height:0; overflow-y:auto; touch-action:pan-y; } .names { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; } #stage .names { grid-template-columns:repeat(8,minmax(0,1fr)); grid-auto-rows:1fr; flex:1; min-height:0; } .names button { font:400 18px/1.05 Bebas; letter-spacing:.02em; min-height:56px; padding:2px 3px; border-top:3px solid var(--c); } #stage .names button { min-height:0; }
+#stage .page > .box { flex:1 0 122px; } #stage .page > .pads { flex:1.2; } #stage .page > .pads.slim { flex:0 0 42px; } #stage #bpm { font-size:38px; } #stage .lines button { min-height:30px; }
+main .lanes { grid-template-rows:repeat(8,44px); } main .lane { grid-template-columns:58px repeat(4,minmax(0,1fr)); gap:4px; } main .lane > button { font-size:16px; padding:0 4px; } main .lane > div { gap:2px; }
+#stage .scroll { display:flex; flex-direction:column; justify-content:space-between; gap:4px; } #stage .scroll > * { flex:none; margin:0 !important; } #stage .scroll h2 { display:none; } #stage .scroll button { min-height:30px; } #stage .scroll .steps button { height:auto; min-height:34px; } #stage .scroll .keys { height:min(86px, 22vmin); }
+.bpm { display:flex; align-items:center; gap:6px; } .bpm b { flex:1; text-align:center; font:400 44px/1 Bebas; font-variant-numeric:tabular-nums; } .bpm button { width:52px; font-size:22px; }
+.who { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .who button { font-size:14.5px; letter-spacing:0; padding:0; } #stage .who button { font-size:18px; letter-spacing:.03em; }
+.pads.n8 { grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; } .steps { grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; } .steps button { height:50px; padding:0; }
+main .pads:not(.n8) button:nth-child(8n+9), main .pads:not(.n8) button:nth-child(8n+10), main .pads:not(.n8) button:nth-child(8n+11), main .pads:not(.n8) button:nth-child(8n+12), main .names button:nth-child(8n+9), main .names button:nth-child(8n+10), main .names button:nth-child(8n+11), main .names button:nth-child(8n+12), main .scales button:nth-child(8n+9), main .scales button:nth-child(8n+10), main .scales button:nth-child(8n+11), main .scales button:nth-child(8n+12) { margin-top:7px; }
+main .slots, main .desk { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } main .slots .strip, main .desk .strip:not(.ends) { padding:5px 2px 4px; } main .slots .strip h3, main .desk .strip:not(.ends) h3 { font-size:14.5px; letter-spacing:0; text-align:center; } main .slots .strip .move { min-height:330px; } main .slots .read, main .desk .read { font-size:11.5px; padding-left:0; padding-right:0; } main .slots .m { font-size:11px; padding:0; }
+main .desk .sends { grid-template-columns:1fr; } main .desk .move { min-height:170px; } main .strip:not(.ends) .move { gap:2px; grid-template-columns:minmax(0,1fr) 6px; } main .ends .move { min-height:130px !important; }
+.kit { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; flex:none; } .kit button { min-height:44px; padding:0 1px; font:400 14px/1 Bebas; border-top:2px solid var(--c); } #stage .kit button { min-height:30px; font-size:17px; }
+.kittop { display:grid; gap:5px; flex:none; } .kittop > .seg, .kittop > .len { margin-top:0 !important; } .kittop button { min-height:36px; padding:0 4px; font:400 16px/1 Bebas; } #stage .kittop { display:flex; gap:10px; } #stage .kittop > * { flex:1 1 auto; } #stage .kittop button { min-height:30px; padding:0 7px; } #stage .kittop .len { grid-template-columns:auto auto 62px auto auto; font-size:13px; gap:4px; } .seg { gap:4px; }
+.lane > button small { display:inline; margin-left:5px; font:400 12px/1 Bebas; opacity:.8; } main .lane > button small { display:block; margin:3px 0 0; }
+#stage #beats div { height:40px; } #stage .tap { min-height:52px; }
 .knobs.turn { grid-template-columns:repeat(4,1fr); display:grid; gap:8px 4px; } #stage .knobs { grid-template-columns:repeat(8,minmax(0,1fr)); padding:6px; flex:none; } #stage .knobs svg { max-width:min(54px, 13vmin); }
 .pads { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; } #stage .pads { grid-template-columns:repeat(8,minmax(0,1fr)); flex:1; min-height:0; grid-auto-rows:1fr; }
 .pads button { --c:var(--cyan); min-height:62px; padding:4px 2px; font:400 18px/1.05 Bebas; letter-spacing:.02em; border-top:3px solid var(--c); touch-action:none; overflow:hidden; white-space:pre-line; } #stage .pads button { min-height:0; }
 .pads button.dark { border-top-color:var(--line2); color:var(--faint); } .pads button.lit { background:var(--c); color:#0c0d0e; } .pads button.ask { background:var(--red); color:#fff; } .pads button.at { outline:2px solid var(--amber); outline-offset:-2px; } .pads button.none { visibility:hidden; } .pads button.down { filter:brightness(1.4); } .pads small { display:block; font:600 12px/1.3 -apple-system, "Segoe UI", system-ui, sans-serif; opacity:.8; }
 .lines { display:flex; flex-direction:column; gap:3px; } #stage .lines { overflow-y:auto; min-height:0; } .lines button { display:flex; justify-content:space-between; align-items:center; gap:10px; font:400 19px/1 Bebas; letter-spacing:.03em; text-align:left; padding:0 12px; } #stage .lines button { min-height:34px; } .lines button.on { background:var(--panel); color:var(--text); border-left:4px solid var(--c); } .lines button.on b { color:var(--c); } .lines button b { font-weight:400; } .lines button.ask { background:var(--red); }
-.help2 { color:var(--dim); font-size:12px; font-weight:500; min-height:16px; } #stage .help2 { display:none; }
-.hands { display:grid; grid-template-columns:1.2fr .7fr 1.5fr .7fr 1.2fr; gap:5px; } .hands button { font:400 18px/1 Bebas; letter-spacing:.03em; touch-action:none; padding:0 4px; } .hands span { display:grid; place-items:center; font:400 18px/1 Bebas; text-align:center; } #stage .hands { flex:none; } #stage .hands button { min-height:36px; }
-.hands .back { color:var(--amber); } .hands .go { color:var(--cyan); }
-#pages { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } #pages button { min-height:58px; font:400 19px/1 Bebas; letter-spacing:.03em; } @media (orientation:landscape) { #pages { grid-template-columns:repeat(6,1fr); } #pages button { min-height:48px; } }
 #live #sheet { position:absolute; max-width:none; padding:8px; }
 @media (orientation:landscape) and (max-height:500px) { #app, #sheet { max-width:none; } main .desk { grid-template-columns:repeat(8,1fr); } #tracks { grid-template-columns:repeat(8,1fr); } #tracks button { font-size:12px; } .steps { grid-template-columns:repeat(8,1fr); } .knobs { grid-template-columns:repeat(8,1fr); } header { padding:4px 8px; } nav { padding:4px 8px; } }
 @media (prefers-reduced-motion:reduce) { #play.wait { animation:none; background:var(--green); } }
@@ -128,8 +150,8 @@ button:disabled { opacity:.35; }
     <button id="link" class="off"><b>Connect</b><small>tap to find the keyboard</small></button>
     <button id="rec">REC</button>
     <button id="play">PLAY</button>
+    <button id="wide" aria-label="sideways, full screen">WIDE</button>
   </header>
-  <div id="tracks"></div>
   <main></main>
   <nav></nav>
 </div>
@@ -137,7 +159,6 @@ button:disabled { opacity:.35; }
 <div id="live" hidden>
   <div id="bar"></div>
   <div id="stage"></div>
-  <div id="glass" hidden><canvas width="960" height="960" role="img" aria-label="The screen of the keyboard"></canvas></div>
   <button id="livesay" hidden></button>
 </div>
 <script>
@@ -176,44 +197,6 @@ async function pump() {
 function put(ch, cc, v) { const k = key(ch, cc); val.set(k, v); local.set(k, performance.now()); controls.delete(k); controls.set(k, v); pump(); changed(k, v); }
 function tell(ch, cc, v) { const k = key(ch, cc); controls.delete(k); controls.set(k, v); pump(); }         /* a button, not a state */
 function midi(...m) { notes.push(m); pump(); }
-/* The stream of mini/mirror.c. point(at, colour) for 240 x 240 points; mark(n), state(load, lost), missed() when a message did not arrive. */
-class Mirror {
-  constructor(on) { this.on = on; this.pix = new Uint16Array(57600); this.next = -1; this.bytes = 0; this.reset(); }
-  reset() { this.run = this.points(); this.run.next(); this.colors = []; this.at = 0; }
-  color(a, b, c) { return (a & 3) << 14 | b << 7 | c; }
-  *points() {
-    for (;;) {
-      const what = yield;
-      if (what === 1 || what === 2) {
-        const high = yield, x = yield, y = yield, w = yield, h = yield;
-        const X = x | (high & 1) << 7, Y = y | (high & 2) << 6, W = w | (high & 4) << 5, H = h | (high & 8) << 4;
-        if (what === 2) { const c = this.color(yield, yield, yield); for (let j = Y; j < Y + H; ++j) this.pix.fill(c, j * 240 + X, j * 240 + X + W); this.on.changed(); continue; }
-        const n = W * H; let i = 0, last = 0;
-        const put = c => { if (i < n) this.pix[(Y + Math.trunc(i / W)) * 240 + X + i % W] = c; ++i; };
-        while (i < n) {
-          const t = yield;
-          if (t < 48) { let k = t < 47 ? t + 1 : 48 + (yield); while (k--) put(this.pix[(Y + Math.trunc(i / W) - 1) * 240 + X + i % W]); last = -1; }
-          else if (t < 112) put(last = this.colors[t - 48]);
-          else if (t < 124) { for (let k = t - 111; k--;) put(last); }
-          else if (t === 124) { for (let k = (yield) + 13; k--;) put(last); }
-          else if (t === 125) { last = this.color(yield, yield, yield); this.colors[this.at] = last; this.at = (this.at + 1) % 64; put(last); }
-          else break;
-        }
-        this.on.changed();
-      }
-      else if (what === 3) this.on.mark(yield);
-      else if (what === 4) this.on.state(yield, (yield) << 7 | (yield));
-    }
-  }
-  /* A whole message, from F0 to F7. */
-  message(m) {
-    if (m.length < 6 || m[1] !== 0x7d || m[2] !== 0x47 || (m[3] !== 0x56 && m[3] !== 0x57)) return;
-    if (m[3] === 0x57) this.reset(); else if (m[4] !== this.next) { this.next = -1; this.on.missed(); return; }
-    this.next = (m[4] + 1) & 127; this.bytes += m.length;
-    for (let i = 5; i < m.length - 1; ++i) this.run.next(m[i]);
-  }
-}
-/* Bluetooth MIDI packets to messages: sysex(message) for whole system exclusives, control(channel, number, value) for controls. */
 class Packets {
   constructor(sysex, control) { this.sysex = sysex; this.control = control; this.m = null; this.run = 0; this.first = -1; }
   packet(d) {
@@ -235,11 +218,8 @@ class Packets {
     }
   }
 }
-
-/* The keyboard's own screen, live: sent only while it is open here. */
-const mirror = new Mirror({ changed() { live.dirty = live.any = true; }, mark() { }, state() { }, missed() { const t = performance.now(); if (t - live.asked > 500) { live.asked = t; stream(2); } } });
-const live = { open: false, picture: false, dirty: false, any: false, asked: 0, view: 'mix', group: 0, page: 0, lit: false, stay: false, now: 1, until: 0, was: -1 }, stream = v => midi(0xb0 | SONG, 44, v);
-const incoming = new Packets(m => { if (m[1] === 0x7d && m[2] === 0x47 && m[3] === 0x58 && m.length === 24) level(m); else if (m[1] === 0x7d && m[2] === 0x47 && m[3] === 0x59) said(m); else if (live.picture) mirror.message(m); }, heard);
+const live = { open: false };
+const incoming = new Packets(m => { if (m[1] === 0x7d && m[2] === 0x47 && m[3] === 0x58 && m.length === 24) level(m); else if (m[1] === 0x7d && m[2] === 0x47 && m[3] === 0x59) said(m); }, heard);
 function show(state, title, small) { const l = $('#link'); l.className = state; l.children[0].textContent = title; l.children[1].textContent = small; }
 async function connect() {
   if (!navigator.bluetooth) { show('off', 'Open this page in Bluefy', 'this browser has no Bluetooth'); return; }
@@ -254,7 +234,7 @@ async function connect() {
     p.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; incoming.packet(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); });
     await p.startNotifications();
     port = p; wanted = true; val.clear(); local.clear(); controls.clear(); notes.length = 0;
-    show('', 'Connected', 'SMK37 Pro Open'); tell(SONG, 43, 127); live.was = -1; live.until = 0; face.fresh = true; draw(); awake(); meter_ask(); if (live.picture) { live.any = false; stream(2); }
+    show('', 'Connected', 'SMK37 Pro Open'); tell(SONG, 43, 127); link.there = -1; link.until = 0; link.ok = true; cache.clear(); face.fresh = true; draw(); awake(); meter_ask();
   } catch (e) {
     port = null;
     if (e && e.name === 'NotFoundError') { device = null; show('off', 'Connect', 'nothing chosen - tap to look again'); }
@@ -266,7 +246,7 @@ function gone() {
   if (wanted) setTimeout(() => { if (!port && wanted) { wanted = false; connect(); } }, 1200);
 }
 async function awake() { try { await navigator.wakeLock.request('screen'); } catch (e) { } }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && port) awake(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && port) { awake(); meter_ask(); } });
 $('#link').onclick = () => { if (!port) connect(); };
 
 /* ---- values, as the keyboard's screen shows them ---- */
@@ -330,10 +310,10 @@ function panner(k, ch, cc) {
 /* The meters: what the keyboard says 25 times a second while a mixer is open. */
 let meters = []; const LOUD = new Uint8Array(16);
 function meter(...at) { const e = el('div', 'meter'); at.forEach(n => { const d = el('div'), i = el('i'); d.append(i); e.append(d); meters.push([n, i, -1]); }); return e; }
-function level(m) { for (let i = 0; i < 16; ++i) LOUD[i] = m[7 + i]; for (const x of meters) { const v = LOUD[x[0]]; if (v !== x[2]) { x[2] = v; x[1].style.clipPath = `inset(${100 - v}% 0 0 0)`; } } follow(m[4], m[5]); }
+function level(m) { for (let i = 0; i < 16; ++i) LOUD[i] = m[7 + i]; for (const x of meters) { const v = LOUD[x[0]]; if (v !== x[2]) { x[2] = v; x[1].style.clipPath = `inset(${100 - v}% 0 0 0)`; } } follow(m[4], m[5], m[6]); }
 
 /* ---- the screens ---- */
-let tab = 'mix', track = 2, paint = 1, octave = 4, main = $('main'); const root = main;
+let track = 2, paint = 1, octave = 4, main = $('main'); const root = main;
 const HUE = ['#ffb000', '#ff6028', '#00e5ff', '#5a96ff', '#ff5abe', '#46e66e', '#b478ff', '#ffe2b2'], hue = (e, c) => { e.style.setProperty('--c', c); return e; };   /* track_color of mini/ui.c */
 const drums = t => D.tracks[t].drums.length > 0;
 /* The knobs of a drum depend on the drum. */
@@ -347,11 +327,19 @@ function soundName(t) {
   const v = get(t, 114);
   return v === undefined ? '-' : v > 64 ? 'MY PRESET ' + (v - 64) : v ? D.tracks[t].sounds[v - 1] : 'NO PRESET LOADED';
 }
-/* PARA's settings with two to four choices: there while the keyboard shows PARA, which it does when this page is open. */
-function switches(box) { const h = el('h2', '', 'Switches'), p = pads(0, 16); box.append(h, p); see('pad head', () => { const on = face.head && face.head.view === 18; h.style.display = on && p.style.display !== 'none' ? '' : 'none'; if (!on) p.style.display = 'none'; }); return p; }
+/* PARA's settings with two to four choices. */
+function switches(box) { const h = el('h2', '', 'Switches'), p = pads(0, 16); if (!live.open) box.append(h); box.append(p); see('pad', () => h.style.display = p.style.display); return p; }
+/* Which 16 of them, and how many there are. */
+function sizer(t, named) {
+    const parts = el('div', 'seg'), size = el('div', 'len'), count = el('b'); parts.style.marginTop = size.style.marginTop = '6px'; const all = () => { const n = get(t, 115) || 16; return n === 127 ? 128 : n; }, part = () => get(t, 116) || 0;
+    const resize = d => () => { if (get(t, 115) === undefined) return; const n = Math.min(128, Math.max(1, all() + d)); if (d === -16 && all() <= 16) return; put(t, 115, Math.min(127, n)); if (part() * 16 >= n) put(t, 116, Math.floor((n - 1) / 16)); tell(SONG, 43, 127); };
+    [['-16', -16], ['-1', -1], null, ['+1', 1], ['+16', 16]].forEach(x => { if (!x) { size.append(count); return; } const b = el('button', '', x[0]); b.onclick = resize(x[1]); size.append(b); });
+    const paged = () => { const n = Math.ceil(all() / 16); count.textContent = all() + (all() === 1 ? ' step' : ' steps'); parts.replaceChildren(); parts.style.cssText = 'margin-top:6px;' + (n > 4 && !live.open ? 'grid-auto-flow:row;grid-template-columns:repeat(8,1fr);' : '') + (n > 1 ? '' : 'display:none'); for (let i = 0; i < n; ++i) { const b = el('button', i === part() ? 'on' : '', n > 4 ? i + 1 : i * 16 + 1 + '-' + Math.min(all(), i * 16 + 16)); b.onclick = () => put(t, 116, i); parts.append(b); } named(part()); };
+    on(watch, t, 115, paged); on(watch, t, 116, paged); paged(); return [parts, size];
+}
 const screens = {
   sound() {
-    const t = track, b = el('button'); b.style.cssText = 'width:100%;font-size:18px;color:var(--c)'; b.onclick = patch; main.append(b); on(watch, t, 114, () => b.textContent = soundName(t)); if (!b.textContent) b.textContent = 'SOUNDS';
+    const t = track, b = el('button'); b.style.cssText = 'width:100%;font-size:18px;color:var(--c)'; b.onclick = () => go(9, 0); main.append(b); on(watch, t, 114, () => b.textContent = soundName(t)); if (!b.textContent) b.textContent = 'SOUNDS';
     if (drums(t)) main.append(el('h2', '', 'Drum'), drumPads(t));
     const n = D.tracks[t].knobs.length / 8;
     for (let p = 0; p < n; ++p) section(drums(t) ? p ? 'All drums' : (D.tracks[t].drums.find(d => d[2] === (get(t, 111) || 0)) || D.tracks[t].drums[0])[0] : 'Knobs ' + (p + 1), D.tracks[t].knobs.slice(p * 8, p * 8 + 8).map((_, i) => { const k = knobOf(t, p * 8 + i); return k && k.n !== 'SWING' && k.n !== 'TEMPO' ? knob(k, t, 16 + p * 8 + i) : null; }), p);
@@ -360,31 +348,19 @@ const screens = {
   },
   steps() {
     const t = track, g = el('div', 'steps'), seg = el('div', 'seg');
-    if (drums(t)) main.append(el('h2', '', 'Drum'), drumPads(t));
     main.append(el('h2', '', 'Steps'));
     const modes = [['STEP', 1], ['ACCENT', 2]]; if (t > 1) modes.push([t < 4 || t === 7 ? 'SLIDE' : 'LONG', 4]); if (!modes.some(m => m[1] === paint)) paint = 1;
     modes.forEach(([n, bit]) => { const b = el('button', bit === paint ? 'on' : '', n); b.onclick = () => { paint = bit; [...seg.children].forEach(c => c.classList.toggle('on', c === b)); }; seg.append(b); });
-    seg.style.marginBottom = '6px'; main.append(seg, g); { const b = el('button', '', 'UNDO, REDO, DOUBLE, CLEAR, RECORD ONCE'); b.style.cssText = 'width:100%;margin-top:6px'; b.onclick = () => go(17); g.after(b); }
-    /* Which 16 of them, and how many there are. */
-    const parts = el('div', 'seg'), size = el('div', 'len'), count = el('b'); parts.style.marginTop = size.style.marginTop = '6px'; const all = () => { const n = get(t, 115) || 16; return n === 127 ? 128 : n; }, part = () => get(t, 116) || 0;
-    const resize = d => () => { if (get(t, 115) === undefined) return; const n = Math.min(128, Math.max(1, all() + d)); if (d === -16 && all() <= 16) return; put(t, 115, Math.min(127, n)); if (part() * 16 >= n) put(t, 116, Math.floor((n - 1) / 16)); tell(SONG, 43, 127); };
-    [['-16', -16], ['-1', -1], null, ['+1', 1], ['+16', 16]].forEach(x => { if (!x) { size.append(count); return; } const b = el('button', '', x[0]); b.onclick = resize(x[1]); size.append(b); });
-    const paged = () => { const n = Math.ceil(all() / 16); count.textContent = all() + (all() === 1 ? ' step' : ' steps'); parts.replaceChildren(); parts.style.cssText = 'margin-top:6px;' + (n > 4 ? 'grid-auto-flow:row;grid-template-columns:repeat(4,1fr);' : '') + (n > 1 ? '' : 'display:none'); for (let i = 0; i < n; ++i) { const b = el('button', i === part() ? 'on' : '', n > 4 ? 'BAR ' + (i + 1) : i * 16 + 1 + '-' + Math.min(all(), i * 16 + 16)); b.onclick = () => put(t, 116, i); parts.append(b); } [...g.children].forEach((b, i) => b.textContent = part() * 16 + i + 1); };
-    main.append(parts, size);
+    seg.style.marginBottom = '6px'; main.append(seg, g); 
+    main.append(...sizer(t, part => [...g.children].forEach((b, i) => b.textContent = part * 16 + i + 1)));
     for (let s = 0; s < 16; ++s) {
       const b = el('button', '', s + 1); g.append(b);
       on(watch, t, 80 + s, v => { b.classList.toggle('s1', !!(v & 1)); b.classList.toggle('s2', !!(v & 2)); b.classList.toggle('s4', !!(v & 4)); b.classList.toggle('s16', v > 15); b.setAttribute('aria-label', 'step ' + b.textContent + (v & 1 ? ' on' : ' off')); });
       b.onpointerdown = () => { const v = get(t, 80 + s); if (v !== undefined && v < 16) put(t, 80 + s, v ^ paint); };
     }
-    on(watch, t, 115, paged); on(watch, t, 116, paged); paged();
-    on(watch, SONG, 42, v => [...g.children].forEach((b, i) => b.classList.toggle('now', v < 127 && i + 16 * part() === v)));
+    on(watch, SONG, 42, v => [...g.children].forEach((b, i) => b.classList.toggle('now', v < 127 && i + 16 * (get(t, 116) || 0) === v)));
     if (!drums(t)) { main.append(el('h2', '', 'Keys - the last note played goes into the next step you add'), piano(t)); }
   },
-  mix() {
-    main.append(desk()); { const r = el('div', 'grid2'); r.style.marginTop = '6px'; [['DRUMS ONE BY ONE', () => press(B.ENTER)], ['MASTER', () => go(13)]].forEach(([n, f]) => { const b = el('button', '', n); b.onclick = f; r.append(b); }); main.append(r); }
-    section('Delay, reverb, swing', D.song.map((k, i) => i < 7 ? knob(k, SONG, 16 + i) : null));
-  },
-  page() { facePage(main); },
   beat() {
     const top = el('div'); top.style.cssText = 'display:flex;gap:10px;align-items:center;padding:6px 2px'; const n = el('div', '', '-'); n.id = 'bpm'; const less = el('button', '', '-'), more = el('button', '', '+'), u = el('span', '', 'BPM'); u.style.cssText = 'color:var(--dim);flex:1'; [less, more].forEach(b => b.style.cssText = 'width:56px;font-size:24px'); top.append(n, u, less, more); main.append(top);
     const bpm = () => ((get(SONG, 37) || 0) << 7 | (get(SONG, 38) || 0)) / 10, tempo = () => { if (get(SONG, 38) !== undefined) n.textContent = bpm().toFixed(1); };
@@ -408,7 +384,7 @@ function desk() {
   const d = el('div', 'desk'), ends = el('div', 'strip ends'), pct = n => ({ n, k: 0, lo: 0, hi: 1 });
   D.tracks.forEach((T, t) => {
     const e = hue(el('div', 'strip'), HUE[t]), h = el('h3', '', SHORT[t]), sends = el('div', 'sends'), m = el('button', 'm', 'M'), move = el('div', 'move'), read = el('div', 'read', '-');
-    h.setAttribute('role', 'button'); h.onclick = () => { put(SONG, 30, t); pop(T.name + ' in the mixer', () => { hue(main, HUE[t]); section('Channel', [knob({ ...D.level, n: 'LEVEL' }, t, 7), ...T.fx.map((k, i) => k ? knob(k, t, 102 + i) : null)]); const b = el('button', '', 'ITS SOUND'); b.style.cssText = 'width:100%;margin-top:8px'; b.onclick = () => { $('#sheet').hidden = true; go(18); }; main.append(b); }); }; on(watch, SONG, 30, v => e.classList.toggle('chosen', v === t));
+    h.setAttribute('role', 'button'); h.onclick = () => { put(SONG, 30, t); pop(T.name + ' in the mixer', () => { hue(main, HUE[t]); section('Channel', [knob({ ...D.level, n: 'LEVEL' }, t, 7), ...T.fx.map((k, i) => k ? knob(k, t, 102 + i) : null)]); const b = el('button', '', 'ITS SOUND'); b.style.cssText = 'width:100%;margin-top:8px'; b.onclick = () => { $('#sheet').hidden = true; go(18, 0); }; main.append(b); }); }; on(watch, SONG, 30, v => e.classList.toggle('chosen', v === t));
     sends.append(hue(knob({ ...T.fx[0], n: 'DLY' }, t, 102), 'var(--cyan)'), hue(knob({ ...T.fx[1], n: 'REV' }, t, 103), 'var(--violet)')); m.setAttribute('aria-label', 'mute ' + T.name);
     on(watch, t, 110, v => { m.classList.toggle('on', v > 63); m.setAttribute('aria-pressed', v > 63); }); m.onclick = () => put(t, 110, get(t, 110) > 63 ? 0 : 127);
     move.append(fader({ ...D.level, n: T.name + ' level' }, t, 7, read), meter(t)); e.append(h, sends, panner({ ...T.fx[5], n: T.name + ' pan' }, t, 107), m, move, read); d.append(e);
@@ -416,28 +392,24 @@ function desk() {
   ['REVERB', 'DELAY', 'VELOCITY', 'MASTER'].forEach((n, i) => { const c = hue(el('div'), ['var(--violet)', 'var(--cyan)', 'var(--green)', 'var(--amber)'][i]), move = el('div', 'move two'), read = el('div', 'read', '-'); move.append(fader(pct(n), SONG, 24 + i, read), meter(8 + 2 * i, 9 + 2 * i)); c.append(el('h3', '', n), move, read); ends.append(c); });
   d.append(ends); return d;
 }
-/* The sideways view: a layout of its own for each page, which follows the keyboard. What has none yet is the keyboard's screen itself. */
+/* These two are laid out in another way when the phone lies on its side. */
 const stages = {
-  page(box) { facePage(box); },
   mix(box) { box.append(desk()); },
   sound(box) {
-    const t = track, T = D.tracks[t], n = T.knobs.length / 8, tabs = el('div', 'tabs'), rack = el('div', 'rack'), last = Math.ceil(n / 2), g = live.group === 20 && !drums(t) ? last + 1 : live.group = Math.min(live.group, last);
-    SHORT.forEach((x, i) => { const b = hue(el('button', i === t ? 'hue on' : 'hue', x), HUE[i]); b.onclick = () => put(SONG, 30, i); tabs.append(b); }); box.append(tabs);
-    const more = el('div', 'tabs'), name = el('button', 'name'); name.onclick = patch; more.append(name, el('div', 'gap')); on(watch, t, 114, () => name.textContent = soundName(t)); if (!name.textContent) name.textContent = 'SOUNDS';
-    for (let i = 0; i <= last; ++i) { const b = el('button', i === g ? 'on' : '', i === last ? 'EFFECTS' : n > 2 * i + 1 ? 'KNOBS ' + (i * 2 + 1) + '-' + (i * 2 + 2) : 'KNOBS ' + (i * 2 + 1)); b.onclick = () => { live.group = i; if (i === last) ask(19); else ask(18, i * 2); drawLive(); }; more.append(b); }
-    if (!drums(t)) { const b = el('button', g === last + 1 ? 'on' : '', 'SWITCHES'); b.onclick = () => { live.group = 20; if (live.now !== 18) ask(18); live.now = 18; drawLive(); }; more.append(b); }
+    const t = track, T = D.tracks[t], n = T.knobs.length / 8, rack = el('div', 'rack'), last = Math.ceil(n / 2), g = now.loc === 'switches' && !drums(t) ? last + 1 : Math.min(now.s >> 1, last - 1);
+    box.append(who()); const more = el('div', 'tabs'), name = el('button', 'name'); name.onclick = () => go(9, 0); more.append(name, el('div', 'gap')); on(watch, t, 114, () => name.textContent = soundName(t)); if (!name.textContent) name.textContent = 'SOUNDS';
+    for (let i = 0; i < last; ++i) { const b = el('button', i === g ? 'on' : '', n > 2 * i + 1 ? 'KNOBS ' + (i * 2 + 1) + '-' + (i * 2 + 2) : 'KNOBS ' + (i * 2 + 1)); b.onclick = () => go(18, i * 2); more.append(b); }
+    if (!drums(t)) { const b = el('button', g === last + 1 ? 'on' : '', 'SWITCHES'); b.onclick = () => go(18, now.v === 18 ? now.s : 0, 'switches'); more.append(b); }
     const line = (title, list, lit) => { const e = el('div', lit ? 'on' : ''), l = el('div', 'line'); list.forEach(x => l.append(x || el('div'))); e.append(el('h3', '', title), l); rack.append(e); return e; };
-    if (g === last + 1) { switches(box); }
     const drum = drums(t) && (T.drums.find(d => d[2] === (get(t, 111) || 0)) || T.drums[0])[0];
-    if (g === last) { line('Effects of this synth', T.fx.map((k, i) => k ? knob(k, t, 102 + i) : null), live.was === 19 << 8); hue(line('Delay, reverb, swing', D.song.map((k, i) => i < 7 ? knob(k, SONG, 16 + i) : null)), 'var(--cyan)'); }
-    else for (let p = g * 2; p < Math.min(n, g * 2 + 2); ++p) line(drum ? p ? 'All drums' : drum : 'Knobs ' + (p + 1), T.knobs.slice(p * 8, p * 8 + 8).map((_, i) => { const k = knobOf(t, p * 8 + i); return k && k.n !== 'SWING' && k.n !== 'TEMPO' ? knob(k, t, 16 + p * 8 + i) : null; }), live.page === p && live.lit);
-    tabs.after(more); if (g <= last) box.append(rack);
-    if (drum) { const was = get(t, 111); on(watch, t, 111, v => { if (v !== was) setTimeout(() => { if (live.open) drawLive(); }, 0); }); }
+    if (g < last) for (let p = g * 2; p < Math.min(n, g * 2 + 2); ++p) line(drum ? p ? 'All drums' : drum : 'Knobs ' + (p + 1), T.knobs.slice(p * 8, p * 8 + 8).map((_, i) => { const k = knobOf(t, p * 8 + i); return k && k.n !== 'SWING' && k.n !== 'TEMPO' ? knob(k, t, 16 + p * 8 + i) : null; }), now.s === p);
+    if (drum) box.append(drumPads(t)); else box.append(more); if (g < last) box.append(rack); else switches(box);
+    if (drum) { const was = get(t, 111); on(watch, t, 111, v => { if (v !== was) setTimeout(draw, 0); }); }
   },
   steps(box) {
-    const g = el('div', 'lanes'); box.append(g);
+    const g = el('div', 'lanes'); box.append(subs(), g);
     D.tracks.forEach((T, t) => {
-      const e = hue(el('div', 'lane'), HUE[t]), b = el('button', '', SHORT[t]); b.onclick = () => { if (get(SONG, 30) === t) pop(T.name + ' - steps', () => { hue(main, HUE[t]); screens.steps(); }); else put(SONG, 30, t); }; e.append(b); g.append(e); let four; const cells = [];
+      const e = hue(el('div', 'lane'), HUE[t]), b = el('button', '', SHORT[t]); if (drums(t)) { const w = el('small'); b.append(w); on(watch, t, 111, v => w.textContent = DRUM[v] || ''); } b.onclick = () => { const was = track; if (was !== t) put(SONG, 30, t); if (was === t || drums(t)) go(0, 0, 'one'); }; e.append(b); g.append(e); let four; const cells = [];
       for (let s = 0; s < 16; ++s) {
         if (!(s % 4)) { four = el('div'); e.append(four); } const c = el('button'); four.append(c); cells.push(c);
         on(watch, t, 80 + s, v => { c.classList.toggle('s1', !!(v & 1)); c.classList.toggle('s2', !!(v & 2)); c.classList.toggle('s4', !!(v & 4)); c.classList.toggle('s16', v > 15); c.setAttribute('aria-label', T.name + ' step ' + (s + 1) + (v & 1 ? ' on' : ' off')); });
@@ -448,121 +420,220 @@ const stages = {
     });
   }
 };
-/* ---- any page, as the keyboard describes it (face in seq.c); knobs, pads and buttons here are those there ---- */
-const face = { dial: [], pad: [], line: [], head: null, help: ['', '', '', ''], extra: [0, 0, 0], fresh: true, redraw: null, view: -1 };
+/* ---- what the keyboard says is on its page (face in seq.c); knobs, pads and buttons here are those there ---- */
+const blank = () => ({ dial: [], pad: [], line: [], grid: null, head: null, help: ['', '', '', ''], extra: [0, 0, 0] });
+const face = { ...blank(), fresh: true };
 const words = (m, at) => { const out = []; let t = ''; for (let i = at; i < m.length - 1; ++i) if (m[i]) t += String.fromCharCode(m[i]); else { out.push(t); t = ''; } return out; };
 function said(m) {
+  if (!link.ok) return;                                                                    /* still the page from before */
   const id = m[4]; let what;
   if (id < 8) { const w = words(m, 7); face.dial[id] = { bar: m[5] * 2, mid: m[6] * 2, n: w[0], v: w[1] }; what = 'dial'; }
   else if (id < 24) { const w = m[5] & 64 ? words(m, 8) : words(m, 7); face.pad[id - 8] = m[5] & 64 ? { set: true, shown: true, at: m[6], of: m[7], n: w[0], v: w[1] } : { shown: m[5] & 1, marked: m[5] & 2, ask: m[5] & 4, at: m[5] & 8, state: m[5] >> 4 & 3, t: m[6], n: w[0], v: w[1] }; what = 'pad'; }
   else if (id < 31) { const w = words(m, 6); face.line[id - 24] = m[5] ? { state: m[5] - 1, n: w[0], v: w[1] } : null; what = 'line'; }
   else if (id === 31) { const w = words(m, 6); face.head = { view: m[5], title: w[0], status: w[1] }; what = 'head'; }
   else if (id === 32) { face.help = [...words(m, 5)[0].split('\t'), '', '', ''].slice(0, 4); what = 'help'; }
+  else if (id === 34) { face.grid = m.length < 50 ? null : Array.from({ length: 16 }, (_, i) => ({ on: m[5 + 3 * i] | m[6 + 3 * i] << 7 | (m[7 + 3 * i] & 3) << 14, more: m[7 + 3 * i] >> 1 & 6, out: m[7 + 3 * i] & 16 })); what = 'grid'; }
   else { face.extra = [m[5], m[6], m[7]]; what = 'extra'; }
   (watchers.get(what) || []).forEach(f => f(id));
 }
 let watchers = new Map(); const see = (what, f) => { what.split(' ').forEach(w => { if (!watchers.has(w)) watchers.set(w, []); watchers.get(w).push(f); }); f(-1); };
-const button = (id, down) => midi(0xb0 | SONG, 50, id + (down ? 0 : 32)), press = id => { button(id, 1); button(id, 0); }, B = { BACK: 0, ENTER: 1, LEFT: 2, RIGHT: 3, DOWN: 4, UP: 5 };
+const button = (id, down) => midi(0xb0 | SONG, 50, id + (down ? 0 : 32)), press = id => { button(id, 1); button(id, 0); }, B = { BACK: 0, ENTER: 1, LEFT: 2, RIGHT: 3, DOWN: 4, UP: 5 }, padkey = (i, down) => midi(0xb0 | SONG, 49, i + (down ? 0 : 16));
 /* Held as long as the finger is on it: what a hold does there it does here. */
 const holding = new Set();
 function hold(e, on, off) { let id = null; const end = q => { if (id === null || (q && q.pointerId !== id)) return; id = null; holding.delete(end); e.classList.remove('down'); off(); }; e.onpointerdown = q => { if (id !== null) return; q.preventDefault(); try { e.setPointerCapture(q.pointerId); } catch (x) { } id = q.pointerId; e.classList.add('down'); holding.add(end); on(); }; e.onpointerup = e.onpointercancel = end; e.oncontextmenu = q => q.preventDefault(); return e; }
 const drop = () => [...holding].forEach(f => f());
-/* A knob of the open page. It turns by as much as the finger moves; what it says comes from there. */
+/* A knob of the open page, as a dial or as a fader. It goes with the finger at once; when the finger rests it stands where the keyboard says. */
 const FULL = 64;                                                                           /* TRAVEL of seq.c */
-function turner(i) {
-  const e = el('div', 'dial'), num = el('b'), name = el('span'), svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 64 64');
-  svg.innerHTML = CAP(); e.append(svg, name, num); const a = svg.querySelector('.a'), p = svg.querySelector('.p'); let id = null, x = 0, y = 0, rest = 0, owed = 0, busy = false; e.tabIndex = 0; e.setAttribute('role', 'slider');
-  see('dial', k => { if (k >= 0 && k !== i) return; const d = face.dial[i]; e.style.visibility = d && d.n ? '' : 'hidden'; if (!d) return; const to = (d.bar / 112 - 1) * SWEEP, from = (d.mid / 112 - 1) * SWEEP; name.textContent = d.n; num.textContent = d.v; e.setAttribute('aria-label', d.n); e.setAttribute('aria-valuetext', d.v); a.setAttribute('d', Math.abs(to - from) < .03 ? '' : arc(Math.min(from, to), Math.max(from, to), 29)); p.setAttribute('d', `M${dot(to, 5)}L${dot(to, 20)}`); });
+function mover(i, kind, title, read) {
+  const e = el('div', kind), up = kind === 'fader', cap = el('u'); let a, p, name, num = read; e.tabIndex = 0; e.setAttribute('role', 'slider');
+  if (up) { for (let k = 0; k < 5; ++k) { const s = el('s'); s.style.top = `calc(13px + (100% - 26px) * ${k / 4})`; e.append(s); } e.append(cap); }
+  else { const svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 64 64'); svg.innerHTML = CAP(); name = el('span'); num = el('b'); e.append(svg, name, num); a = svg.querySelector('.a'); p = svg.querySelector('.p'); }
+  let id = null, x = 0, y = 0, rest = 0, owed = 0, busy = false, mine = 0, bar = 0, moved = -1e9;
+  const stand = () => { const d = face.dial[i] || {}; if (up) { cap.style.top = `calc(13px + (100% - 26px) * ${1 - bar / 224})`; e.classList.toggle('mid', d.mid > 100); return; } const to = (bar / 112 - 1) * SWEEP, from = ((d.mid || 0) / 112 - 1) * SWEEP; a.setAttribute('d', Math.abs(to - from) < .03 ? '' : arc(Math.min(from, to), Math.max(from, to), 29)); p.setAttribute('d', `M${dot(to, 5)}L${dot(to, 20)}`); };
+  const truth = () => { const d = face.dial[i]; if (d) { bar = d.bar; stand(); } };
+  see('dial', k => { if (k >= 0 && k !== i) return; const d = face.dial[i], there = !!(d && d.n); e.style.visibility = there ? '' : 'hidden'; if (!there) return; if (name) name.textContent = title || d.n; num.textContent = d.v; e.setAttribute('aria-label', title || d.n); e.setAttribute('aria-valuetext', d.v); if (id === null && performance.now() - moved > 250) truth(); });
   const send = () => { if (busy || !owed) return; const by = Math.min(63, Math.max(-63, owed)); owed -= by; midi(0xb0 | SONG, 51 + i, 64 + by); busy = true; setTimeout(() => { busy = false; send(); }, 25); };
-  const by = n => { rest += n; const w = Math.trunc(rest); rest -= w; owed += w; send(); };
+  const settle = () => { clearTimeout(mine); mine = setTimeout(() => { if (id === null) truth(); }, 260); };
+  const by = n => { rest += n; const w = Math.trunc(rest); rest -= w; owed += w; bar = Math.min(224, Math.max(0, bar + n * 224 / FULL)); moved = performance.now(); stand(); send(); };
   e.onpointerdown = q => { q.preventDefault(); try { e.setPointerCapture(q.pointerId); } catch (x2) { } id = q.pointerId; [x, y] = spot(q); e.classList.add('held'); };
-  e.onpointermove = q => { if (id !== q.pointerId) return; const [u, v] = spot(q), d = u - x + (live.open ? y - v : 0); x = u; y = v; by(d * (Math.abs(d) < 2 ? .35 : 1) * FULL / 220); };
-  e.onpointerup = e.onpointercancel = () => { id = null; e.classList.remove('held'); }; e.onkeydown = q => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[q.key]; if (d) { q.preventDefault(); by(d * 2); } };
+  e.onpointermove = q => { if (id !== q.pointerId) return; const [u, v] = spot(q), d = up ? y - v : u - x + (live.open ? y - v : 0); x = u; y = v; by(up ? d * FULL / Math.max(60, e.offsetHeight - 26) : d * (Math.abs(d) < 2 ? .35 : 1) * FULL / 220); };
+  e.onpointerup = e.onpointercancel = () => { id = null; e.classList.remove('held'); settle(); }; e.onkeydown = q => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[q.key]; if (d) { q.preventDefault(); by(d * 2); settle(); } };
   return e;
 }
-const SCALES = ['MIN', 'MAJ', 'CHRO\nMATIC', 'DORIAN', 'PHRY\nGIAN', 'LYDIAN', 'MIXO\nLYD', 'LOCR\nIAN', 'HARM\nMIN', 'MELO\nMIN', 'PENTA\nMIN', 'PENTA\nMAJ', 'BLUES', 'WHOLE\nTONE', 'PHRY\nDOM', 'DBL\nHARM', 'HUNG\nMIN', 'HIRA\nJOSHI', 'IN SEN', 'AUG', 'DIM', 'NEAP\nMIN'], RATES = ['1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T'];
-const MASTERS = ['OPEN', 'GLUE', 'WARM', 'SNAP', 'PUMP', 'CLUB', 'LOUD', 'DIRT'], NAMES = { 0: 'Steps', 1: 'Mixer', 2: 'New project', 3: 'My projects', 4: 'Bluetooth', 5: 'Globe', 6: 'Tempo + click', 7: 'Delay + reverb', 8: 'Keyboard', 9: 'Patch', 10: 'Arp', 11: 'Note repeat', 12: 'Live FX', 13: 'Master', 14: 'Scale', 15: 'Choose', 16: 'Scenes', 17: 'Edit steps', 18: 'Para', 19: 'FX' };
-/* What is on the pads. Four pages draw theirs without telling: their words are here. */
+const turner = (i, title) => mover(i, 'dial', title);
+const SCALES = ['MINOR', 'MAJOR', 'CHROMATIC', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'LOCRIAN', 'HARMONIC MINOR', 'MELODIC MINOR', 'PENTATONIC MINOR', 'PENTATONIC MAJOR', 'BLUES', 'WHOLE TONE', 'PHRYGIAN DOMINANT', 'DOUBLE HARMONIC', 'HUNGARIAN MINOR', 'HIRAJOSHI', 'IN SEN', 'AUGMENTED', 'DIMINISHED', 'NEAPOLITAN MINOR'], KEYS = ['C', 'C+', 'D', 'D+', 'E', 'F', 'F+', 'G', 'G+', 'A', 'A+', 'B'];
+const RATES = ['1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T'], MASTERS = ['OPEN', 'GLUE', 'WARM', 'SNAP', 'PUMP', 'CLUB', 'LOUD', 'DIRT'];
+const GENRES = ['DEEP\nHOUSE', 'CLASSIC\nHOUSE', 'SOULFUL\nHOUSE', 'TECH\nHOUSE', 'MINIMAL', 'DETROIT\nTECHNO', 'PEAK\nTECHNO', 'DUB\nTECHNO', 'ACID\nHOUSE', 'MELODIC\nHOUSE', 'ELECTRO', 'UK\nGARAGE', 'DRUM\nAND BASS', 'HIP HOP', 'TRAP', 'SYNTHWAVE'];
+const CARDS = ['NEW\nPROJECT', 'MY\nPROJECTS', 'TEMPO\n+ CLICK', 'DELAY +\nREVERB', 'MASTER', 'SCENES', 'BLUETOOTH', 'KEYBOARD'], SCENE = { 8: 'THE SONG', 9: 'ALL PARTS', 10: 'ONLY\nDRUMS', 11: 'NO\nDRUMS', 12: 'NO KICK', 13: 'ONLY\nKICK' };
+const SIGNS = { 0: 'MUSIC IN', 1: 'MIDI', 2: 'SEQ OUT', 3: 'FORGET\nPHONES', 4: 'BEAT\nSYNC', 5: 'TAP 1', 6: 'HALF', 7: 'DOUBLE', 14: 'EARLIER', 15: 'LATER' };
+const EFFECTS = ['HIGH PASS', 'ECHO', 'LONG ROOM', 'STUTTER', 'REVERSE', 'CRUSH DIRTY', 'GATE', 'RISE', 'LOW PASS', 'ECHO', 'SHORT ROOM', 'BUILD UP', 'TAPE STOP', 'CRUSH FINE', 'GATE', 'DROP'];
+/* What is on a pad of the open page, in whole words. */
 function onPad(i) {
-  const v = face.head ? face.head.view : -1, L = n => face.line[n] || { n: '', v: '', state: 0 }, plain = (n, on, more) => ({ shown: true, marked: on, state: on ? 2 : 1, t: 2, n, v: more || '' });
-  if (v === 14) { const at = face.extra[0], n = (at & ~15) + i; return n < 22 ? plain(SCALES[n], n === at) : null; }
+  const v = now.v, L = n => face.line[n] || { n: '', v: '', state: 0 }, plain = (n, on, more) => ({ shown: true, marked: on, state: on ? 2 : 1, t: 2, n, v: more || '' });
   if (v === 11) return i < 8 ? plain(RATES[i], (face.dial[0] || {}).v === RATES[i]) : null;
   if (v === 13) return i < 4 ? { ...plain(L(i).n, i < 3 && L(i).v === 'ON', L(i).v), ask: L(i).state === 3 } : i > 7 ? plain(MASTERS[i - 8], face.extra[0] === i - 7) : null;
   if (v === 17) return i < 6 ? { ...plain(L(i).n.replace(' ', '\n'), 0, L(i).v), t: track, ask: L(i).state === 3 } : i > 7 ? { ...plain(i - 7 + (i > 8 ? ' BARS' : ' BAR'), +L(2).v === 16 * (i - 7)), t: track } : null;
-  if (v === 8 || v === 6 || v === 7 || v === 10) return null;
   const p = face.pad[i]; if (!p || p.set || !p.shown) return p;
   if (v === 5) return { ...p, n: CARDS[i], v: '' }; if (v === 4 && SIGNS[i]) return { ...p, n: SIGNS[i], v: '' }; if (v === 12) return { ...p, n: EFFECTS[i], v: /[\d/]|LOCK/.test(p.v) ? p.v : '' };
-  if (v === 9) { const n = D.tracks[track].sounds.find(x => { const w = x.split(' '); return w[0].slice(0, 4) === p.n && (w[1] || '').slice(0, 4) === p.v; }); if (n) return { ...p, n: n.replace(' ', '\n'), v: '' }; }
+  if (v === 16 && SCENE[i]) return { ...p, n: SCENE[i], v: '' };
+  if (v === 2 || (v === 15 && now.s === 2) || (v === 9 && face.head && face.head.status === 'SOUND + SEQUENCE')) return { ...p, n: GENRES[i], v: '' };
   return p;
 }
-const CARDS = ['NEW\nPROJECT', 'MY\nPROJECTS', 'TEMPO', 'DELAY +\nREVERB', 'MASTER', 'SCENES', 'BLUETOOTH', 'KEYBOARD'], SIGNS = { 0: 'MUSIC', 1: 'MIDI', 2: 'SEQ OUT', 3: 'FORGET', 4: 'BEAT\nSYNC', 5: 'TAP 1', 6: 'HALF', 7: 'DOUBLE', 14: 'EARLIER', 15: 'LATER' };
-const EFFECTS = ['HIGH PASS', 'ECHO', 'LONG ROOM', 'STUTTER', 'REVERSE', 'CRUSH DIRTY', 'GATE', 'RISE', 'LOW PASS', 'ECHO', 'SHORT ROOM', 'BUILD UP', 'TAPE STOP', 'CRUSH FINE', 'GATE', 'DROP'];
-function pads(first, last) {
-  const g = el('div', 'pads');
-  for (let i = first; i < last; ++i) {
-    const b = el('button'), n = el('div'), x = el('small'); b.append(n, x); g.append(b); hold(b, () => midi(0xb0 | SONG, 49, i), () => midi(0xb0 | SONG, 49, i + 16));
-    const show = k => { if (k >= 8 && k < 24 && k !== i + 8) return; const p = onPad(i); b.className = (b.classList.contains('down') ? 'down ' : '') + (!p || !p.shown ? 'none' : p.set ? (p.of > 2 || p.at) && p.v !== 'OFF' ? 'lit' : '' : p.ask ? 'ask' : p.state === 2 || p.marked ? 'lit' : p.state === 1 ? '' : 'dark') + (p && !p.set && p.at ? ' at' : ''); if (!p || !p.shown) return;
-      hue(b, HUE[p.set ? track : p.t]); const cards = p.set || [13, 17, 18].includes(face.head ? face.head.view : 0); n.textContent = p.ask ? 'SURE?' : p.n + (cards || !p.v ? '' : '\n' + p.v); x.textContent = cards ? p.v : ''; };
+function pads(first, last, cls, press_) {      /* first: a number, or a list of pads */
+  const g = el('div', 'pads' + (cls ? ' ' + cls : ''));
+  for (const i of Array.isArray(first) ? first : Array.from({ length: last - first }, (_, k) => first + k)) {
+    const b = el('button'), n = el('div'), x = el('small'); b.append(n, x); g.append(b); if (press_) press_(b, i); else hold(b, () => padkey(i, 1), () => padkey(i, 0));
+    const show = k => { if (k >= 8 && k < 24 && k !== i + 8) return; const p = onPad(i); b.className = (b.classList.contains('down') ? 'down ' : '') + (!p || !p.shown ? 'none' : p.set ? (p.of > 2 || p.at) && p.v !== 'OFF' ? 'lit' : '' : p.ask ? 'ask' : p.state === 2 || p.marked ? 'lit' : p.state === 1 || now.v === 4 ? '' : 'dark') + (p && !p.set && p.at && ![0, 5, 6, 7, 10, 11, 13, 14, 17].includes(now.v) ? ' at' : ''); if (!p || !p.shown) return;
+      hue(b, HUE[p.set ? track : p.t]); const small = p.set || [13, 17].includes(now.v); n.textContent = p.ask ? 'SURE?' : p.n + (small || !p.v ? '' : '\n' + p.v); x.textContent = small ? p.v : ''; };
     see('pad line head extra dial', show);
   }
-  const fit = () => { const n = [...g.children], each = live.open ? 8 : 4; n.forEach((b, i) => { const at = i - i % each; b.style.display = n.slice(at, at + each).every(c => c.classList.contains('none')) ? 'none' : ''; }); g.style.display = n.every(c => c.classList.contains('none')) ? 'none' : ''; }; see('pad line head extra', fit); return g;
+  const fit = () => { const n = [...g.children], each = /c4/.test(cls || '') || (!live.open && !/n8/.test(cls || '')) ? 4 : 8; n.forEach((b, i) => { const at = i - i % each; b.style.display = n.slice(at, at + each).every(c => c.classList.contains('none')) ? 'none' : ''; }); g.style.display = n.every(c => c.classList.contains('none')) ? 'none' : ''; }; see('pad line head extra', fit); return g;
 }
+/* The lines of a list: tapped, they do what ENTER does on them. */
 function lines() {
   const g = el('div', 'lines'); for (let i = 0; i < 7; ++i) { const b = el('button'), n = el('span'), v = el('b'); b.append(n, v); g.append(b);
-    b.onclick = () => { const at = face.line.findIndex(l => l && l.state && l.state !== 4), me = face.line[i]; if (!me || me.state === 4) return; if (at < 0 || at === i) { press(B.ENTER); return; } for (let k = at; k !== i; k += i > at ? 1 : -1) press(i > at ? B.RIGHT : B.LEFT); };
-    see('line', k => { const l = face.line[i]; b.hidden = !l; if (!l) return; b.className = l.state === 3 ? 'ask' : l.state === 1 || l.state === 2 ? 'on' : ''; n.textContent = l.n; v.textContent = l.state === 3 ? 'SURE?' : l.v; }); }
+    b.onclick = () => { const at = face.line.findIndex(l => l && l.state && l.state !== 4), me = face.line[i]; if (!me || me.state === 4) return; for (let k = at; at >= 0 && k !== i; k += i > at ? 1 : -1) press(i > at ? B.RIGHT : B.LEFT); press(B.ENTER); };
+    see('line', () => { const l = face.line[i]; b.hidden = !l; if (!l) return; b.className = l.state === 3 ? 'ask' : ''; n.textContent = l.n; v.textContent = l.state === 3 ? 'SURE? TAP AGAIN' : l.v; }); }
   return g;
 }
-function hands() {
-  const g = el('div', 'hands'), mk = (id, cls) => { const b = hold(el('button', cls), () => button(id, 1), () => button(id, 0)); g.append(b); return b; }, back = mk(B.BACK, 'back'), l = mk(B.LEFT), say = el('span'); g.append(say); const r = mk(B.RIGHT), go = mk(B.ENTER, 'go'); l.textContent = '<'; r.textContent = '>'; l.setAttribute('aria-label', 'left'); r.setAttribute('aria-label', 'right');
-  see('help', () => { const h = face.help; back.textContent = h[0]; back.style.visibility = h[0] ? '' : 'hidden'; say.textContent = h[1]; l.style.visibility = r.style.visibility = h[1] ? '' : 'hidden'; go.textContent = h[2]; go.style.visibility = h[2] ? '' : 'hidden'; }); return g;
+/* ---- pieces of the pages ---- */
+const HINT = /^(TAP|HOLD|PADS|SCALE \+|FOR EVERY|SOUND \+|YOUR OWN|OR TURN|BELOW|FX OF)/;                /* what only helps with the keyboard's own pads */
+const title = (more) => { const t = el('div', 'top'), b = el('b'); t.append(b, ...(more || [])); see('head sub help', () => { const w = face.head ? face.head.status : ''; b.textContent = HINT.test(w) || (now.v === 10 && !now.s) ? '' : w; t.style.display = b.textContent || (more && [...more].some(m => !m.hidden)) ? '' : 'none'; }); return t; };
+/* ENTER, called what it does now: not there when it does nothing. */
+const enter = (only) => { const b = hold(el('button', 'act'), () => button(B.ENTER, 1), () => button(B.ENTER, 0)); see('help', () => { const w = face.help[2]; b.textContent = w; b.hidden = !w || (only && !only.includes(w)); }); return b; };
+const tip = t => el('div', 'tip', t), row = (cls, ...list) => { const r = el('div', 'row' + (cls ? ' ' + cls : '')); r.append(...list); return r; }, span = (a, b, names) => { const r = []; for (let i = a; i < b; ++i) r.push(turner(i, names && names[i - a])); return r; };
+const box = (name, c, ...list) => { const b = hue(el('div', 'box'), c); if (name) b.append(el('h3', '', name)); b.append(...list); return b; };
+function who(only) { const g = el('div', 'who'); SHORT.forEach((x, i) => { const b = hue(el('button', i === track ? 'on' : '', x), HUE[i]); b.disabled = !!only && drums(i); b.onclick = () => { if (i !== track) put(SONG, 30, i); }; on(watch, i, 110, v => b.classList.toggle('mute', v > 63)); g.append(b); }); return g; }
+const flip = (names) => { const b = el('button', 'big'); const show = () => { b.classList.toggle('on', !!now.s); b.textContent = names[now.s ? 1 : 0]; }; b.onclick = () => { now.s = now.s ? 0 : 1; show(); set60(now.s); }; see('sub', show); return b; };
+const bpm = () => { const e = el('div', 'bpm'), n = el('b', '', '-'), less = el('button', '', '-'), more = el('button', '', '+'), read = () => ((get(SONG, 37) || 0) << 7 | (get(SONG, 38) || 0)) / 10, show = () => { if (get(SONG, 38) !== undefined) n.textContent = read().toFixed(1); }, set = d => () => { if (get(SONG, 38) === undefined) return; const v = Math.min(2200, Math.max(400, Math.round(read()) * 10 + d * 10)); put(SONG, 37, v >> 7); put(SONG, 38, v & 127); }; on(watch, SONG, 37, show); on(watch, SONG, 38, show); less.onclick = set(-1); more.onclick = set(1); e.append(less, n, more); return e; };
+/* Eight strips, one knob each: what the mixer sets on this page of it. */
+function strips() {
+  const g = el('div', 'slots');
+  for (let i = 0; i < 8; ++i) {
+    const e = el('div', 'strip'), h = el('h3'), m = el('button', 'm'), move = el('div', 'move'), read = el('div', 'read'), synth = now.s < 16; h.setAttribute('role', 'button'); hold(h, () => padkey(i, 1), () => padkey(i, 0)); hold(m, () => padkey(i + 8, 1), () => padkey(i + 8, 0));
+    move.append(mover(i, 'fader', '', read)); if (synth) move.append(meter(i)); else move.style.gridTemplateColumns = '1fr'; e.append(h, move, read, m); g.append(e);
+    see('pad', () => { const p = face.pad[i], q = face.pad[i + 8]; e.hidden = !p || !p.shown; if (e.hidden) return; hue(e, HUE[p.t]); h.textContent = synth ? SHORT[i] : p.n; if (synth) e.classList.toggle('chosen', i === track); const off = !!q && q.state !== 2; m.classList.toggle('on', off); m.textContent = off ? 'MUTED' : 'M'; });
+  }
+  return g;
 }
-/* The popped out controls: what of this page the phone has more of. */
-const KEYS = ['C', 'C+', 'D', 'D+', 'E', 'F', 'F+', 'G', 'G+', 'A', 'A+', 'B'], off = id => () => press(id);
-function keyOf() { pop('The key of the song', () => { const g = el('div', 'grid4'); KEYS.forEach((n, i) => { const b = el('button', '', n); b.onclick = () => { midi(0xb0 | SONG, 59, i); see('head', () => { }); }; see('head', () => b.classList.toggle('on', !!face.head && face.head.view === 14 && face.head.title === n)); g.append(b); }); main.append(g); }); }
-const MORE = { 14: ['KEY OF THE SONG', keyOf], 10: ['ARP OFF', off(6)], 11: ['REPEAT OFF', off(7)], 6: ['BEAT SYNC', () => pop('Beat sync', () => screens.beat())], 4: ['BEAT SYNC', () => pop('Beat sync', () => screens.beat())], 9: ['WHOLE NAMES', () => sounds()], 15: ['DONE', () => unlatch()] };
-function facePage(box) {
-  const f = el('div', 'face'), h = el('h1'), name = el('div'), title = el('span'), stat = el('b'), g = el('div', 'grid4 knobs turn'); h.append(name, title, stat); f.append(h); let was = -1;
-  for (let i = 0; i < 8; ++i) g.append(turner(i)); const p = pads(0, 16), l = lines(), say = el('div', 'help2'), more = el('button'); f.append(g, l, p, more, hands(), say); box.append(f); more.hidden = true;
-  see('head dial', () => { const v = face.head ? face.head.view : -1; hue(f, [0, 9, 10, 17, 18, 19].includes(v) ? HUE[track] : 'var(--cyan)'); name.textContent = v < 0 ? port ? '...' : 'Connect first' : NAMES[v]; title.textContent = face.head && ![6, 7, 8, 11, 12, 13, 16].includes(v) ? face.head.title.replace(/^NOW: /, '') : ''; stat.textContent = face.head ? face.head.status : ''; g.style.display = v !== 5 && v !== 8 && v !== 9 && v !== 14 && v !== 16 && v !== 17 && v !== 2 && v !== 3 && v !== 4 && face.dial.some(d => d && d.n) ? '' : 'none'; l.style.display = v === 8 ? '' : 'none'; const m = MORE[v]; more.hidden = !(m && m[1]); if (m && m[1]) { more.textContent = m[0]; more.onclick = m[1]; } });
-  see('help', () => say.textContent = face.help[3] || '');
+/* ---- the pages. Every page and every page inside a page of the keyboard: [name, SEQ_VIEW_ of mini/seq.h, its page, which of two layouts] ---- */
+const facts = () => Math.ceil(D.tracks[track].sounds.length / 16);                          /* pages of factory sounds */
+const MIXES = ['LEVELS', 'DELAY', 'REVERB', 'PAN', 'EQ LOW', 'EQ MID', 'EQ HIGH', 'FILTER'], DRUMMIX = ['LEVEL', 'DELAY', 'REVERB', 'PAN', 'TUNE', 'DECAY', 'TONE'];
+const TABS = [
+  ['mix', 'MIXER', () => [...MIXES.map((n, i) => [n, 1, i]), ['DRUMS', 1, 16]]],
+  ['sound', 'SOUND', () => [['KNOBS', 18, 0]]],
+  ['patch', 'PATCH', () => [['SOUNDS', 9, 0], ['GENRES', 9, facts()], ['MY PRESETS', 9, facts() + 1], ['MY SOUNDS', 15, 1]]],
+  ['steps', 'STEPS', () => [['ALL SYNTHS', 0, 0, 'all'], ['909', 0, 0, 'one', 0], ['808', 0, 0, 'one', 1], ['ONE SYNTH', 0, 0, 'one', lastSynth], ['BARS + UNDO', 17, 0], ['READY STEPS', 15, 2], ['MY STEPS', 15, 3]]],
+  ['fx', 'FX', () => drums(track) ? [['ALL DRUMS', 19, 1], ['ONE DRUM', 19, 0]] : [['THIS SYNTH', 19, 0]]],
+  ['live', 'LIVE FX', () => [['LIVE FX', 12, 0]]], ['scenes', 'SCENES', () => [['SCENES', 16, 0]]], ['scale', 'SCALE', () => [['SCALE', 14, 0]]], ['arp', 'ARP', () => [['ARP', 10, 0]]], ['rep', 'REPEAT', () => [['REPEAT', 11, 0]]],
+  ['globe', 'GLOBE', () => [['ALL', 5, 0], ['NEW PROJECT', 2, 0], ['MY PROJECTS', 3, 0], ['TEMPO + CLICK', 6, 0], ['DELAY + REVERB', 7, 0], ['MASTER', 13, 0], ['KEYBOARD SETUP', 8, 0]]],
+  ['bt', 'BT', () => [['BLUETOOTH', 4, 0], ['BEAT SYNC', 4, 0, 'beat']]]];
+const TAB = { 0: 'steps', 1: 'mix', 2: 'globe', 3: 'globe', 4: 'bt', 5: 'globe', 6: 'globe', 7: 'globe', 8: 'globe', 9: 'patch', 10: 'arp', 11: 'rep', 12: 'live', 13: 'globe', 14: 'scale', 16: 'scenes', 17: 'steps', 18: 'sound', 19: 'fx' };
+const now = { v: 1, s: 0, loc: '' }, tabOf = () => now.v === 15 ? now.s & 2 ? 'steps' : 'patch' : TAB[now.v];
+const lastLoc = { 0: 'all' }; let lastSynth = 2;
+function subs() {
+  const all = TABS.find(t => t[0] === tabOf())[2](), g = el('div', 'tabs'); if (all.length < 2) return g;
+  all.forEach(([n, v, s, loc, tr]) => { const here = now.v === v && (tr === undefined || tr === track) && (loc ? now.loc === loc : v === 4 ? !now.loc : v === 1 ? (s > 15 ? now.s > 15 : now.s === s) : v === 9 ? (s === 0 ? now.s < facts() : now.s === s) : [15, 19].includes(v) ? now.s === s : true), b = el('button', here ? 'on' : '', n); b.onclick = () => { if (tr !== undefined && tr !== track) put(SONG, 30, tr); go(v, s, loc); }; g.append(b); }); return g;
 }
-/* Every page there is. */
-const ALL = [[1, 'MIXER'], [0, 'SEQ'], [18, 'PARA'], [19, 'FX'], [9, 'PATCH'], [12, 'LIVE FX'], [16, 'SCENES'], [14, 'SCALE'], [10, 'ARP'], [11, 'NOTE REPEAT'], [17, 'EDIT STEPS'], [5, 'GLOBE'], [2, 'NEW PROJECT'], [3, 'MY PROJECTS'], [6, 'TEMPO'], [7, 'DELAY + REV'], [13, 'MASTER'], [4, 'BLUETOOTH'], [8, 'KEYBOARD']];
-function sheet(title) { const s = $('#sheet'), close = el('button', '', 'CLOSE'); s.dataset.t = ''; s.replaceChildren(); s.hidden = false; s.scrollTop = 0; close.style.width = '100%'; close.onclick = () => { s.hidden = true; if (live.open) drawLive(); else draw(); }; s.append(close, el('h2', '', title)); return s; }
-function pageList() { const s = sheet('Every page'), g = el('div'); g.id = 'pages'; ALL.forEach(([v, n]) => { const b = el('button', face.head && face.head.view === v ? 'on' : '', n); b.onclick = () => { s.hidden = true; go(v); }; g.append(b); }); const b = el('button', '', 'BEAT SYNC'); b.onclick = MORE[6][1]; const q = el('button', '', 'READY STEPS'), r = el('button', '', 'READY SOUNDS'); q.onclick = () => { s.hidden = true; latch(15); }; r.onclick = () => { s.hidden = true; latch(12); }; g.append(b, q, r); s.append(g); }
+const pages = {
+  1() {
+    if (!now.s) return [subs(), desk()];
+    const list = [subs()]; if (now.s > 15) { const g = el('div', 'tabs'); DRUMMIX.forEach((n, i) => { const b = el('button', (now.s & 15) === i ? 'on' : '', n); b.onclick = () => go(1, (now.s & 240) + i); g.append(b); }); const more = enter(['DRUMS', 'DRUMS 2', 'DRUMS 3']); g.append(more); list.push(g); } list.push(strips()); return list;
+  },
+  9() {
+    const t = track, s = now.s, f = facts();
+    if (s < f) { const g = el('div', 'names'); D.tracks[t].sounds.forEach((n, i) => { const b = el('button', '', n); b.onclick = () => { val.set(key(t, 114), i + 1); changed(key(t, 114), i + 1); midi(0xc0 | t, 16 + i); }; on(watch, t, 114, v => b.classList.toggle('on', v === i + 1)); g.append(b); }); return [subs(), who(), g, tip('The steps stay as they are.')]; }
+    return [subs(), who(), title([enter()]), pads(0, s === f ? 16 : 8, s === f ? '' : 'tall n8'), tip(s === f ? 'The sound and the steps of a genre, for this synth only.' : 'Tap: load it. Hold: save the sound and the steps you have now there.')];
+  },
+  15() { const g = now.s === 2; return [subs(), who(), title(), pads(0, g ? 16 : 8, g ? '' : 'tall n8'), tip(['', 'Only the sound of your preset. The steps stay.', 'Only the steps of a genre. The sound stays.', 'Only the steps of your preset. The sound stays.'][now.s] || 'Only the sound. The steps stay.')]; },
+  17() { return [subs(), who(), title(), hue(pads(0, 6, ''), HUE[track]), hue(pads(8, 16, 'n8'), HUE[track]), row('r2', (() => { const b = el('button', '', 'ONE STEP LESS'); b.onclick = () => put(track, 115, Math.max(1, (get(track, 115) || 16) - 1)); return b; })(), (() => { const b = el('button', '', 'ONE STEP MORE'); b.onclick = () => put(track, 115, Math.min(127, (get(track, 115) || 16) + 1)); return b; })()), tip('REC: LOOP records on and on, ONCE stops after the bars.')]; },
+  19() {
+    const t = track, T = D.tracks[t], c = HUE[t], one = drums(t) && !now.s;
+    if (one) return [subs(), who(), box('Effects of this drum', c, row('r8', ...span(0, 8))), pads(0, 16)];
+    const fx = T.fx.map((k, i) => k ? knob(k, t, 102 + i) : null).filter(x => x);
+    return [subs(), who(), box(drums(t) ? 'Effects of all drums' : 'Effects of this synth', c, row('r8', ...fx)), box('Delay and reverb, for all', 'var(--cyan)', row('r8', ...D.song.map((k, i) => i < 7 ? knob(k, SONG, 16 + i) : null).filter(x => x)))];
+  },
+  12() {
+    const COL = ['#5a96ff', '#b478ff', '#00e5ff', '#ffb000', '#ff5abe', '#ff6028', '#46e66e', '#ffe2b2'], g = el('div', 'fxcol'), lock = el('button', now.lock ? 'on' : '', 'TAP = STAYS ON'); lock.onclick = () => { now.lock = !now.lock; lock.classList.toggle('on', now.lock); };
+    const press_ = (b, i) => { let stays = false; hold(b, () => { padkey(i, 1); const p = face.pad[i]; stays = now.lock && !(p && p.v === 'LOCK'); if (stays) press(B.ENTER); }, () => padkey(i, 0)); };
+    for (let i = 0; i < 8; ++i) { const d = hue(el('div'), COL[i]), two = el('div', 'pads'); [i, i + 8].forEach(k => { const b = pads(k, k + 1, '', press_).firstChild; b.style.display = ''; two.append(b); }); d.append(turner(i), two); g.append(d); }
+    return [title([lock, enter()]), g, tip('Hold a pad. The knob above belongs to its two pads. QUANTIZE: a pad pressed a little early waits for the beat.')];
+  },
+  16() { return [title(), ...(live.open ? [] : [el('h2', '', 'My scenes')]), pads(0, 8, 'tall n8'), ...(live.open ? [] : [el('h2', '', 'Always there')]), pads(8, 14, ''), tip('Tap: go there on the next bar. Hold 1 to 8: save which synths and drums play now.')]; },
+  14() {
+    const g = el('div', 'scales'), k = el('div', 'oct'); SCALES.forEach((n, i) => { const b = el('button', '', n); b.onclick = () => { face.extra[0] = i; (watchers.get('sub') || []).forEach(f => f(-1)); set60(i); }; see('sub extra', () => b.classList.toggle('on', (face.extra[0] || 0) === i)); g.append(b); });
+    const W = [0, 2, 4, 5, 7, 9, 11]; KEYS.forEach((n, i) => { const w = W.indexOf(i), b = el('button', w >= 0 ? 'w' : 'k', n); b.style.left = w >= 0 ? w * 100 / 7 + '%' : `calc(${(W.indexOf(i - 1) + 1) * 100 / 7}% - 5% - 1px)`; b.onclick = () => { if (face.head) face.head.title = n; (watchers.get('sub') || []).forEach(f => f(-1)); midi(0xb0 | SONG, 59, i); }; see('sub head', () => b.classList.toggle('on', !!face.head && face.head.title === n)); k.append(b); });
+    return live.open ? [title([enter(['OLD SCALE'])]), g, k] : [el('h2', '', 'The key of the song'), k, el('h2', '', 'The scale'), g, title([enter(['OLD SCALE'])])];
+  },
+  10() { return drums(track) ? [who(true), tip('The arpeggiator is for the synths: choose one.')] : [who(true), title(), flip(['ARP IS OFF', 'ARP IS ON']), box('Arpeggiator', HUE[track], row('r8', ...span(0, 5))), tip('Hold some keys on the keyboard. LATCH: they go on when you let go.')]; },
+  11() { return [title(), flip(['NOTE REPEAT IS OFF', 'NOTE REPEAT IS ON']), pads(0, 8), box('Note repeat', 'var(--cyan)', row('r8', turner(0), turner(1))), tip('Hold a key or a drum: it repeats at this rate.')]; },
+  5() { return [subs(), title(), pads(0, 8, 'tall')]; },
+  2() { return [subs(), title([enter()]), pads(0, 16), tip('A pad loads a ready song. EMPTY begins with no steps. Save yours first: MY PROJECTS.')]; },
+  3() { return [subs(), title([enter()]), pads(0, 16, 'tall n8'), tip('Tap: open it. Hold: save the song you have now there.')]; },
+  6() { const t = el('button', 'big', 'TAP THE TEMPO'), w = row('r2', bpm(), t); hold(t, () => padkey(8, 1), () => padkey(8, 0)); return [subs(), box('Tempo', 'var(--cyan)', w), box('Swing, clock and click', 'var(--amber)', row('r8', turner(1), turner(0), ...span(2, 8)))]; },
+  7() { const w = el('div', 'two'); w.append(box('Delay', 'var(--cyan)', row('', ...span(0, 4))), box('Reverb', 'var(--violet)', row('', ...span(4, 8)))); return [subs(), w, tip('How much of it each synth gets: FX, or DELAY and REVERB in the mixer. How loud it comes back: the faders REVERB and DELAY.')]; },
+  13() {
+    const gr = (n, at) => { const e = el('div', 'gr'), i = el('i'), u = el('u'); i.append(u); e.append(el('span', '', n), i); see('extra', () => u.style.width = Math.min(100, (face.extra[at] || 0) * 100 / 120) + '%'); return e; }, w = el('div', 'two');
+    w.append(box('Compressor', 'var(--cyan)', row('', ...span(0, 4)), gr('DOWN BY', 1)), box('Limiter', 'var(--amber)', row('', ...span(4, 8)), gr('DOWN BY', 2))); return [subs(), title(), w, pads(0, 4, 'c4 slim'), pads(8, 16, 'slim')];
+  },
+  8() { const o = row('r2'); [['KEYS OCTAVE -', B.DOWN], ['KEYS OCTAVE +', B.UP]].forEach(([n, id]) => { const b = hold(el('button', '', n), () => button(id, 1), () => button(id, 0)); b.style.minHeight = '40px'; o.append(b); }); if (live.open) o.style.flex = 'none'; const l = lines(); l.classList.add('scroll'); return [subs(), title(), o, l, tip('ERASE EVERYTHING deletes all projects, presets and settings. It asks twice.')]; },
+  4() { if (now.loc === 'beat') { const w = el('div', 'scroll'), keep = main; main = w; screens.beat(); main = keep; return [subs(), w]; } return [subs(), title(), pads(0, 8), pads([8, 14, 15], 0), tip('MUSIC IN: a phone plays through the keyboard. MIDI: this page and other apps. EARLIER and LATER move the beat 5 ms.')]; }
+};
 /* Controls over the page that is open. what() puts them in main; there they are taken from. */
+function sheet(title) { const s = $('#sheet'), close = el('button', '', 'CLOSE'); s.replaceChildren(); s.hidden = false; s.scrollTop = 0; close.style.width = '100%'; close.onclick = () => { s.hidden = true; draw(); }; s.append(close, el('h2', '', title)); return s; }
 function pop(title, what) { const s = sheet(title), keep = main; main = el('div'); main.style.cssText = 'padding:0;overflow:visible'; s.append(main); what(); main = keep; }
-/* Phone and keyboard show the same page: what is opened here opens there (ask), what is opened there opens here (follow). */
-const VIEW = { 0: 'steps', 1: 'mix', 18: 'sound', 19: 'sound' }, OPEN = { steps: 0, mix: 1, sound: 18, live: 12, globe: 5 };   /* SEQ_VIEW_... of mini/seq.h; all others: 'page' */
-const pane = $('#glass'), where = (view, page) => view === 1 && page ? 'page' : VIEW[view] || 'page';     /* the drums of the mixer */
-function ask(view, page = 0) { if (!port) return; unlatch(); live.was = view << 8 | page; live.page = page; live.lit = view === 18; live.until = performance.now() + 700; tell(SONG, 48, view === 18 ? 64 + page : view); }
-/* Opens a page, here and there. */
-/* ARP and NOTE REPEAT go on with their button, and the ready sounds and sequences are there while PATCH or SEQ is held. */
+/* ---- phone and keyboard show the same page: what is opened here opens there (go), what is opened there opens here (follow) ---- */
+const link = { there: -1, until: 0, ok: true }, cache = new Map(), code = (v, s, t) => v << 16 | ([10, 11, 14].includes(v) ? 0 : s) << 8 | t;
+const store = () => { if (face.head && face.head.view === now.v) cache.set(face.key, { dial: [...face.dial], pad: [...face.pad], line: [...face.line], grid: face.grid, head: { ...face.head }, help: face.help, extra: [...face.extra] }); };
+const recall = () => { face.key = code(now.v, now.s, track); Object.assign(face, blank(), cache.get(face.key)); };        /* as it was last time, until the keyboard has said it again */
+/* ok: what it says now is about the page that is open here. It says which page it is, then all of that page. */
+const expect = free => { const c = code(now.v, now.s, track); link.free = !!free; if (c === link.there || !port) { link.ok = true; return; } link.ok = false; link.until = performance.now() + 900; };
 let latched = 0; const unlatch = () => { if (latched) { button(latched, 0); latched = 0; } };
-function go(view, page = 0) { unlatch(); if ((view === 10 || view === 11) && face.head && face.head.view !== view) { live.until = 0; press(view - 4); return; } ask(view, page); arrive(view, page); }
-function latch(id) { unlatch(); live.until = 0; if (id === 15 && face.head && !face.head.view) midi(0xb0 | SONG, 48, 1); latched = id; button(id, 1); }
-function arrive(view, page) {
-  const to = where(view, page); live.page = page; live.lit = view === 18; live.now = view;
-  if (view === 18) live.group = page >> 1; else if (view === 19) live.group = 9;
-  if (live.open) { live.view = live.stay ? 'keys' : to; drawLive(); return; }
-  if (to !== tab || to === 'page') { tab = to; draw(); }
-  const h = view > 17 && main.querySelector(`[data-p="${view === 19 ? 'fx' : page}"]`); if (h) h.scrollIntoView({ block: 'start' });
+function go(v, s = 0, loc = '') {
+  store(); drop(); const held = v === 15 ? s & 2 ? 15 : 12 : 0, same = v === now.v && v !== 15; if (v === 0) lastLoc[0] = loc = loc || lastLoc[0]; now.v = v; now.s = s; now.loc = loc; recall(); expect();
+  if (held !== latched || !held) unlatch();
+  if (held) { if (!latched) { if (link.there >> 16 !== 1) midi(0xb0 | SONG, 48, 1); latched = held; button(held, 1); } midi(0xb0 | SONG, 60, s & 1); }        /* PATCH or SEQ is held as long as this page is open; from the mixer, where it means this */
+  else if (v === 18) tell(SONG, 48, 64 + s); else { if (!same) tell(SONG, 48, v); if ([1, 9, 19].includes(v)) tell(SONG, 60, s); }
+  $('#sheet').hidden = true; draw(); meter_ask();
 }
-function follow(view, page) {
-  const now = view << 8 | page; if (now === live.was || performance.now() < live.until) return; live.was = now;          /* what it said before it heard us does not count */
-  if (view !== 15) $('#sheet').hidden = true; arrive(view, page);
+function follow(v, s, t) {
+  const c = code(v, s, t); link.there = c;
+  if (!link.ok && link.free && v === now.v && t === track && s !== now.s) { link.ok = true; now.s = s; recall(); draw(); return; }      /* another synth: which of its pages, the keyboard says */
+  if (!link.ok) { if (c === code(now.v, now.s, track)) { link.ok = true; if ([10, 11, 14].includes(v)) sub(v, s); return; } if (performance.now() < link.until) return; link.ok = true; face.fresh = true; meter_ask(); }
+  if (t !== track && t < 8) { store(); track = t; val.set(key(SONG, 30), t); now.v = v; now.s = s; recall(); changed(key(SONG, 30), t); draw(); return; }
+  if (c === code(now.v, now.s, track)) { if ([10, 11, 14].includes(v)) sub(v, s); return; }
+  store(); if (v !== now.v) now.loc = v === 0 ? lastLoc[0] : ''; if (v !== 15 && latched) latched = 0; now.v = v; now.s = s; recall(); $('#sheet').hidden = true; draw();
 }
-function picture(on) { if (on === live.picture) return; live.picture = on; live.any = false; mirror.next = -1; if (port) stream(on ? 2 : 0); if (on) paintLive(); }
-function drawLive() {
-  main = root; drop(); release(); release = () => { }; watch = new Map(); meters = []; const box = $('#stage'), keys = live.view === 'keys'; main.replaceChildren(); box.after(pane); box.replaceChildren(); box.hidden = keys; pane.hidden = !keys; hue($('#live'), live.view === 'sound' ? HUE[track] : 'var(--cyan)');
-  [...$('#bar .seg').children].forEach(b => { b.classList.toggle('on', b.dataset.t === (live.view !== 'page' ? live.view : live.now === 12 ? 'live' : 'pages')); });
-  watchers = new Map(); picture(keys); if (!keys) stages[live.view](box); say_live();
-}
-function say_live() { const t = !port ? navigator.bluetooth ? 'Connect to the keyboard' : 'Open this page in the Bluefy app' : live.picture && !live.any ? 'Waiting for the screen...' : '', b = $('#livesay'); if (b.textContent !== t) b.textContent = t; b.hidden = !t; }
-const meter_ask = () => { if (port && !document.hidden) { tell(SONG, 47, (live.view === 'mix' || tab === 'mix' || !face.head ? 1 : 2) + (face.fresh ? 12 : 4)); face.fresh = false; } };   /* 2: the page, the meters do not matter */
-function drumPads(t) {
-  const g = el('div', 'grid4'); D.tracks[t].drums.forEach(([n, note, i]) => { const b = el('button', '', n); b.style.cssText = 'font-size:12px;line-height:1.1;min-height:48px'; b.onpointerdown = () => { midi(0x90 | t, note, 100); setTimeout(() => midi(0x80 | t, note, 0), 60); if (get(t, 111) !== i) put(t, 111, i); }; on(watch, t, 111, v => b.classList.toggle('on', v === i)); g.append(b); }); return g;
+const set60 = v => { local.set(key(SONG, 60), performance.now()); tell(SONG, 60, v); };
+function sub(v, s) { if (performance.now() - (local.get(key(SONG, 60)) || -1e9) < 400) return; if (v === 14) { if (face.extra[0] === s) return; face.extra[0] = s; } else { if (now.s === s) return; now.s = s; } (watchers.get('sub') || []).forEach(f => f(-1)); }
+const meter_ask = () => { if (port && !document.hidden) { tell(SONG, 47, face.fresh ? 13 : 5); face.fresh = false; } };        /* 25 times a second, and what is on the page */
+/* The drums of a machine, eight in a row: heard when touched, and chosen. */
+const DRUM = ['KICK', 'SNARE', 'LOW TOM', 'MID TOM', 'HI TOM', 'RIM', 'CLAP', 'COWBELL', 'CYMBAL', 'OPEN HAT', 'CL HAT', 'LOW CONGA', 'MID CONGA', 'HI CONGA', 'CLAVES', 'MARACAS'];
+const kitOf = t => [0, 1, 6, 5, 10, 9, 2, 3, 4, 11, 12, 13, 14, 15, 7, 8].map(i => D.tracks[t].drums.find(d => d[2] === i)).filter(x => x);
+const strike = (t, [, note, i]) => { midi(0x90 | t, note, 100); setTimeout(() => midi(0x80 | t, note, 0), 60); if (get(t, 111) !== i) put(t, 111, i); };
+function drumPads(t) { const g = el('div', 'kit'); kitOf(t).forEach(d => { const b = el('button', '', DRUM[d[2]]); b.onpointerdown = () => strike(t, d); on(watch, t, 111, v => b.classList.toggle('on', v === d[2])); g.append(b); }); return g; }
+/* All drums of a machine under each other, eight at a time, each with its own steps. */
+let kitPart = 0;
+function kit() {
+  const t = track, all = kitOf(t), g = el('div', 'lanes'), modes = el('div', 'seg'), top = el('div', 'kittop'); if (kitPart * 8 >= all.length) kitPart = 0; if (paint > 4) paint = 1;
+  [['STEP', 1], ['ACCENT', 2], ['ROLL', 4]].forEach(([n, bit]) => { const b = el('button', bit === paint ? 'on' : '', n); b.onclick = () => { paint = bit; [...modes.children].forEach(c => c.classList.toggle('on', c === b)); }; modes.append(b); }); top.append(modes);
+  if (all.length > 8) { const h = el('div', 'seg'); [0, 1].forEach(k => { const b = el('button', k === kitPart ? 'on' : '', 'DRUMS ' + (k ? '9-16' : '1-8')); b.onclick = () => { kitPart = k; draw(); }; h.append(b); }); top.append(h); }
+  let changedAt = -1e9, late = 0; const shows = [];
+  all.slice(kitPart * 8, kitPart * 8 + 8).forEach(d => {
+    const i = d[2], e = hue(el('div', 'lane'), HUE[t]), b = el('button', '', DRUM[i]), cells = []; b.onpointerdown = () => strike(t, d); e.append(b); g.append(e); let four;
+    for (let s = 0; s < 16; ++s) {
+      if (!(s % 4)) { four = el('div'); e.append(four); } const c = el('button'); four.append(c); cells.push(c);
+      c.onpointerdown = () => {
+        const x = face.grid && face.grid[s]; if (!x || x.out) return; const is = x.on >> i & 1; if (paint > 1 && !is) return;
+        if (paint > 1) x.more ^= paint; else { x.on ^= 1 << i; if (is) x.more &= 2; } changedAt = performance.now(); clearTimeout(late); late = setTimeout(() => { face.fresh = true; meter_ask(); }, 420);
+        if (get(t, 111) !== i) { val.set(key(t, 111), i); local.set(key(t, 111), performance.now()); midi(0xb0 | t, 111, i); changed(key(t, 111), i); } midi(0xb0 | t, 80 + s, x.on >> i & 1 | x.more); shows.forEach(f => f());
+      };
+    }
+    shows.push(() => cells.forEach((c, s) => { const x = face.grid && face.grid[s], is = !!x && !!(x.on >> i & 1); c.classList.toggle('s1', is); c.classList.toggle('s2', is && !!(x.more & 2)); c.classList.toggle('s4', is && !!(x.more & 4)); c.classList.toggle('s16', !x || !!x.out); c.setAttribute('aria-label', DRUM[i] + ' step ' + (s + 1) + (is ? ' on' : ' off')); }));
+    on(watch, t, 111, v => e.classList.toggle('on', v === i)); on(watch, SONG, 42, v => cells.forEach((c, s) => c.classList.toggle('now', v < 127 && s + 16 * (get(t, 116) || 0) === v)));
+  });
+  let last = face.grid; see('grid', () => { if (performance.now() - changedAt < 400 && face.grid !== last) { face.grid = last; return; } last = face.grid; shows.forEach(f => f()); });
+  top.append(...sizer(t, () => { })); return [subs(), top, g, ...(live.open ? [] : [tip('Touch a name to hear the drum. Its knobs are in SOUND. An accent or a roll is for all drums of that step.')])];
 }
 function piano(t) {
   const box = el('div'), k = el('div', 'keys'), o = el('div', 'grid3'); const W = [0, 2, 4, 5, 7, 9, 11], names = 'CDEFGAB', held = new Map();
@@ -574,60 +645,46 @@ function piano(t) {
   const step = d => () => { release(); octave = Math.min(7, Math.max(1, octave + d)); build(); }; const a = el('button', '', 'OCT -'), z = el('button', '', 'OCT +'); a.onclick = step(-1); z.onclick = step(1); o.style.cssText = 'grid-template-columns:1fr 1fr;margin-bottom:6px'; o.append(a, z); build(); box.append(o, k); return box;
 }
 let release = () => { };
-/* The list with whole names, over the page PATCH. */
-function patch() { sounds(); }
-function sounds() {
-  const s = $('#sheet'), t = track, top = s.hidden ? 0 : s.scrollTop; hue(s, HUE[t]); s.dataset.t = 'sounds'; s.replaceChildren(); s.hidden = false; setTimeout(() => s.scrollTop = top, 0);
-  const close = el('button', '', 'CLOSE'); close.style.width = '100%'; close.onclick = () => s.hidden = true; s.append(close, el('h2', '', D.tracks[t].name + ' - my presets (sound and steps)'));
-  const saved = (get(t, 112) || 0) | (get(t, 113) || 0) << 7, now = get(t, 114), a = el('div', 'grid4'), pick = n => () => midi(0xc0 | t, n);
-  for (let i = 0; i < 8; ++i) { const b = el('button', now === 65 + i ? 'on' : '', i + 1); b.disabled = !(saved >> i & 1); b.onclick = pick(i); a.append(b); } s.append(a);
-  if (D.tracks[t].sounds.length) { const g = el('div', 'grid2'); D.tracks[t].sounds.forEach((n, i) => { const b = el('button', now === i + 1 ? 'on' : '', n); b.onclick = pick(16 + i); g.append(b); }); s.append(el('h2', '', 'Factory sounds'), g); }
-  s.append(el('p', 'help', 'Presets are saved on the keyboard, on the last page of its PATCH button. Loading one replaces the sound you have now.'));
-}
-function draw() {
-  if (live.open) { drawLive(); return; }
-  main = root; watchers = new Map(); drop(); meters = []; setTimeout(meter_ask, 0); release(); release = () => { }; watch = new Map(); picture(false); hue(main, tab === 'sound' || tab === 'steps' ? HUE[track] : 'var(--cyan)'); const top = drawn === tab + track ? main.scrollTop : 0; main.replaceChildren(); 
-  [...$('#tracks').children].forEach((b, i) => b.classList.toggle('on', i === track)); [...$('nav').children].forEach(b => b.classList.toggle('on', b.dataset.t === (tab !== 'page' ? tab : live.now === 12 ? 'live' : 'pages')));
-  $('#tracks').style.display = tab === 'sound' || tab === 'steps' ? '' : 'none';
-  if (drums(track) && tab !== 'mix' && tab !== 'beat') { let was = get(track, 111); on(watch, track, 111, v => { if (v !== was) { was = v; if (tab === 'sound') setTimeout(draw, 0); } }); }
-  screens[tab](); main.scrollTop = top; drawn = tab + track;
-}
+/* ---- on the screen ---- */
 let drawn = '';
-D.tracks.forEach((T, t) => { const b = el('button', '', T.name.replace('TEABAG 303', 'TB 303')); hue(b, HUE[t]); b.onclick = () => { track = t; put(SONG, 30, t); draw(); }; $('#tracks').append(b); on(always, t, 114, () => { if (t === track && !$('#sheet').hidden && $('#sheet').dataset.t === 'sounds') sounds(); }); on(always, t, 110, v => b.classList.toggle('mute', v > 63)); });
-[['mix', 'MIXER'], ['sound', 'SOUND'], ['steps', 'STEPS'], ['live', 'LIVE FX'], ['pages', 'PAGES'], ['screen', 'SCREEN']].forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = t === 'screen' ? showLive : t === 'pages' ? pageList : () => go(OPEN[t]); $('nav').append(b); });
-on(always, SONG, 30, v => { if (v < 8 && v !== track) { track = v; draw(); if (!$('#sheet').hidden && $('#sheet').dataset.t === 'sounds') sounds(); } });
+function draw() {
+  const box_ = live.open ? $('#stage') : root, t = tabOf(), c = ['sound', 'steps', 'fx', 'patch'].includes(t) ? HUE[track] : 'var(--cyan)', top = !live.open && drawn === now.v + '.' + now.s + '.' + track ? root.scrollTop : 0;
+  main = root; watchers = new Map(); drop(); meters = []; release(); release = () => { }; watch = new Map(); root.replaceChildren(); $('#stage').replaceChildren(); hue(root, c); hue($('#live'), c); hue($('nav'), 'var(--cyan)');
+  [...$('nav').children, ...$('#bar .seg').children].forEach(b => { const here = b.dataset.t === t; b.classList.toggle('on', here); if (here && live.open && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - 120; });
+  if (!drums(track)) lastSynth = track;
+  if (t === 'sound') { if (live.open) stages.sound(box_); else { box_.append(who()); screens.sound(); } if (drums(track)) { let was = get(track, 111); on(watch, track, 111, v => { if (v !== was) { was = v; setTimeout(draw, 0); } }); } const h = !live.open && now.s && root.querySelector(`[data-p="${now.s}"]`); if (h && !top) h.scrollIntoView({ block: 'start' }); }
+  else if (now.v === 0 && now.loc === 'one' && drums(track)) { const p = el('div', 'page'); box_.append(p); p.append(...kit()); }
+  else if (now.v === 0) { if (live.open && now.loc !== 'one') stages.steps(box_); else if (now.loc === 'one' || !now.loc) { const w = live.open ? el('div', 'scroll') : root; if (live.open) box_.append(subs(), who(), w); else w.append(subs(), who()); main = w; screens.steps(); main = root; } else stages.steps(box_); }
+  else { const p = el('div', 'page'); box_.append(p); p.append(...pages[now.v]().filter(x => !x.matches('.tabs:empty'))); }
+  if (!live.open) root.scrollTop = top || root.scrollTop; drawn = now.v + '.' + now.s + '.' + track; say_live();
+}
+function say_live() { const t = !port ? navigator.bluetooth ? 'Connect to the keyboard' : 'Open this page in the Bluefy app' : '', b = $('#livesay'); b.textContent = t; b.hidden = !t; }
+const openTab = t => { const v = TABS.find(x => x[0] === t)[2]()[0]; if (t === 'mix' || t !== tabOf()) go(v[1], v[2], v[1] === 0 ? lastLoc[0] : v[3]); };
+TABS.forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = () => openTab(t); $('nav').append(b); });
+on(always, SONG, 30, v => { if (v < 8 && v !== track) { store(); track = v; recall(); expect(true); draw(); } });
 on(always, SONG, 41, v => { const p = $('#play'); p.classList.toggle('on', v === 2); p.classList.toggle('wait', v === 1); p.textContent = v ? 'STOP' : 'PLAY'; });
 on(always, SONG, 29, v => $('#rec').classList.toggle('on', v > 63));
 $('#play').onclick = () => { const v = get(SONG, 41); if (v !== undefined) tell(SONG, 28, v ? 0 : 127); };
 $('#rec').onclick = () => { const v = get(SONG, 29); if (v !== undefined) put(SONG, 29, v > 63 ? 0 : 127); };
-const small = document.createElement('canvas'), sctx = small.getContext('2d'); small.width = small.height = 240;
-const image = sctx.createImageData(240, 240), points = new Uint32Array(image.data.buffer), glass = $('#glass canvas').getContext('2d'); glass.imageSmoothingEnabled = false;
-function paintLive() {
-  if (!live.picture) return; requestAnimationFrame(paintLive); say_live();
-  if (!live.dirty) return; live.dirty = false;
-  for (let i = 0; i < 57600; ++i) { const c = mirror.pix[i], r = c >> 11, g = c >> 5 & 63, b = c & 31; points[i] = 0xff000000 | (b << 3 | b >> 2) << 16 | (g << 2 | g >> 4) << 8 | (r << 3 | r >> 2); }
-  sctx.putImageData(image, 0, 0); glass.drawImage(small, 0, 0, 960, 960);
-}
 function showLive() {
   if (live.open) return;
-  live.open = true; live.stay = false; $('#live').hidden = false; $('#live').append($('#sheet'));
-  live.view = tab; drawLive(); meter_ask();
+  live.open = true; $('#live').hidden = false; $('#live').append($('#sheet')); draw();
   const e = document.documentElement, full = e.requestFullscreen || e.webkitRequestFullscreen;    /* where the browser allows it */
   if (full) try { Promise.resolve(full.call(e)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => { }); } catch (x) { }
 }
 function hideLive() {
-  live.open = false; $('#live').hidden = true; document.body.append($('#sheet')); tab = live.was < 0 ? stages[live.view] ? live.view : tab : where(live.was >> 8, live.was & 255); draw(); const out = document.exitFullscreen || document.webkitExitFullscreen;
+  live.open = false; $('#live').hidden = true; document.body.append($('#sheet')); draw(); const out = document.exitFullscreen || document.webkitExitFullscreen;
   if (out && (document.fullscreenElement || document.webkitFullscreenElement)) try { Promise.resolve(out.call(document)).catch(() => { }); } catch (x) { }
 }
-setInterval(() => { if (live.picture && port && !document.hidden) stream(1); meter_ask(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (live.picture && port && !document.hidden) stream(2); });
+$('#wide').onclick = showLive;
+setInterval(meter_ask, 1000);
 $('#livesay').onclick = () => { if (!port) connect(); };
-{ const bar = $('#bar'), seg = el('div', 'seg'), say = el('div'), name = el('span'), bpm = el('b'); say.id = 'barsay'; say.append(name, bpm); bar.append(seg, say);
-  [['mix', 'MIXER'], ['sound', 'SOUND'], ['steps', 'STEPS'], ['live', 'LIVE FX'], ['pages', 'PAGES'], ['keys', 'MIRROR']].forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = () => { if (t === 'pages') { live.stay = false; pageList(); return; } live.stay = t === 'keys'; if (live.stay) { live.view = t; drawLive(); } else go(OPEN[t]); }; seg.append(b); });
+{ const bar = $('#bar'), seg = el('div', 'seg'), say = el('div'), tempo_ = el('b'); say.id = 'barsay'; say.append(tempo_); bar.append(seg, say);
+  TABS.forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = () => openTab(t); seg.append(b); });
   const add = (n, c, f) => { const b = el('button', '', n); b.style.setProperty('--c', c); b.onclick = f; bar.append(b); return b; };
-  const r = add('REC', 'var(--red)', () => $('#rec').onclick()), p = add('PLAY', 'var(--green)', () => $('#play').onclick()); add('CLOSE', 'var(--text)', hideLive); p.style.minWidth = '62px';
+  const r = add('REC', 'var(--red)', () => $('#rec').onclick()), p = add('PLAY', 'var(--green)', () => $('#play').onclick()); add('X', 'var(--text)', hideLive).setAttribute('aria-label', 'close the sideways view'); p.style.minWidth = '54px';
   on(always, SONG, 41, v => { p.classList.toggle('on', v > 0); p.textContent = v ? 'STOP' : 'PLAY'; }); on(always, SONG, 29, v => r.classList.toggle('on', v > 63));
-  on(always, SONG, 30, v => name.textContent = v < 8 ? D.tracks[v].name : ''); const tempo = () => bpm.textContent = get(SONG, 38) === undefined ? '' : (((get(SONG, 37) || 0) << 7 | get(SONG, 38)) / 10).toFixed(1); on(always, SONG, 37, tempo); on(always, SONG, 38, tempo); }
+  const tempo = () => tempo_.textContent = get(SONG, 38) === undefined ? '' : (((get(SONG, 37) || 0) << 7 | get(SONG, 38)) / 10).toFixed(1); on(always, SONG, 37, tempo); on(always, SONG, 38, tempo); }
 window.addEventListener('blur', () => { drop(); release(); });
 if (!navigator.bluetooth) show('off', 'Open this page in Bluefy', 'this browser has no Bluetooth');
 draw();
