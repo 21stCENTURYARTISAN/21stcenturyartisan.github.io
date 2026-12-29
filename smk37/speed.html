@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>SMK-37 screen: speed test</title>
+<style>
+:root { --back:#0a0a0c; --panel:#1a2026; --line:#38424c; --text:#eef4f8; --dim:#93a1ad; --cyan:#00e5ff; --green:#46e66e; --red:#ff5046; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--back); color:var(--text); font:600 16px/1.4 -apple-system,system-ui,sans-serif; min-height:100dvh; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+canvas { display:block; width:min(100vw, 100dvh); margin:0 auto; aspect-ratio:1; image-rendering:pixelated; background:#000; }
+.box { max-width:620px; margin:0 auto; padding:10px 14px; display:grid; gap:10px; }
+button { min-height:52px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; font-size:18px; touch-action:manipulation; }
+button.main { background:var(--cyan); border-color:var(--cyan); color:#001318; }
+button:disabled { opacity:.4; }
+button:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+#say { color:var(--dim); font-weight:500; min-height:1.4em; }
+#live { color:var(--dim); font-variant-numeric:tabular-nums; font-weight:500; }
+#result { white-space:pre-wrap; margin:0; font:600 16px/1.5 ui-monospace,Menlo,monospace; background:var(--panel); border-radius:8px; padding:12px; }
+#result[hidden] { display:none; }
+@media (orientation:landscape) and (max-height:500px) { body { display:flex; } canvas { flex:none; width:100dvh; } .box { flex:1; align-content:start; } }
+</style>
+</head>
+<body>
+<canvas id="screen" width="240" height="240" role="img" aria-label="The screen of the keyboard"></canvas>
+<div class="box">
+  <button id="link" class="main">Connect to the keyboard</button>
+  <button id="test" disabled>Start the speed test (about 30 seconds)</button>
+  <div id="say" role="status">On the keyboard: BT, then pad 2 (MIDI) lit.</div>
+  <div id="live"></div>
+  <pre id="result" hidden></pre>
+</div>
+<script>
+'use strict';
+/* The stream of mini/mirror.c. point(at, colour) for 240 x 240 points; mark(n), state(load, lost), missed() when a message did not arrive. */
+class Mirror {
+  constructor(on) { this.on = on; this.pix = new Uint16Array(57600); this.next = -1; this.bytes = 0; this.reset(); }
+  reset() { this.run = this.points(); this.run.next(); this.colors = []; this.at = 0; }
+  color(a, b, c) { return (a & 3) << 14 | b << 7 | c; }
+  *points() {
+    for (;;) {
+      const what = yield;
+      if (what === 1 || what === 2) {
+        const high = yield, x = yield, y = yield, w = yield, h = yield;
+        const X = x | (high & 1) << 7, Y = y | (high & 2) << 6, W = w | (high & 4) << 5, H = h | (high & 8) << 4;
+        if (what === 2) { const c = this.color(yield, yield, yield); for (let j = Y; j < Y + H; ++j) this.pix.fill(c, j * 240 + X, j * 240 + X + W); this.on.changed(); continue; }
+        const n = W * H; let i = 0, last = 0;
+        const put = c => { if (i < n) this.pix[(Y + Math.trunc(i / W)) * 240 + X + i % W] = c; ++i; };
+        while (i < n) {
+          const t = yield;
+          if (t < 48) { let k = t < 47 ? t + 1 : 48 + (yield); while (k--) put(this.pix[(Y + Math.trunc(i / W) - 1) * 240 + X + i % W]); last = -1; }
+          else if (t < 112) put(last = this.colors[t - 48]);
+          else if (t < 124) { for (let k = t - 111; k--;) put(last); }
+          else if (t === 124) { for (let k = (yield) + 13; k--;) put(last); }
+          else if (t === 125) { last = this.color(yield, yield, yield); this.colors[this.at] = last; this.at = (this.at + 1) % 64; put(last); }
+          else break;
+        }
+        this.on.changed();
+      }
+      else if (what === 3) this.on.mark(yield);
+      else if (what === 4) this.on.state(yield, (yield) << 7 | (yield));
+    }
+  }
+  /* A whole message, from F0 to F7. */
+  message(m) {
+    if (m.length < 6 || m[1] !== 0x7d || m[2] !== 0x47 || (m[3] !== 0x56 && m[3] !== 0x57)) return;
+    if (m[3] === 0x57) this.reset(); else if (m[4] !== this.next) { this.next = -1; this.on.missed(); return; }
+    this.next = (m[4] + 1) & 127; this.bytes += m.length;
+    for (let i = 5; i < m.length - 1; ++i) this.run.next(m[i]);
+  }
+}
+/* Bluetooth MIDI packets to messages: sysex(message) for whole system exclusives, control(channel, number, value) for controls. */
+class Packets {
+  constructor(sysex, control) { this.sysex = sysex; this.control = control; this.m = null; this.run = 0; this.first = -1; }
+  packet(d) {
+    for (let i = 1; i < d.length; ++i) {
+      const b = d[i];
+      if (b & 0x80) {                                   /* a time, then perhaps a status */
+        const s = d[i + 1]; if (!(s & 0x80)) continue;
+        ++i; if (s >= 0xf8) continue;
+        if (s === 0xf7 && this.m) { const m = this.m; this.m = null; m.push(0xf7); this.sysex(m); }
+        this.m = s === 0xf0 ? [0xf0] : null; this.run = s < 0xf0 ? s : 0; this.first = -1;
+      }
+      else if (this.m) { if (this.m.length < 600) this.m.push(b); }
+      else if (this.run) {
+        if ((this.run & 0xe0) === 0xc0) continue;
+        if (this.first < 0) { this.first = b; continue; }
+        if ((this.run & 0xf0) === 0xb0 && this.control) this.control(this.run & 15, this.first, b);
+        this.first = -1;
+      }
+    }
+  }
+}
+
+if (typeof document !== 'undefined') {
+const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
+const SERVICE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700', PORT = '7772e5db-3868-4112-a1a9-f2669d106bf3';
+const ctx = $('#screen').getContext('2d'), image = ctx.createImageData(240, 240), out = new Uint32Array(image.data.buffer);
+let asked = 0, dirty = false, changes = 0, missed = 0, device = null, port = null, waiting = null, load = 0, lost = 0, lost0 = null, biggest = 0, packets = 0, testing = false, busy = Promise.resolve();
+const mirror = new Mirror({
+  changed() { dirty = true; ++changes; },
+  mark(n) { if (waiting && waiting.n === n) { const w = waiting; waiting = null; w.done(performance.now() - w.at); } },
+  state(a, b) { load = a; if (lost0 === null) lost0 = b; lost = (b - lost0) & 16383; },
+  missed() { ++missed; const t = performance.now(); if (t - asked > 500) { asked = t; tell(44, 2); } }
+});
+const parts = new Packets(m => mirror.message(m));
+function paint() {
+  if (dirty) { dirty = false; for (let i = 0; i < 57600; ++i) { const c = mirror.pix[i], r = c >> 11, g = c >> 5 & 63, b = c & 31; out[i] = 0xff000000 | (b << 3 | b >> 2) << 16 | (g << 2 | g >> 4) << 8 | (r << 3 | r >> 2); } ctx.putImageData(image, 0, 0); ++frames; }
+  requestAnimationFrame(paint);
+}
+let frames = 0; requestAnimationFrame(paint);
+function tell(cc, v) {
+  if (!port) return; const p = port;
+  busy = busy.then(async () => { const t = Math.floor(performance.now()) & 8191, b = new Uint8Array([0x80 | t >> 7, 0x80 | t & 127, 0xbf, cc, v]); for (let i = 0; i < 5; ++i) try { await (p.writeValueWithoutResponse ? p.writeValueWithoutResponse(b) : p.writeValue(b)); return; } catch (e) { await wait(15); } });
+}
+/* Sends a control and waits for its mark. */
+function ask(cc, n, most) { return new Promise(done => { const w = waiting = { n, at: performance.now(), done }; tell(cc, n); setTimeout(() => { if (waiting === w) { waiting = null; done(null); } }, most); }); }
+let before = 0;
+setInterval(() => { if (!port) return; tell(44, 1); const b = mirror.bytes; $('#live').textContent = ((b - before) / 1000).toFixed(1) + ' KB/s, ' + frames + ' pictures/s, keyboard load ' + load + '%, sound dropouts ' + lost + ', packets ' + packets; before = b; frames = 0; }, 1000);
+async function connect() {
+  if (!navigator.bluetooth) { $('#say').textContent = 'This browser has no Bluetooth. Open this page in the Bluefy app.'; return; }
+  try {
+    if (!device) { device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }], optionalServices: [SERVICE] }); device.addEventListener('gattserverdisconnected', () => { port = null; $('#link').disabled = false; $('#link').textContent = 'Connect again'; $('#test').disabled = true; $('#say').textContent = 'The connection was lost.'; }); }
+    $('#say').textContent = 'Connecting...';
+    const service = await (await device.gatt.connect()).getPrimaryService(SERVICE), p = await service.getCharacteristic(PORT);
+    p.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; ++packets; if (v.byteLength > biggest) biggest = v.byteLength; parts.packet(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); });
+    await p.startNotifications(); port = p; lost0 = null; tell(44, 2);
+    $('#link').disabled = true; $('#link').textContent = 'Connected'; $('#test').disabled = false; $('#say').textContent = 'This is the screen, live. Play something, turn knobs, open pages. Then start the test.';
+    try { await navigator.wakeLock.request('screen'); } catch (e) { }
+  } catch (e) { $('#say').textContent = 'Not connected: ' + (e && e.message || e); if (!port) device = null; }
+}
+const middle = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : NaN, most = a => a.length ? Math.max(...a) : NaN, ms = v => Number.isFinite(v) ? Math.round(v) + ' ms' : 'no answer';
+async function test() {
+  if (testing || !port) return;
+  if (!packets) { $('#say').textContent = 'Connected, but nothing has arrived from the keyboard yet. Tell me it said this.'; tell(44, 2); return; }
+  testing = true; $('#test').disabled = true; $('#result').hidden = true;
+  const way = [], full = [], m0 = missed, sound0 = lost; let bytes = 0, time = 0;
+  $('#say').textContent = 'Test 1 of 3: how long a message takes...';
+  for (let i = 0; i < 20 && port; ++i) { const t = await ask(45, i + 1, 2000); if (t !== null) way.push(t); await wait(150); }
+  $('#say').textContent = 'Test 2 of 3: the whole screen, 12 times...';
+  for (let i = 0; i < 12 && port; ++i) { const b = mirror.bytes, t = await ask(46, i + 40, 6000); if (t !== null) { full.push(t); bytes += mirror.bytes - b; time += t; } await wait(100); }
+  $('#say').textContent = 'Test 3 of 3: now turn a knob on the keyboard, for 10 seconds...';
+  const c0 = changes, b0 = mirror.bytes, gaps = []; let last = performance.now(), was = changes; const end = last + 10000;
+  while (performance.now() < end && port) { await wait(5); if (changes !== was) { const t = performance.now(); gaps.push(t - last); last = t; was = changes; } }
+  const lines = ['WHOLE SCREEN   ' + ms(middle(full)) + ' (longest ' + ms(most(full)) + ')', 'THERE AND BACK ' + ms(middle(way)) + ' (longest ' + ms(most(way)) + ')', 'SPEED          ' + (time ? (bytes / time).toFixed(1) : '?') + ' KB/s',
+    'WHILE TURNING  ' + (gaps.length / 10).toFixed(0) + ' changes/s, ' + ((mirror.bytes - b0) / 10000).toFixed(1) + ' KB/s', 'LOST MESSAGES  ' + (missed - m0) + ', pieces of ' + biggest + ' bytes', 'SOUND DROPOUTS ' + (lost - sound0) + ', load ' + load + '%'];
+  $('#result').textContent = lines.join('\n'); $('#result').hidden = false; $('#say').textContent = port ? 'Done. Send a screenshot of this.' : 'The connection was lost during the test.';
+  testing = false; $('#test').disabled = !port;
+}
+$('#link').onclick = connect; $('#test').onclick = test;
+}
+</script>
+</body>
+</html>
