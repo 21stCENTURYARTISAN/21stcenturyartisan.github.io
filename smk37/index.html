@@ -100,6 +100,7 @@ main .ends { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,1f
 .rack { flex:1; min-height:0; display:grid; grid-template-rows:1fr 1fr; gap:4px; } .rack > div { background:var(--chassis); border-radius:3px; padding:5px 8px; display:flex; flex-direction:column; min-height:0; } .rack h3 { font:400 15px/1 Bebas; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); display:flex; align-items:center; gap:8px; } .rack h3::after { content:''; flex:1; height:1px; background:var(--line); } .rack .on h3 { color:var(--c); }
 .rack .line { flex:1; min-height:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; }
 .kitmap { flex:1; min-height:0; display:grid; grid-template-columns:84px minmax(0,1fr); gap:6px; } .kitmap > div:first-child { display:grid; grid-template-rows:repeat(8,minmax(0,1fr)); gap:3px; min-height:0; } .kitmap button { min-height:0; margin:0; font:400 19px/1 Bebas; text-align:left; border:0; border-left:3px solid var(--c); padding:0 7px; background:var(--chassis); color:var(--c); box-shadow:none; white-space:nowrap; overflow:hidden; } .kitmap button.on { color:var(--text); background:var(--panel); } .kitmap .pic { height:auto; min-height:0; }
+.pic.every { height:118px; } main .pic.every { margin-bottom:6px; } #stage .pic.every { height:auto; flex:0 0 27%; min-height:72px; } #stage .page > .pads.tools { flex:0 0 66px; } .tools button { overflow:visible; } #stage .page > .pads.sizes { flex:0 0 46px; }
 .lanes { flex:1; min-height:0; display:grid; grid-template-rows:repeat(8,1fr); gap:3px; } .lane { display:grid; grid-template-columns:84px repeat(4,minmax(0,1fr)); gap:6px; min-height:0; } .lane > button { min-height:0; font:400 19px/1 Bebas; text-align:left; border:0; border-left:3px solid var(--line2); padding:0 7px; background:var(--chassis); color:var(--dim); box-shadow:none; white-space:nowrap; overflow:hidden; } .lane > button { color:var(--c); border-left-color:var(--c); } .lane.on > button { color:var(--text); background:var(--panel); } .lane.mute { opacity:.45; }
 .lane > div { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; } .lane div button { min-height:0; padding:0; background:var(--panel); position:relative; } .lane div button.s1 { background:color-mix(in srgb, var(--c) 50%, var(--back)); } .lane div button.s2.s1 { background:var(--c); } .lane div button.s4::after { content:''; position:absolute; left:15%; right:15%; bottom:4px; height:3px; background:#eafffe; } .lane div button.s16 { opacity:.2; } .lane div button.now { box-shadow:inset 0 0 0 2px var(--text); }
 button:disabled { opacity:.35; }
@@ -378,9 +379,9 @@ function panner(k, ch, cc) {
   return grip(e, k.n, ch, cc, live.open ? 'b' : 'x', true, v => { const p = v === 64 ? 50 : v / 1.27; cap.style.left = p + '%'; bar.style.left = Math.min(p, 50) + '%'; bar.style.width = Math.abs(p - 50) + '%'; e.setAttribute('aria-valuetext', nice(k, v)); });
 }
 /* The meters: what the keyboard says 25 times a second while a mixer is open. */
-let meters = []; const LOUD = new Uint8Array(16);
+let meters = [], places = null; /* the step each synth is at, while SEQ is open */ const LOUD = new Uint8Array(16);
 function meter(...at) { const e = el('div', 'meter'); at.forEach(n => { const d = el('div'), i = el('i'); d.append(i); e.append(d); meters.push([n, i, -1]); }); return e; }
-function level(m) { pageAt = performance.now(); deaf = 0; for (let i = 0; i < 16; ++i) LOUD[i] = m[7 + i]; for (const x of meters) { const v = LOUD[x[0]]; if (v !== x[2]) { x[2] = v; x[1].style.clipPath = x[3] ? `inset(0 ${100 - v}% 0 0)` : `inset(${100 - v}% 0 0 0)`; } } follow(m[4], m[5], m[6]); }
+function level(m) { pageAt = performance.now(); deaf = 0; for (let i = 0; i < 16; ++i) LOUD[i] = m[7 + i]; places = m[4] ? null : [...m.slice(7, 15)]; (watchers.get('places') || []).forEach(f => f()); for (const x of meters) { const v = LOUD[x[0]]; if (v !== x[2]) { x[2] = v; x[1].style.clipPath = x[3] ? `inset(0 ${100 - v}% 0 0)` : `inset(${100 - v}% 0 0 0)`; } } follow(m[4], m[5], m[6]); }
 
 /* ---- the screens ---- */
 let track = 2, paint = 1, octave = 4, main = $('main'); const root = main;
@@ -483,7 +484,7 @@ function soundPage(box_) {
 const stages = {
   mix(box) { box.append(desk()); },
   steps(box) {
-    const g = el('div', 'lanes'); box.append(subs(), g);
+    const g = el('div', 'lanes'); box.append(subs(), allMap(), g);
     D.tracks.forEach((T, t) => {
       const e = hue(el('div', 'lane'), HUE[t]), b = el('button', '', SHORT[t]); if (drums(t)) { const w = el('small'); b.append(w); on(watch, t, 111, v => w.textContent = DRUM[v] || ''); } b.onclick = () => { const was = track; if (was !== t) put(SONG, 30, t); if (was === t || drums(t)) go(0, 0, 'one'); }; e.append(b); g.append(e); let four; const cells = [];
       for (let s = 0; s < 16; ++s) {
@@ -492,12 +493,12 @@ const stages = {
         c.onpointerdown = () => { const v = get(t, 80 + s); if (v !== undefined && v < 16) put(t, 80 + s, v ^ 1); };
       }
       on(watch, SONG, 30, v => e.classList.toggle('on', v === t)); on(watch, t, 110, v => e.classList.toggle('mute', v > 63));
-      const now = () => { const v = get(SONG, 42); cells.forEach((c, i) => c.classList.toggle('now', t === track && v < 127 && i + 16 * (get(t, 116) || 0) === v)); }; on(watch, SONG, 42, now);
+      let lit = -1; const now_ = () => { const v = stepIs < 127 && here(t) >= 0 ? here(t) - 16 * partOf(t) : -1; if (v === lit) return; if (cells[lit]) cells[lit].classList.remove('now'); lit = v; if (cells[lit]) cells[lit].classList.add('now'); }; see('places', now_); on(watch, SONG, 42, now_);
     });
   }
 };
 /* ---- what the keyboard says is on its page (face in seq.c); knobs, pads and buttons here are those there ---- */
-const blank = () => ({ dial: [], pad: [], line: [], grid: null, steps: [], map: null, heard: null, head: null, help: ['', '', '', ''], extra: [0, 0, 0] });
+const blank = () => ({ dial: [], pad: [], line: [], grid: null, steps: [], map: null, map2: null, heard: null, head: null, help: ['', '', '', ''], extra: [0, 0, 0] });
 const face = { ...blank(), fresh: true };
 const words = (m, at) => { const out = []; let t = ''; for (let i = at; i < m.length - 1; ++i) if (m[i]) t += String.fromCharCode(m[i]); else { out.push(t); t = ''; } return out; };
 const song = { arp: 0, rep: 0, scale: -1, key: 0 };
@@ -512,7 +513,7 @@ function said(m) {
   else if (id < 31 || id === 44) { const w = words(m, 6); face.line[id < 31 ? id - 24 : 7] = m[5] ? { state: m[5] - 1, n: w[0], v: w[1] } : null; what = 'line'; }
   else if (id === 31) { const w = words(m, 6); face.head = { view: m[5], title: w[0], status: w[1] }; what = 'head'; }
   else if (id === 32) { face.help = [...words(m, 5)[0].split('\t'), '', '', ''].slice(0, 4); what = 'help'; }
-  else if (id === 42) { face.map = m.length < 80 ? null : Array.from({ length: 8 }, (_, t) => Array.from({ length: 64 }, (_, s) => m[5 + 10 * t + Math.floor(s / 7)] >> s % 7 & 1)); what = 'map'; }
+  else if (id === 42 || (id === 43 && (m.length > 80 || !now.v))) { face[id === 42 ? 'map' : 'map2'] = m.length < 80 ? null : Array.from({ length: 8 }, (_, t) => Array.from({ length: 64 }, (_, s) => m[5 + 10 * t + Math.floor(s / 7)] >> s % 7 & 1)); what = 'map'; }
   else if (id === 43) { face.heard = m.length < 30 ? null : Array.from({ length: 14 }, (_, i) => m[5 + 2 * i] | m[6 + 2 * i] << 7); what = 'heard'; }
   else if (id > 33) { face.steps[id - 34] = m.length < 50 ? null : Array.from({ length: 16 }, (_, i) => ({ on: m[5 + 3 * i] | m[6 + 3 * i] << 7 | (m[7 + 3 * i] & 3) << 14, more: m[7 + 3 * i] >> 1 & 6, out: m[7 + 3 * i] & 16 })); face.grid = face.steps[partOf(track)] || null; what = 'grid'; }
   else { face.extra = [m[5], m[6], m[7]]; song.arp = m[8] | (m[9] & 1) << 7; song.rep = m[9] >> 1 & 1; if (m.length > 13) { song.scale = m[11]; song.key = m[12]; } what = 'extra'; signs(); }
@@ -644,6 +645,23 @@ function songMap(cls) {
     for (let t = 0; t < 8; ++t) { const off = get(t, 110) > 63; rect(g, 0, t * lh + 1, 4, lh - 2, off ? '#33383c' : HUE[t]); for (let s_ = 0; s_ < 64; ++s_) { const is = face.map && face.map[t][s_]; rect(g, 7 + s_ * sw, t * lh + 1, sw - (s_ % 4 === 3 ? 2 : 1), lh - 2, is ? off ? '#4a5156' : HUE[t] : s_ & 4 ? '#121416' : '#1b1e21'); } }
     if (at >= 0) rect(g, 7 + at * sw, 0, sw, h, INK, .55); }, runs);
 }
+/* All synths from the first bar to the last of the longest; a shorter one goes round, paler. A touch on a bar opens it in the rows. */
+const here = t => stepIs > 126 ? -1 : places && face.map2 ? places[t] : t === track ? stepIs : -1;
+function allMap() {
+  const all = () => { let n = 0, first = 0; for (let t = 0; t < 8; ++t) if (lenOf(t) > n) { n = lenOf(t); first = t; } return [Math.ceil(n / 16) * 16, first]; };
+  const e = pic('every', (g, w, h) => {
+    const [n, first] = all(), top = 13, sw = (w - 6) / n, lh = (h - top) / 8, at = here(first), bar = partOf(track);
+    for (let s = 0; s < n; ++s) rect(g, 6 + s * sw + .5, top, Math.max(1, sw - (n > 64 ? .5 : 1)), h - top, s & 4 ? '#15181a' : '#1f2326');
+    for (let t = 0; t < 8; ++t) { const off = get(t, 110) > 63, c = off ? '#4a5156' : HUE[t], len = lenOf(t), y = top + t * lh, by = at < 0 || here(t) < 0 ? 0 : ((here(t) - at) % len + len) % len; rect(g, 0, y + 1, 4, lh - 1.5, c);
+      for (let s = 0; s < n; ++s) { const k = (s + by) % len, m = k < 64 ? face.map : face.map2; if (m && m[t][k & 63]) rect(g, 6 + s * sw + .5, y + 1, Math.max(1.5, sw - 1), lh - 1.5, s === at ? INK : c, s < len ? 1 : .4); } }
+    g.font = '400 12px Bebas'; for (let b = 0; b * 16 < n; ++b) { if (b) rect(g, 6 + b * 16 * sw - .5, 0, 1.5, h, '#5b6368'); g.fillStyle = b === bar ? INK : FAINT; g.fillText(b + 1, 6 + b * 16 * sw + 4, 11); }
+    g.strokeStyle = HUE[track]; g.lineWidth = 2; g.strokeRect(6 + bar * 16 * sw + 1, 1, 16 * sw - 2, h - 2);
+    if (at >= 0) rect(g, 6 + at * sw, top, 2, h - top, INK, .95);
+  }, runs);
+  e.removeAttribute('aria-hidden'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'all bars of all synths: touch a bar to open it');
+  e.onclick = q => { const b = e.getBoundingClientRect(), x = turned() ? (q.clientY - b.top) / b.height : (q.clientX - b.left) / b.width, bar = Math.max(0, Math.min(all()[0] / 16 - 1, Math.floor(x * all()[0] / 16))); for (let t = 0; t < 8; ++t) if (get(t, 116) !== undefined && get(t, 116) !== bar && bar * 16 < lenOf(t)) put(t, 116, bar); };
+  return e;
+}
 const dialOf = i => face.dial[i] || { v: '', bar: 0, mid: 0, n: '' }, num_ = v => { const n = parseFloat(v); return isNaN(n) ? 0 : /K$/.test(v) ? n * 1000 : n; }, IN_A_BAR = [4, 6, 8, 12, 16, 24, 32, 48];
 /* ARP: a bar of what it makes of three keys. */
 const arpPicture = () => { const c = HUE[track]; return pic('arps', (g, w, h) => {
@@ -738,7 +756,7 @@ const pages = {
     return [subs(), who(), title([enter(), other()]), pads(0, s === f ? 16 : 8, s === f ? '' : 'tall n8'), roll('low'), tip(s === f ? 'The sound and the steps of a genre, for this synth only.' : 'Tap: load it. Hold: save the sound and the steps you have now there. To delete: hold it, then DELETE, then YES.')];
   },
   15() { const g = now.s === 2; return [subs(), who(), title(), pads(0, g ? 16 : 8, g ? '' : 'tall n8'), roll('low'), tip(['', 'Only the sound of your preset. The steps stay.', 'Only the steps of a genre. The sound stays.', 'Only the steps of your preset. The sound stays.'][now.s] || 'Only the sound. The steps stay.')]; },
-  17() { return [subs(), who(), title(), roll('high'), hue(pads(0, 8, ''), HUE[track]), hue(pads(8, 16, 'n8'), HUE[track]), row('r2', (() => { const b = el('button', '', 'ONE STEP LESS'); b.onclick = () => put(track, 115, Math.max(1, (get(track, 115) || 16) - 1)); return b; })(), (() => { const b = el('button', '', 'ONE STEP MORE'); b.onclick = () => put(track, 115, Math.min(127, (get(track, 115) || 16) + 1)); return b; })()), tip('STEPS OFF: only its steps stop, you play it by hand. REC: LOOP records on and on, ONCE stops after the bars. CLEAR BAR: then tap the bar. UNDO brings it back.')]; },
+  17() { return [subs(), who(), title(), roll('high'), hue(pads(0, 8, 'tools'), HUE[track]), hue(pads(8, 16, 'n8 sizes'), HUE[track]), tip('STEPS OFF: only its steps stop, you play it by hand. REC: LOOP records on and on, ONCE stops after the bars. CLEAR BAR: then tap the bar. UNDO brings it back.')]; },
   19() {
     const t = track, T = D.tracks[t], c = HUE[t], one = drums(t) && !now.s;
     if (one) return [subs(), who(), box('Effects of this drum', c, row('r8', ...span(0, 8))), pads(0, 16)];
@@ -785,7 +803,7 @@ function sheet(title) { const s = $('#sheet'), close = el('button', '', 'CLOSE')
 function pop(title, what) { const s = sheet(title), keep = main; main = el('div'); main.style.cssText = 'padding:0;overflow:visible'; s.append(main); what(); main = keep; }
 /* ---- phone and keyboard show the same page: what is opened here opens there (go), what is opened there opens here (follow) ---- */
 const link = { there: -1, until: 0, ok: true }, cache = new Map(), code = (v, s, t) => v << 16 | ([10, 11, 14].includes(v) ? 0 : s) << 8 | t;
-const store = () => { if (face.head && face.head.view === now.v) cache.set(face.key, { dial: [...face.dial], pad: [...face.pad], line: [...face.line], grid: face.grid, steps: [...face.steps], map: face.map, heard: face.heard, head: { ...face.head }, help: face.help, extra: [...face.extra] }); };
+const store = () => { if (face.head && face.head.view === now.v) cache.set(face.key, { dial: [...face.dial], pad: [...face.pad], line: [...face.line], grid: face.grid, steps: [...face.steps], map: face.map, map2: face.map2, heard: face.heard, head: { ...face.head }, help: face.help, extra: [...face.extra] }); };
 const recall = () => { face.key = code(now.v, now.s, track); Object.assign(face, blank(), cache.get(face.key)); };        /* as it was last time, until the keyboard has said it again */
 /* ok: what it says now is about the page that is open here. It says which page it is, then all of that page. */
 const expect = free => { const c = code(now.v, now.s, track); link.free = !!free; if (c === link.there || !port) { link.ok = true; return; } link.ok = false; link.until = performance.now() + 900; };
