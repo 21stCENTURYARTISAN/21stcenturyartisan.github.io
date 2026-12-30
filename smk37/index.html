@@ -533,7 +533,7 @@ function onPad(i) {
   const v = now.v, L = n => face.line[n] || { n: '', v: '', state: 0 }, plain = (n, on, more) => ({ shown: true, marked: on, state: on ? 2 : 1, t: 2, n, v: more || '' });
   if (v === 11) return i < 8 ? plain(RATES[i], (face.dial[0] || {}).v === RATES[i]) : null;
   if (v === 13) return i < 4 ? { ...plain(L(i).n, i < 3 && L(i).v === 'ON', L(i).v), ask: L(i).state === 3 } : i > 7 ? plain(MASTERS[i - 8], face.extra[0] === i - 7) : null;
-  if (v === 17) return i < 6 ? { ...plain(L(i).n.replace(' ', '\n'), 0, L(i).v), t: track, ask: L(i).state === 3 } : i > 7 ? { ...plain(i - 7 + (i > 8 ? ' BARS' : ' BAR'), +L(2).v === 16 * (i - 7)), t: track } : null;
+  if (v === 17) return i < 7 ? { ...plain(L(i).n.replace(' ', '\n'), i === 6 && L(6).state === 2, L(i).v), t: track, ask: L(i).state === 3 } : i > 7 && L(6).state === 2 ? { ...plain('CLEAR\nBAR ' + (i - 7), 0), t: track, ask: 16 * (i - 8) < (+L(2).v || 16) } : i > 7 ? { ...plain(i - 7 + (i > 8 ? ' BARS' : ' BAR'), +L(2).v === 16 * (i - 7)), t: track } : null;
   const p = face.pad[i]; if (!p || p.set || !p.shown) return p;
   if (v === 5) return { ...p, n: CARDS[i], v: '' }; if (v === 4 && SIGNS[i]) return { ...p, n: SIGNS[i], v: '' }; if (v === 12) return { ...p, n: EFFECTS[i], v: /[\d/]|LOCK/.test(p.v) ? p.v : '' };
   if (v === 16 && SCENE[i]) return { ...p, n: SCENE[i], v: '' };
@@ -709,7 +709,7 @@ const pages = {
     return [subs(), who(), title([enter()]), pads(0, s === f ? 16 : 8, s === f ? '' : 'tall n8'), roll('low'), tip(s === f ? 'The sound and the steps of a genre, for this synth only.' : 'Tap: load it. Hold: save the sound and the steps you have now there.')];
   },
   15() { const g = now.s === 2; return [subs(), who(), title(), pads(0, g ? 16 : 8, g ? '' : 'tall n8'), roll('low'), tip(['', 'Only the sound of your preset. The steps stay.', 'Only the steps of a genre. The sound stays.', 'Only the steps of your preset. The sound stays.'][now.s] || 'Only the sound. The steps stay.')]; },
-  17() { return [subs(), who(), title(), roll('high'), hue(pads(0, 6, ''), HUE[track]), hue(pads(8, 16, 'n8'), HUE[track]), row('r2', (() => { const b = el('button', '', 'ONE STEP LESS'); b.onclick = () => put(track, 115, Math.max(1, (get(track, 115) || 16) - 1)); return b; })(), (() => { const b = el('button', '', 'ONE STEP MORE'); b.onclick = () => put(track, 115, Math.min(127, (get(track, 115) || 16) + 1)); return b; })()), tip('REC: LOOP records on and on, ONCE stops after the bars.')]; },
+  17() { return [subs(), who(), title(), roll('high'), hue(pads(0, 7, ''), HUE[track]), hue(pads(8, 16, 'n8'), HUE[track]), row('r2', (() => { const b = el('button', '', 'ONE STEP LESS'); b.onclick = () => put(track, 115, Math.max(1, (get(track, 115) || 16) - 1)); return b; })(), (() => { const b = el('button', '', 'ONE STEP MORE'); b.onclick = () => put(track, 115, Math.min(127, (get(track, 115) || 16) + 1)); return b; })()), tip('REC: LOOP records on and on, ONCE stops after the bars. CLEAR BAR: then tap the bar. UNDO brings it back.')]; },
   19() {
     const t = track, T = D.tracks[t], c = HUE[t], one = drums(t) && !now.s;
     if (one) return [subs(), who(), box('Effects of this drum', c, row('r8', ...span(0, 8))), pads(0, 16)];
