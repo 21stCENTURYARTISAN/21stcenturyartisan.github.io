@@ -196,8 +196,8 @@ main .insert .dial svg:not(.sign) { height:42px; width:auto; } .insert { gap:6px
 <div id="app">
   <header>
     <button id="link" class="off"><b>Connect</b><small>tap to find the keyboard</small></button>
-    <button id="rec">REC</button>
     <button id="play">PLAY</button>
+    <button id="rec">REC</button>
     <button id="wide" aria-label="sideways, full screen">WIDE</button>
   </header>
   <main></main>
@@ -787,7 +787,7 @@ function sub(v, s) { if (performance.now() - (local.get(key(SONG, 60)) || -1e9) 
 const meter_ask = () => { if (port && !document.hidden) { tell(SONG, 47, face.fresh ? 13 : 5); face.fresh = false; } };        /* 25 times a second, and what is on the page */
 /* The drums of a machine, eight in a row: heard when touched, and chosen. */
 const DRUM = ['KICK', 'SNARE', 'LOW TOM', 'MID TOM', 'HI TOM', 'RIM', 'CLAP', 'COWBELL', 'CYMBAL', 'OPEN HAT', 'CL HAT', 'LOW CONGA', 'MID CONGA', 'HI CONGA', 'CLAVES', 'MARACAS'];
-const kitOf = t => [0, 1, 6, 5, 10, 9, 2, 3, 4, 11, 12, 13, 14, 15, 7, 8].map(i => D.tracks[t].drums.find(d => d[2] === i)).filter(x => x);
+const kitOf = t => [...D.tracks[t].drums].sort((a, b) => a[2] - b[2]);        /* as the pads go: drum_of in seq.c */
 const strike = (t, [, note, i]) => { midi(0x90 | t, note, 100); setTimeout(() => midi(0x80 | t, note, 0), 60); if (get(t, 111) !== i) put(t, 111, i); };
 function drumPads(t) { const g = el('div', 'kit'); kitOf(t).forEach(d => { const b = el('button', '', DRUM[d[2]]); b.onpointerdown = () => strike(t, d); on(watch, t, 111, v => b.classList.toggle('on', v === d[2])); g.append(b); }); return g; }
 /* All drums of a machine under each other, eight at a time, each with its own steps. */
@@ -860,7 +860,7 @@ $('#livesay').onclick = () => { if (!port) connect(); };
 { const bar = $('#bar'), seg = el('div', 'seg'), say = el('div'), tempo_ = el('b'); say.id = 'barsay'; say.append(tempo_); bar.append(seg, say);
   TABS.forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = () => openTab(t); seg.append(b); });
   const add = (n, c, f) => { const b = el('button', '', n); b.style.setProperty('--c', c); b.onclick = f; bar.append(b); return b; };
-  const r = add('REC', 'var(--red)', () => $('#rec').onclick()), p = add('PLAY', 'var(--green)', () => $('#play').onclick()); add('X', 'var(--text)', hideLive).setAttribute('aria-label', 'close the sideways view'); p.style.minWidth = '54px';
+  const p = add('PLAY', 'var(--green)', () => $('#play').onclick()), r = add('REC', 'var(--red)', () => $('#rec').onclick()); add('X', 'var(--text)', hideLive).setAttribute('aria-label', 'close the sideways view'); p.style.minWidth = '54px';
   on(always, SONG, 41, v => { p.classList.toggle('on', v > 0); p.textContent = v ? 'STOP' : 'PLAY'; }); on(always, SONG, 29, v => r.classList.toggle('on', v > 63));
   const tempo = () => tempo_.textContent = get(SONG, 38) === undefined ? '' : (((get(SONG, 37) || 0) << 7 | get(SONG, 38)) / 10).toFixed(1); on(always, SONG, 37, tempo); on(always, SONG, 38, tempo); }
 window.addEventListener('blur', () => { drop(); release(); });
