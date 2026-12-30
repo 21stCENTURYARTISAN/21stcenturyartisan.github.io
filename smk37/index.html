@@ -482,7 +482,7 @@ function said(m) {
   const id = m[4]; let what;
   if (id < 8) { const w = words(m, 7); face.dial[id] = { bar: m[5] * 2, mid: m[6] * 2, n: w[0], v: w[1] }; what = 'dial'; }
   else if (id < 24) { const w = m[5] & 64 ? words(m, 8) : words(m, 7); face.pad[id - 8] = m[5] & 64 ? { set: true, shown: true, at: m[6], of: m[7], n: w[0], v: w[1] } : { shown: m[5] & 1, marked: m[5] & 2, ask: m[5] & 4, at: m[5] & 8, state: m[5] >> 4 & 3, t: m[6], n: w[0], v: w[1] }; what = 'pad'; }
-  else if (id < 31) { const w = words(m, 6); face.line[id - 24] = m[5] ? { state: m[5] - 1, n: w[0], v: w[1] } : null; what = 'line'; }
+  else if (id < 31 || id === 44) { const w = words(m, 6); face.line[id < 31 ? id - 24 : 7] = m[5] ? { state: m[5] - 1, n: w[0], v: w[1] } : null; what = 'line'; }
   else if (id === 31) { const w = words(m, 6); face.head = { view: m[5], title: w[0], status: w[1] }; what = 'head'; }
   else if (id === 32) { face.help = [...words(m, 5)[0].split('\t'), '', '', ''].slice(0, 4); what = 'help'; }
   else if (id === 42) { face.map = m.length < 80 ? null : Array.from({ length: 8 }, (_, t) => Array.from({ length: 64 }, (_, s) => m[5 + 10 * t + Math.floor(s / 7)] >> s % 7 & 1)); what = 'map'; }
@@ -533,11 +533,11 @@ function onPad(i) {
   const v = now.v, L = n => face.line[n] || { n: '', v: '', state: 0 }, plain = (n, on, more) => ({ shown: true, marked: on, state: on ? 2 : 1, t: 2, n, v: more || '' });
   if (v === 11) return i < 8 ? plain(RATES[i], (face.dial[0] || {}).v === RATES[i]) : null;
   if (v === 13) return i < 4 ? { ...plain(L(i).n, i < 3 && L(i).v === 'ON', L(i).v), ask: L(i).state === 3 } : i > 7 ? plain(MASTERS[i - 8], face.extra[0] === i - 7) : null;
-  if (v === 17) return i < 7 ? { ...plain(L(i).n.replace(' ', '\n'), i === 6 && L(6).state === 2, L(i).v), t: track, ask: L(i).state === 3 } : i > 7 && L(6).state === 2 ? { ...plain('CLEAR\nBAR ' + (i - 7), 0), t: track, ask: 16 * (i - 8) < (+L(2).v || 16) } : i > 7 ? { ...plain(i - 7 + (i > 8 ? ' BARS' : ' BAR'), +L(2).v === 16 * (i - 7)), t: track } : null;
+  if (v === 17) return i < 8 ? { ...plain(L(i).n.replace(' ', '\n'), i === 7 ? L(7).v === 'ON' : i === 6 && L(6).state === 2, L(i).v), t: track, ask: L(i).state === 3 } : i > 7 && L(6).state === 2 ? { ...plain('CLEAR\nBAR ' + (i - 7), 0), t: track, ask: 16 * (i - 8) < (+L(2).v || 16) } : i > 7 ? { ...plain(i - 7 + (i > 8 ? ' BARS' : ' BAR'), +L(2).v === 16 * (i - 7)), t: track } : null;
   const p = face.pad[i]; if (!p || p.set || !p.shown) return p;
   if (v === 5) return { ...p, n: CARDS[i], v: '' }; if (v === 4 && SIGNS[i]) return { ...p, n: SIGNS[i], v: '' }; if (v === 12) return { ...p, n: EFFECTS[i], v: /[\d/]|LOCK/.test(p.v) ? p.v : '' };
   if (v === 16 && SCENE[i]) return { ...p, n: SCENE[i], v: '' };
-  if (v === 2 || (v === 15 && now.s === 2) || (v === 9 && face.head && face.head.status === 'SOUND + SEQUENCE')) return { ...p, n: GENRES[i], v: '' };
+  if (v === 2 || (v === 15 && now.s === 2) || (v === 9 && face.head && face.head.status === 'SOUND + SEQUENCE')) return { ...p, n: GENRES[i], v: p.v === 'OFF' ? 'STEPS OFF' : '' };
   return p;
 }
 function pads(first, last, cls, press_) {      /* first: a number, or a list of pads */
@@ -575,7 +575,7 @@ function strips() {
   for (let i = 0; i < 8; ++i) {
     const e = el('div', 'strip'), h = el('h3'), m = el('button', 'm'), move = el('div', 'move'), read = el('div', 'read'), synth = now.s < 16; h.setAttribute('role', 'button'); hold(h, () => padkey(i, 1), () => padkey(i, 0)); hold(m, () => padkey(i + 8, 1), () => padkey(i + 8, 0));
     move.append(mover(i, 'fader', '', read)); move.append(meter(i)); e.append(h, move, read, m); g.append(e);
-    see('pad', () => { const p = face.pad[i], q = face.pad[i + 8]; e.hidden = !p || !p.shown; if (e.hidden) return; hue(e, HUE[p.t]); h.textContent = synth ? SHORT[i] : p.n; if (synth) e.classList.toggle('chosen', i === track); const off = !!q && q.state !== 2; m.classList.toggle('on', off); m.textContent = off ? 'MUTED' : 'M'; });
+    see('pad', () => { const p = face.pad[i], q = face.pad[i + 8]; e.hidden = !p || !p.shown; if (e.hidden) return; hue(e, HUE[p.t]); h.textContent = synth ? SHORT[i] : p.n; if (synth) e.classList.toggle('chosen', i === track); const off = !!q && q.state !== 2; m.classList.toggle('on', off); m.textContent = off ? 'MUTED' : q && q.n === 'KEYS' ? 'KEYS' : 'M'; });
   }
   return g;
 }
@@ -709,7 +709,7 @@ const pages = {
     return [subs(), who(), title([enter()]), pads(0, s === f ? 16 : 8, s === f ? '' : 'tall n8'), roll('low'), tip(s === f ? 'The sound and the steps of a genre, for this synth only.' : 'Tap: load it. Hold: save the sound and the steps you have now there.')];
   },
   15() { const g = now.s === 2; return [subs(), who(), title(), pads(0, g ? 16 : 8, g ? '' : 'tall n8'), roll('low'), tip(['', 'Only the sound of your preset. The steps stay.', 'Only the steps of a genre. The sound stays.', 'Only the steps of your preset. The sound stays.'][now.s] || 'Only the sound. The steps stay.')]; },
-  17() { return [subs(), who(), title(), roll('high'), hue(pads(0, 7, ''), HUE[track]), hue(pads(8, 16, 'n8'), HUE[track]), row('r2', (() => { const b = el('button', '', 'ONE STEP LESS'); b.onclick = () => put(track, 115, Math.max(1, (get(track, 115) || 16) - 1)); return b; })(), (() => { const b = el('button', '', 'ONE STEP MORE'); b.onclick = () => put(track, 115, Math.min(127, (get(track, 115) || 16) + 1)); return b; })()), tip('REC: LOOP records on and on, ONCE stops after the bars. CLEAR BAR: then tap the bar. UNDO brings it back.')]; },
+  17() { return [subs(), who(), title(), roll('high'), hue(pads(0, 8, ''), HUE[track]), hue(pads(8, 16, 'n8'), HUE[track]), row('r2', (() => { const b = el('button', '', 'ONE STEP LESS'); b.onclick = () => put(track, 115, Math.max(1, (get(track, 115) || 16) - 1)); return b; })(), (() => { const b = el('button', '', 'ONE STEP MORE'); b.onclick = () => put(track, 115, Math.min(127, (get(track, 115) || 16) + 1)); return b; })()), tip('STEPS OFF: only its steps stop, you play it by hand. REC: LOOP records on and on, ONCE stops after the bars. CLEAR BAR: then tap the bar. UNDO brings it back.')]; },
   19() {
     const t = track, T = D.tracks[t], c = HUE[t], one = drums(t) && !now.s;
     if (one) return [subs(), who(), box('Effects of this drum', c, row('r8', ...span(0, 8))), pads(0, 16)];
