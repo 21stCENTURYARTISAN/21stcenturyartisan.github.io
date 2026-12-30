@@ -229,7 +229,7 @@ function on(map, ch, cc, f) { const k = key(ch, cc); if (!map.has(k)) map.set(k,
 
 /* ---- Bluetooth MIDI ---- */
 const SERVICE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700', PORT = '7772e5db-3868-4112-a1a9-f2669d106bf3';
-let device = null, port = null, wanted = false;
+let device = null, port = null, wanted = false, links = 0, pageAt = 0, tickAt = 0, deaf = 0;       /* pageAt: when the keyboard last said which page it shows; it does 25 times a second */
 const notes = [], controls = new Map(); let pumping = false;
 async function pump() {
   if (pumping) return; pumping = true;
@@ -279,9 +279,9 @@ async function connect() {
     }
     show('', 'Connecting...', 'allow pairing if the phone asks');
     const server = await device.gatt.connect(), service = await server.getPrimaryService(SERVICE), p = await service.getCharacteristic(PORT);
-    p.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; incoming.packet(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); });
+    const mine = ++links; incoming.m = null; p.addEventListener('characteristicvaluechanged', e => { if (mine !== links) return; const v = e.target.value; incoming.packet(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); });
     await p.startNotifications();
-    port = p; wanted = true; val.clear(); local.clear(); controls.clear(); notes.length = 0;
+    port = p; wanted = true; pageAt = performance.now(); val.clear(); local.clear(); controls.clear(); notes.length = 0;
     show('', 'Connected', 'SMK37 Pro Open'); tell(SONG, 43, 127); link.there = -1; link.until = 0; link.ok = true; cache.clear(); face.fresh = true; draw(); awake(); meter_ask();
   } catch (e) {
     port = null;
@@ -292,6 +292,12 @@ async function connect() {
 function gone() {
   port = null; show('off', 'Connection lost', 'tap to connect again');
   if (wanted) setTimeout(() => { if (!port && wanted) { wanted = false; connect(); } }, 1200);
+}
+/* A link can end up one way: what is touched here arrives there, but nothing comes back. Then it is made again; if that does not help, the keyboard is chosen anew. */
+function listen() {
+  const t = performance.now(), slept = t - tickAt > 2500; tickAt = t; if (slept || !port || document.hidden) { pageAt = t; return; } if (t - pageAt < 4500) return;
+  const d = device; ++deaf; ++links; if (deaf > 2) { wanted = false; device = null; deaf = 0; }
+  try { d.gatt.disconnect(); } catch (e) { } if (port) gone(); if (!device) show('off', 'Connect again', 'nothing comes back from the keyboard');
 }
 async function awake() { try { await navigator.wakeLock.request('screen'); } catch (e) { } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && port) { awake(); meter_ask(); } });
@@ -369,7 +375,7 @@ function panner(k, ch, cc) {
 /* The meters: what the keyboard says 25 times a second while a mixer is open. */
 let meters = []; const LOUD = new Uint8Array(16);
 function meter(...at) { const e = el('div', 'meter'); at.forEach(n => { const d = el('div'), i = el('i'); d.append(i); e.append(d); meters.push([n, i, -1]); }); return e; }
-function level(m) { for (let i = 0; i < 16; ++i) LOUD[i] = m[7 + i]; for (const x of meters) { const v = LOUD[x[0]]; if (v !== x[2]) { x[2] = v; x[1].style.clipPath = x[3] ? `inset(0 ${100 - v}% 0 0)` : `inset(${100 - v}% 0 0 0)`; } } follow(m[4], m[5], m[6]); }
+function level(m) { pageAt = performance.now(); deaf = 0; for (let i = 0; i < 16; ++i) LOUD[i] = m[7 + i]; for (const x of meters) { const v = LOUD[x[0]]; if (v !== x[2]) { x[2] = v; x[1].style.clipPath = x[3] ? `inset(0 ${100 - v}% 0 0)` : `inset(${100 - v}% 0 0 0)`; } } follow(m[4], m[5], m[6]); }
 
 /* ---- the screens ---- */
 let track = 2, paint = 1, octave = 4, main = $('main'); const root = main;
@@ -473,7 +479,7 @@ const stages = {
 const blank = () => ({ dial: [], pad: [], line: [], grid: null, steps: [], map: null, heard: null, head: null, help: ['', '', '', ''], extra: [0, 0, 0] });
 const face = { ...blank(), fresh: true };
 const words = (m, at) => { const out = []; let t = ''; for (let i = at; i < m.length - 1; ++i) if (m[i]) t += String.fromCharCode(m[i]); else { out.push(t); t = ''; } return out; };
-const song = { arp: 0, rep: 0, bar: 0, scale: -1, key: 0 };
+const song = { arp: 0, rep: 0, scale: -1, key: 0 };
 const lenOf = t => { const n = get(t, 115) || 16; return n === 127 ? 128 : n; }, partOf = t => get(t, 116) || 0;
 const inScale = n => song.scale < 0 || !D.scales ? true : !!(D.scales[song.scale] >> ((n - song.key) % 12 + 12) % 12 & 1);
 const signs = () => document.querySelectorAll('[data-t=arp],[data-t=rep]').forEach(b => b.classList.toggle('runs', b.dataset.t === 'arp' ? !!song.arp : !!song.rep));       /* they go on behind the other pages */
@@ -488,7 +494,7 @@ function said(m) {
   else if (id === 42) { face.map = m.length < 80 ? null : Array.from({ length: 8 }, (_, t) => Array.from({ length: 64 }, (_, s) => m[5 + 10 * t + Math.floor(s / 7)] >> s % 7 & 1)); what = 'map'; }
   else if (id === 43) { face.heard = m.length < 30 ? null : Array.from({ length: 14 }, (_, i) => m[5 + 2 * i] | m[6 + 2 * i] << 7); what = 'heard'; }
   else if (id > 33) { face.steps[id - 34] = m.length < 50 ? null : Array.from({ length: 16 }, (_, i) => ({ on: m[5 + 3 * i] | m[6 + 3 * i] << 7 | (m[7 + 3 * i] & 3) << 14, more: m[7 + 3 * i] >> 1 & 6, out: m[7 + 3 * i] & 16 })); face.grid = face.steps[partOf(track)] || null; what = 'grid'; }
-  else { face.extra = [m[5], m[6], m[7]]; song.arp = m[8] | (m[9] & 1) << 7; song.rep = m[9] >> 1 & 1; song.bar = m[10]; if (m.length > 13) { song.scale = m[11]; song.key = m[12]; } what = 'extra'; signs(); }
+  else { face.extra = [m[5], m[6], m[7]]; song.arp = m[8] | (m[9] & 1) << 7; song.rep = m[9] >> 1 & 1; if (m.length > 13) { song.scale = m[11]; song.key = m[12]; } what = 'extra'; signs(); }
   dirty = true; (watchers.get(what) || []).forEach(f => f(id));
 }
 let watchers = new Map(); const see = (what, f) => { what.split(' ').forEach(w => { if (!watchers.has(w)) watchers.set(w, []); watchers.get(w).push(f); }); f(-1); };
@@ -611,7 +617,7 @@ function roll(cls) {
 }
 /* The song: eight lanes in the colours of the synths, four bars; grey is not heard. */
 function songMap(cls) {
-  return pic('map ' + (cls || ''), (g, w, h) => { const sw = (w - 6) / 64, lh = h / 8, at = runs() && song.bar ? (song.bar - 1) * 16 + stepIs % 16 : -1;
+  return pic('map ' + (cls || ''), (g, w, h) => { const sw = (w - 6) / 64, lh = h / 8, at = runs() ? stepIs % 64 : -1;
     for (let t = 0; t < 8; ++t) { const off = get(t, 110) > 63; rect(g, 0, t * lh + 1, 4, lh - 2, off ? '#33383c' : HUE[t]); for (let s_ = 0; s_ < 64; ++s_) { const is = face.map && face.map[t][s_]; rect(g, 7 + s_ * sw, t * lh + 1, sw - (s_ % 4 === 3 ? 2 : 1), lh - 2, is ? off ? '#4a5156' : HUE[t] : s_ & 4 ? '#121416' : '#1b1e21'); } }
     if (at >= 0) rect(g, 7 + at * sw, 0, sw, h, INK, .55); }, runs);
 }
@@ -849,7 +855,7 @@ function hideLive() {
   if (out && (document.fullscreenElement || document.webkitFullscreenElement)) try { Promise.resolve(out.call(document)).catch(() => { }); } catch (x) { }
 }
 $('#wide').onclick = showLive;
-setInterval(meter_ask, 1000); requestAnimationFrame(frame);
+setInterval(() => { listen(); meter_ask(); }, 1000); requestAnimationFrame(frame);
 $('#livesay').onclick = () => { if (!port) connect(); };
 { const bar = $('#bar'), seg = el('div', 'seg'), say = el('div'), tempo_ = el('b'); say.id = 'barsay'; say.append(tempo_); bar.append(seg, say);
   TABS.forEach(([t, n]) => { const b = el('button', '', n); b.dataset.t = t; b.onclick = () => openTab(t); seg.append(b); });
