@@ -99,6 +99,7 @@ main .ends { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,1f
 #stage .tabs .name { flex:2.4; color:var(--c); background:#07090a; border:1px solid color-mix(in srgb, var(--c) 40%, #000); } #stage .tabs .hue:not(.on) { color:var(--c); } #stage .tabs .gap { flex:.2; }
 .rack { flex:1; min-height:0; display:grid; grid-template-rows:1fr 1fr; gap:4px; } .rack > div { background:var(--chassis); border-radius:3px; padding:5px 8px; display:flex; flex-direction:column; min-height:0; } .rack h3 { font:400 15px/1 Bebas; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); display:flex; align-items:center; gap:8px; } .rack h3::after { content:''; flex:1; height:1px; background:var(--line); } .rack .on h3 { color:var(--c); }
 .rack .line { flex:1; min-height:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; }
+.kitmap { flex:1; min-height:0; display:grid; grid-template-columns:84px minmax(0,1fr); gap:6px; } .kitmap > div:first-child { display:grid; grid-template-rows:repeat(8,minmax(0,1fr)); gap:3px; min-height:0; } .kitmap button { min-height:0; margin:0; font:400 19px/1 Bebas; text-align:left; border:0; border-left:3px solid var(--c); padding:0 7px; background:var(--chassis); color:var(--c); box-shadow:none; white-space:nowrap; overflow:hidden; } .kitmap button.on { color:var(--text); background:var(--panel); } .kitmap .pic { height:auto; min-height:0; }
 .lanes { flex:1; min-height:0; display:grid; grid-template-rows:repeat(8,1fr); gap:3px; } .lane { display:grid; grid-template-columns:84px repeat(4,minmax(0,1fr)); gap:6px; min-height:0; } .lane > button { min-height:0; font:400 19px/1 Bebas; text-align:left; border:0; border-left:3px solid var(--line2); padding:0 7px; background:var(--chassis); color:var(--dim); box-shadow:none; white-space:nowrap; overflow:hidden; } .lane > button { color:var(--c); border-left-color:var(--c); } .lane.on > button { color:var(--text); background:var(--panel); } .lane.mute { opacity:.45; }
 .lane > div { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; } .lane div button { min-height:0; padding:0; background:var(--panel); position:relative; } .lane div button.s1 { background:color-mix(in srgb, var(--c) 50%, var(--back)); } .lane div button.s2.s1 { background:var(--c); } .lane div button.s4::after { content:''; position:absolute; left:15%; right:15%; bottom:4px; height:3px; background:#eafffe; } .lane div button.s16 { opacity:.2; } .lane div button.now { box-shadow:inset 0 0 0 2px var(--text); }
 button:disabled { opacity:.35; }
@@ -121,7 +122,7 @@ button:disabled { opacity:.35; }
 .tip { color:var(--dim); font-size:12.5px; font-weight:500; padding:2px 3px; flex:none; } #stage .tip { font-size:12px; padding:0 3px; }
 #stage .scroll { flex:1; min-height:0; overflow-y:auto; touch-action:pan-y; } .names { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; } #stage .names { grid-template-columns:repeat(8,minmax(0,1fr)); grid-auto-rows:1fr; flex:1; min-height:0; } .names button { font:400 18px/1.05 Bebas; letter-spacing:.02em; min-height:56px; padding:2px 3px; border-top:3px solid var(--c); } #stage .names button { min-height:0; }
 #stage .page > .box { flex:1 0 122px; } #stage .page > .pads { flex:1.2; } #stage .page > .pads.slim { flex:0 0 42px; } #stage #bpm { font-size:38px; } #stage .lines button { min-height:30px; }
-main .lanes { grid-template-rows:repeat(8,44px); } main .lane { grid-template-columns:58px repeat(4,minmax(0,1fr)); gap:4px; } main .lane > button { font-size:16px; padding:0 4px; } main .lane > div { gap:2px; }
+main .kitmap { flex:0 0 373px; grid-template-columns:58px minmax(0,1fr); gap:4px; } main .kitmap button { font-size:16px; padding:0 4px; } main .lanes { grid-template-rows:repeat(8,44px); } main .lane { grid-template-columns:58px repeat(4,minmax(0,1fr)); gap:4px; } main .lane > button { font-size:16px; padding:0 4px; } main .lane > div { gap:2px; }
 #stage .scroll { display:flex; flex-direction:column; justify-content:space-between; gap:4px; } #stage .scroll > * { flex:none; margin:0 !important; } #stage .scroll h2 { display:none; } #stage .scroll button { min-height:30px; } #stage .scroll .steps button { height:auto; min-height:34px; } #stage .scroll .keys { height:min(86px, 22vmin); }
 .bpm { display:flex; align-items:center; gap:6px; } .bpm b { flex:1; text-align:center; font:400 44px/1 Bebas; font-variant-numeric:tabular-nums; } .bpm button { width:52px; font-size:22px; }
 .who { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .who button { font-size:14.5px; letter-spacing:0; padding:0; } #stage .who button { font-size:18px; letter-spacing:.03em; }
@@ -178,6 +179,7 @@ nav button, #bar .seg button { position:relative; } .runs::after { content:''; p
 .oct .w.out { opacity:.2; } .oct .k.in { background:color-mix(in srgb, var(--c) 34%, #11161b); color:var(--text); } .oct .k.out { background:#2c3135; color:#5b6368; border-color:#1c2023; } .oct .on, .oct .k.on.in { background:var(--c); color:#0c0d0e; opacity:1; } .keys .w.out { background:#3d4347; color:#1a1d20; } .keys .b.out { background:#23282b; } .keys .hit { background:var(--c) !important; }
 /* steps of one synth */
 .steps button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; } .steps small { font:600 10px/1 system-ui, sans-serif; opacity:.75; } .steps b { font:400 17px/1 Bebas; min-height:17px; } .kittop > .len { width:100%; } main .kittop .len { grid-template-columns:1fr 1fr 1.5fr 1fr 1fr; } main .kit button { margin:0; }
+.bars .lane, main .bars .lane { grid-template-columns:26px repeat(4,minmax(0,1fr)); } .bars .lane > button { text-align:center; padding:0; } .bars .lane.on > button { background:var(--c); color:#0c0d0e; } .bars .lane div button { font:400 16px/1 Bebas; color:var(--text); overflow:hidden; } main .bars .lane div button { font-size:12px; } .bars .lane div button.s4::after { bottom:1px; height:2px; } .bars .lane div button.s2.s1 { color:#0c0d0e; } #stage .scroll .bars { flex:3 1 90px; } #stage .scroll .bars button { min-height:0; } #stage .scroll .bars .lane { max-height:64px; }
 #stage .scroll .steps { flex:1.4 1 70px; grid-auto-rows:1fr; } #stage .scroll .steps button { min-height:0; } #stage .scroll .roll { flex:1.4 1 60px; } #stage .scroll .pianobox { flex:1.2 1 60px; display:grid; grid-template-columns:52px 1fr 52px; gap:4px; min-height:54px; } #stage .scroll .pianobox .keys { height:100%; } .pianobox button { font:400 16px/1.1 Bebas; }
 /* live fx: eight next to each other, also upright */
 main .fxcol { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } main .fxcol > div { padding:6px 1px 3px; } main .fxcol .pads button { font-size:13.500px; min-height:84px; padding:2px 0; } .pads.n8 button { font-size:14px; padding:2px 0; } #stage .pads.n8 button { font-size:18px; } #stage .pads.n8.slim button { font-size:16px; }
@@ -404,19 +406,35 @@ function sizer(t, named) {
     on(watch, t, 115, paged); on(watch, t, 116, paged); paged(); return [parts, size];
 }
 const screens = {
+  /* One synth: all its bars under each other, sixteen steps each. The number of a bar puts it on the pads of the keyboard. */
   steps() {
-    const t = track, g = el('div', 'steps'), seg = el('div', 'seg'), top = el('div', 'kittop');
+    const t = track, g = hue(el('div', 'lanes bars'), HUE[t]), seg = el('div', 'seg'), top = el('div', 'kittop');
     const modes = [['STEP', 1], ['ACCENT', 2]]; if (t > 1) modes.push([t < 4 || t === 7 ? 'SLIDE' : 'LONG', 4]); if (!modes.some(m => m[1] === paint)) paint = 1;
     modes.forEach(([n, bit]) => { const b = el('button', bit === paint ? 'on' : '', n); b.onclick = () => { paint = bit; [...seg.children].forEach(c => c.classList.toggle('on', c === b)); }; seg.append(b); });
-    const name = () => [...g.children].forEach((b, i) => { const x = face.grid && face.grid[i], v = get(t, 80 + i); b.firstChild.textContent = partOf(t) * 16 + i + 1; b.lastChild.textContent = !drums(t) && x && x.on & 128 && v & 1 ? KEYS[(x.on & 127) % 12] + (Math.floor((x.on & 127) / 12) - 1) : ''; });
-    top.append(seg, sizer(t, () => { face.grid = face.steps[partOf(t)] || null; name(); })[1]); main.append(top, roll('high'), g);
-    for (let s = 0; s < 16; ++s) {
-      const b = el('button'); b.append(el('small'), el('b')); g.append(b);
-      on(watch, t, 80 + s, v => { b.classList.toggle('s1', !!(v & 1)); b.classList.toggle('s2', !!(v & 2)); b.classList.toggle('s4', !!(v & 4)); b.classList.toggle('s16', v > 15); b.setAttribute('aria-label', 'step ' + (partOf(t) * 16 + s + 1) + (v & 1 ? ' on' : ' off')); });
-      b.onpointerdown = () => { const v = get(t, 80 + s); if (v !== undefined && v < 16) { put(t, 80 + s, v ^ paint); name(); } };
-    }
-    see('grid', name); on(watch, SONG, 42, v => [...g.children].forEach((b, i) => b.classList.toggle('now', v < 127 && i + 16 * partOf(t) === v)));
-    if (!drums(t)) { if (!live.open) main.append(tip('Touch a bar above to see its steps. The last note you play goes into the next step you put in.')); main.append(piano(t)); }
+    let cells = [], numbers = [], changedAt = -1e9, late = 0, last = [...face.steps], lit = -1;
+    const at = i => face.steps[i >> 4] && face.steps[i >> 4][i & 15], part = () => numbers.forEach((b, i) => b.parentNode.classList.toggle('on', i === partOf(t)));
+    const show = () => cells.forEach((c, i) => { const x = at(i), is = !!x && !!(x.on & 128); c.classList.toggle('s1', is); c.classList.toggle('s2', is && !!(x.more & 2)); c.classList.toggle('s4', is && !!(x.more & 4)); c.classList.toggle('s16', !x || !!x.out); c.textContent = is && x.on & 127 ? KEYS[(x.on & 127) % 12] + (Math.floor((x.on & 127) / 12) - 1) : ''; c.setAttribute('aria-label', 'step ' + (i + 1) + (is ? ' on' : ' off')); });
+    const plays = v => { if (cells[lit]) cells[lit].classList.remove('now'); lit = v < 127 && track === t ? v : -1; if (cells[lit]) cells[lit].classList.add('now'); };
+    const build = () => {
+      const n = Math.ceil(lenOf(t) / 16); if (n !== numbers.length) {
+        g.replaceChildren(); cells = []; numbers = []; g.style.gridTemplateRows = 'repeat(' + n + ',' + (live.open ? 'minmax(0,1fr)' : '44px') + ')';
+        for (let b = 0; b < n; ++b) {
+          const e = el('div', 'lane'), h = el('button', '', b + 1); let four; h.setAttribute('aria-label', 'bar ' + (b + 1) + ' on the pads'); h.onclick = () => put(t, 116, b); numbers.push(h); e.append(h); g.append(e);
+          for (let s = 0; s < 16; ++s) {
+            if (!(s % 4)) { four = el('div'); e.append(four); } const c = el('button'); four.append(c); cells.push(c);
+            c.onpointerdown = () => {
+              const x = at(b * 16 + s); if (!x || x.out) return; const is = !!(x.on & 128); if (paint > 1 && !is) return;
+              if (paint > 1) x.more ^= paint; else { x.on = is ? 0 : 128; x.more = 0; } changedAt = performance.now(); clearTimeout(late); late = setTimeout(() => { face.fresh = true; meter_ask(); }, 420);
+              if (partOf(t) !== b) put(t, 116, b); midi(0xb0 | t, 80 + s, x.on >> 7 | x.more); show();
+            };
+          }
+        }
+      }
+      show(); part(); plays(stepIs);
+    };
+    top.append(seg, sizer(t, part)[1]); main.append(top, g); build();
+    see('grid', () => { if (performance.now() - changedAt < 400) { face.steps = [...last]; return; } last = [...face.steps]; show(); }); on(watch, t, 115, build); on(watch, SONG, 42, plays);
+    if (!live.open) main.append(tip('Touch the number of a bar to have it on the pads. The last note you play goes into the next step you put in.')); main.append(piano(t));
   },
   beat() {
     const top = el('div'); top.style.cssText = 'display:flex;gap:10px;align-items:center;padding:6px 2px'; const n = el('div', '', '-'); n.id = 'bpm'; const less = el('button', '', '-'), more = el('button', '', '+'), u = el('span', '', 'BPM'); u.style.cssText = 'color:var(--dim);flex:1'; [less, more].forEach(b => b.style.cssText = 'width:56px;font-size:24px'); top.append(n, u, less, more); main.append(top);
@@ -704,7 +722,7 @@ const TABS = [
   ['bt', 'BT', () => [['BLUETOOTH', 4, 0], ['BEAT SYNC', 4, 0, 'beat']]]];
 const TAB = { 0: 'steps', 1: 'mix', 2: 'globe', 3: 'globe', 4: 'bt', 5: 'globe', 6: 'globe', 7: 'globe', 8: 'globe', 9: 'patch', 10: 'arp', 11: 'rep', 12: 'live', 13: 'globe', 14: 'scale', 16: 'scenes', 17: 'steps', 18: 'sound', 19: 'fx' };
 const now = { v: 1, s: 0, loc: '' }, tabOf = () => now.v === 15 ? now.s & 2 ? 'steps' : 'patch' : TAB[now.v];
-const lastLoc = { 0: 'all' }; let lastSynth = 2;
+const lastLoc = { 0: 'one' }; let lastSynth = 2;
 function subs() {
   const all = TABS.find(t => t[0] === tabOf())[2](), g = el('div', 'tabs'); if (all.length < 2) return g;
   if (tabOf() === 'globe') g.classList.add('signs'); all.forEach(([n, v, s, loc, tr]) => { const here = now.v === v && (tr === undefined || tr === track) && (loc ? now.loc === loc : v === 4 ? !now.loc : v === 1 ? (s > 15 ? now.s > 15 : now.s === s) : v === 9 ? (s === 0 ? now.s < facts() : now.s === s) : [15, 19].includes(v) ? now.s === s : true), b = el('button', here ? 'on' : '', n); if (tabOf() === 'globe') b.prepend(sign(n.toLowerCase())); b.onclick = () => { if (tr !== undefined && tr !== track) put(SONG, 30, tr); go(v, s, loc); }; g.append(b); }); return g;
@@ -785,7 +803,7 @@ function follow(v, s, t) {
   if (!link.ok) { if (c === code(now.v, now.s, track)) { link.ok = true; if ([10, 11, 14].includes(v)) sub(v, s); return; } if (performance.now() < link.until) return; link.ok = true; face.fresh = true; meter_ask(); }
   if (t !== track && t < 8) { store(); track = t; val.set(key(SONG, 30), t); now.v = v; now.s = s; recall(); changed(key(SONG, 30), t); draw(); return; }
   if (c === code(now.v, now.s, track)) { if ([10, 11, 14].includes(v)) sub(v, s); return; }
-  store(); if (v !== now.v) now.loc = v === 0 ? lastLoc[0] : ''; if (v !== 15 && latched) latched = 0; now.v = v; now.s = s; recall(); $('#sheet').hidden = true; draw();
+  store(); if (v !== now.v) now.loc = v === 0 ? 'one' : ''; if (v !== 15 && latched) latched = 0; now.v = v; now.s = s; recall(); $('#sheet').hidden = true; draw();
 }
 const set60 = v => { local.set(key(SONG, 60), performance.now()); tell(SONG, 60, v); };
 function sub(v, s) { if (performance.now() - (local.get(key(SONG, 60)) || -1e9) < 400) return; if (v === 14) { if (face.extra[0] === s) return; face.extra[0] = s; } else { if (now.s === s) return; now.s = s; } (watchers.get('sub') || []).forEach(f => f(-1)); }
@@ -796,11 +814,26 @@ const kitOf = t => [...D.tracks[t].drums].sort((a, b) => a[2] - b[2]);        /*
 const strike = (t, [, note, i]) => { midi(0x90 | t, note, 100); setTimeout(() => midi(0x80 | t, note, 0), 60); if (get(t, 111) !== i) put(t, 111, i); };
 function drumPads(t) { const g = el('div', 'kit'); kitOf(t).forEach(d => { const b = el('button', '', DRUM[d[2]]); b.onpointerdown = () => strike(t, d); on(watch, t, 111, v => b.classList.toggle('on', v === d[2])); g.append(b); }); return g; }
 /* All drums of a machine under each other, eight at a time, each with its own steps. */
-let kitPart = 0;
+let kitPart = 0, kitAll = true;
+/* Every drum over all bars; a touch on a bar opens it large, to change its steps. */
+function kitMap(t, list) {
+  const g = hue(el('div', 'kitmap'), HUE[t]), names = el('div'), e = pic('', (c, w, h) => {
+    const n = lenOf(t), sw = w / n, lh = (h + 3) / 8, now_ = stepIs < 127 && track === t ? stepIs : -1, at = partOf(t);
+    list.forEach((d, k) => { for (let i = 0; i < n; ++i) { const p = face.steps[i >> 4], x = p && p[i & 15], is = x && !x.out && x.on >> d[2] & 1; rect(c, i * sw + .5, k * lh, Math.max(1, sw - 1), lh - 3, is ? i === now_ ? INK : HUE[t] : i === now_ ? '#4a5156' : i & 4 ? '#15181a' : '#1f2326', is && !(x.more & 2) && i !== now_ ? .6 : 1); if (is && x.more & 4) rect(c, i * sw + .5, k * lh + lh - 7, Math.max(1, sw - 1), 2, INK); } });
+    for (let b = 1; b * 16 < n; ++b) rect(c, b * 16 * sw - 1, 0, 2, h, '#747c83');
+    c.strokeStyle = HUE[t]; c.lineWidth = 2; c.strokeRect(at * 16 * sw + 1, 1, Math.min(16, n - at * 16) * sw - 2, h - 2);
+  }, runs);
+  list.forEach(d => { const b = el('button', '', DRUM[d[2]]); b.onpointerdown = () => strike(t, d); on(watch, t, 111, v => b.classList.toggle('on', v === d[2])); names.append(b); }); see('grid', () => dirty = true); on(watch, t, 116, () => dirty = true);
+  e.removeAttribute('aria-hidden'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'all bars: touch one to open it'); e.onclick = q => { const b = e.getBoundingClientRect(), x = turned() ? (q.clientY - b.top) / b.height : (q.clientX - b.left) / b.width, i = Math.min(Math.ceil(lenOf(t) / 16) - 1, Math.max(0, Math.floor(x * lenOf(t) / 16))); if (get(t, 116) !== undefined) put(t, 116, i); kitAll = false; draw(); };
+  g.append(names, e); return g;
+}
 function kit() {
   const t = track, all = kitOf(t), g = el('div', 'lanes'), modes = el('div', 'seg'), top = el('div', 'kittop'); if (kitPart * 8 >= all.length) kitPart = 0; if (paint > 4) paint = 1;
   [['STEP', 1], ['ACCENT', 2], ['ROLL', 4]].forEach(([n, bit]) => { const b = el('button', bit === paint ? 'on' : '', n); b.onclick = () => { paint = bit; [...modes.children].forEach(c => c.classList.toggle('on', c === b)); }; modes.append(b); }); top.append(modes);
   if (all.length > 8) { const h = el('div', 'seg'); [0, 1].forEach(k => { const b = el('button', k === kitPart ? 'on' : '', 'DRUMS ' + (k ? '9-16' : '1-8')); b.onclick = () => { kitPart = k; draw(); }; h.append(b); }); top.append(h); }
+  const long = lenOf(t) > 16; on(watch, t, 115, () => { if (lenOf(t) > 16 !== long) setTimeout(draw); });
+  if (long) { const h = el('div', 'seg'), b = el('button', kitAll ? 'on' : '', 'ALL BARS'); b.onclick = () => { kitAll = !kitAll; draw(); }; h.append(b); top.prepend(h); }
+  if (long && kitAll) { modes.remove(); top.append(sizer(t, () => { })[1]); return [subs(), top, kitMap(t, all.slice(kitPart * 8, kitPart * 8 + 8)), tip('Touch a bar to open it and change its steps. Touch a name to hear the drum.')]; }
   let changedAt = -1e9, late = 0; const shows = [];
   all.slice(kitPart * 8, kitPart * 8 + 8).forEach(d => {
     const i = d[2], e = hue(el('div', 'lane'), HUE[t]), b = el('button', '', DRUM[i]), cells = []; b.onpointerdown = () => strike(t, d); e.append(b); g.append(e); let four;
