@@ -124,7 +124,7 @@ button:disabled { opacity:.35; }
 #stage .scroll { flex:1; min-height:0; overflow-y:auto; touch-action:pan-y; } .names { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; } #stage .names { grid-template-columns:repeat(8,minmax(0,1fr)); grid-auto-rows:1fr; flex:1; min-height:0; } .names button { font:400 18px/1.05 Bebas; letter-spacing:.02em; min-height:56px; padding:2px 3px; border-top:3px solid var(--c); } #stage .names button { min-height:0; }
 .brk { display:grid; grid-template-columns:58px repeat(8,minmax(0,1fr)); gap:3px; flex:none; } .brk button { min-height:27px; display:grid; align-items:center; margin:0; padding:0 4px; font:400 15px/1 Bebas; box-shadow:none; border:0; border-radius:3px; } .brk .num { justify-items:center; background:none; color:var(--faint,#747c83); min-height:24px; } .brk .num.on { color:var(--text); box-shadow:inset 0 -2px var(--cyan); } .brk .num.runs { background:var(--cyan); color:#000; } .brk .num.none { opacity:.4; }
 .brk .who { text-align:left; font-size:14px; background:var(--chassis); color:var(--c); border-left:3px solid var(--c); white-space:nowrap; overflow:hidden; } .brk .who.on { background:var(--panel); color:var(--text); } .brk .cell { background:var(--c); opacity:.75; } .brk .cell.runs { opacity:1; } .brk .cell.rest { background:#1b1e21; opacity:1; box-shadow:inset 0 0 0 1px #33383c; } .brk .cell.none { background:#111315; opacity:.5; }
-.curve { display:flex; flex-direction:column; gap:4px; flex:none; } .curve .knobs8 { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .curve .knobs8 button { min-height:36px; margin:0; padding:0 1px; font:400 13px/1 Bebas; } .curve .knobs8 .has { box-shadow:inset 0 -3px var(--c); } .curve .knobs8 .on { background:var(--c); color:#000; } .pic.draw_ { flex:1; min-width:0; height:auto; touch-action:pan-y; } .pic.draw_.pen { touch-action:none; box-shadow:0 0 0 2px var(--c); } .pic.draw_ canvas { pointer-events:none; }
+.curve { display:flex; flex-direction:column; gap:4px; flex:none; } .curve .knobs8 { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .curve .knobs8 button { min-height:36px; margin:0; padding:0 1px; font:400 13px/1 Bebas; } .curve .knobs8 .has { box-shadow:inset 0 -3px var(--c); } .curve .knobs8 .on { background:var(--c); color:#000; } .pic.draw_ { flex:1; min-width:0; height:auto; touch-action:none; } .pic.draw_ canvas { pointer-events:none; }
 .brk2 { display:flex; flex-direction:column; gap:8px; } .ways button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; } .curve .ways button { min-height:48px; } .ways svg { width:28px; height:14px; } .faded { opacity:.4; }
 .linebox { display:flex; gap:4px; height:200px; } .linebox[hidden] { display:none; } .slide { width:46px; flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font:400 14px/1 Bebas; } .slide span { font-size:14px; color:var(--text); white-space:nowrap; } .slide b { font:400 22px/1 Bebas; color:var(--c); } .slide .fader { flex:1; width:100%; min-height:0; } .slide.off { opacity:.35; } .beats .slide { flex:1; background:var(--chassis); border-radius:3px; padding-top:5px; } .beats .slide b { font-size:32px; } .beats .fader u { width:64px; }
 .linetools { display:grid; grid-template-columns:1.2fr .7fr 1.4fr .7fr 1.2fr; gap:3px; } .linetools button { margin:0; min-height:40px; font:400 16px/1 Bebas; }
@@ -789,7 +789,7 @@ const pages = {
   16() { return [title(), ...(live.open ? [] : [el('h2', '', 'My scenes')]), pads(0, 8, 'tall n8 parts'), ...(live.open ? [] : [el('h2', '', 'Always there')]), pads(8, 14, 'n8 parts'), songMap(), tip('Tap: go there on the next bar. Hold 1 to 8: save which synths and drums play now.')]; },
   20() {
     if (!now.s) return [title(), pads(0, 8, 'tall n8'), pads(8, 16, 'n8'), songMap(), tip('Tap: it starts on the next bar over your song, and ends by itself. Tap again: it ends with the bar. Hold: change it. REC while it plays: the knobs you turn stay in it.')];
-    const w = el('div', 'brk2'); w.append(breakBars(), breakLine()); return [breakTop(), w, ...(live.open ? [] : [tip('Tap a synth in a bar: it rests there. Tap a bar number behind the last: longer. For a knob: tap it, tap a shape, then move START, END and BEND. Tap a bar in the line: a fader for each beat.')])];
+    const w = el('div', 'brk2'); w.append(breakBars(), breakLine()); return [breakTop(), w, ...(live.open ? [] : [tip('Tap a synth in a bar: it rests there. Tap a bar number behind the last: longer. For a knob: tap it, then a shape, or tap in the line for a dot. Drag a dot. Hold between two dots, then up or down: a curve. Tap a dot twice: it is gone.')])];
   },
   14() {
     const g = el('div', 'scales'), k = el('div', 'oct'), again = () => { dirty = true; (watchers.get('sub') || []).forEach(f => f(-1)); }; SCALES.forEach((n, i) => { const b = el('button', '', n); b.onclick = () => { song.scale = face.extra[0] = i; again(); set60(i); }; see('sub extra', () => b.classList.toggle('on', (face.extra[0] || 0) === i)); g.append(b); });
@@ -883,69 +883,118 @@ function slide(name, from, begin, set, end) {
   f.onkeydown = q => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[q.key], v = from(); if (!d || v === null) return; q.preventDefault(); begin(); set(Math.min(100, Math.max(0, v + d))); end(); };
   return { e, show(v, said, called) { e.classList.toggle('off', v === null); cap.style.top = `calc(13px + (100% - 26px) * ${1 - (v === null ? 50 : v) / 100})`; num.textContent = v === null ? '-' : said === undefined ? v : said; if (called) n.textContent = called; f.setAttribute('aria-label', n.textContent); f.setAttribute('aria-valuenow', v === null ? 50 : v); f.setAttribute('aria-valuetext', num.textContent); } };
 }
-/* The shapes of a line: name, where it begins and ends, what these two are called, and how far it is from one to the other (0-1) at beat i of n. b is BEND, -1 to 1. */
-const bent = (x, b) => Math.pow(x, Math.pow(2, 2.5 * b));
+/* A line as dots: { dots: [[beat, 0-100, how the way to it is bent, -1 to 1]..], free: before the first dot it comes from where the knob is }.
+   The keyboard knows a point a beat with straight ways between them, so a bent way is a point on each beat of it. */
+const bow = (x, c) => { const p = Math.pow(2, 2.5 * Math.abs(c)); return c < 0 ? 1 - Math.pow(1 - x, p) : Math.pow(x, p); }, bowed = (a, z, c, i) => Math.round(a[1] + (z[1] - a[1]) * bow((i - a[0]) / (z[0] - a[0]), c));
+function pointsOf(m) {
+  const v = Array(32).fill(127); m.dots.forEach((d, x) => { v[d[0]] = d[1]; const a = m.dots[x - 1]; if (a && d[2]) for (let i = a[0] + 1; i < d[0]; ++i) v[i] = bowed(a, d, d[2], i); });
+  if (m.dots.length && m.dots[0][0] && !m.free) v[0] = m.dots[0][1]; return v;
+}
+/* The fewest dots that make these points, each of them met within tol. */
+function dotsOf(v, n, tol) {
+  const at = []; for (let i = 0; i < n; ++i) if (v[i] < 127) at.push(i); if (!at.length) return { dots: [], free: false };
+  const flat = (x, y, w) => { for (let i = x; i < y; ++i) if (Math.abs(v[at[i]] - w) > tol) return false; return true; }, best = [];
+  const bend = (x, y) => {
+    const a = [at[x], v[at[x]]], z = [at[y], v[at[y]]], fits = c => { for (let i = x + 1; i < y; ++i) if (Math.abs(bowed(a, z, c, at[i]) - v[at[i]]) > tol) return false; return true; };
+    if (fits(0)) return 0; if (y - x !== at[y] - at[x] || a[1] === z[1]) return null; for (let c = 1; c < 21; ++c) { if (fits(c / 20)) return c / 20; if (fits(-c / 20)) return -c / 20; } return null;
+  };
+  at.forEach((_, y) => { let b = !y || (!at[0] && flat(0, y, v[at[y]])) ? { cost: 1, from: -1, c: 0 } : null; for (let x = 0; x < y; ++x) { if (b && best[x].cost + 1 >= b.cost) continue; const c = bend(x, y); if (c !== null) { const cost = best[x].cost + 1 + (c ? .001 : 0); if (!b || cost < b.cost) b = { cost, from: x, c }; } } best.push(b); });
+  let end = -1; at.forEach((_, y) => { if (flat(y + 1, at.length, v[at[y]]) && (end < 0 || best[y].cost < best[end].cost)) end = y; });
+  const dots = []; for (let y = end; y >= 0; y = best[y].from) dots.unshift([at[y], v[at[y]], best[y].c]); return { dots, free: at[0] > 0 };
+}
+/* The shapes: name, where it begins and ends, what these two are called, its dots over n beats. b is BEND, -1 to 1. */
+const oneWay = (n, a, z, b) => [[0, a, 0], [n - 1, z, b]], thereBack = (n, a, z, b) => [[0, a, 0], [n >> 1, z, b], [n - 1, a, -b]];
 const WAYS = [
-  ['RISE', 10, 90, 'START', 'END', (i, n, b) => bent(i / (n - 1), b)], ['FALL', 90, 10, 'START', 'END', (i, n, b) => bent(i / (n - 1), b)],
-  ['UP+DOWN', 10, 90, 'ENDS', 'MIDDLE', (i, n, b) => { const h = n >> 1; return bent(i <= h ? i / h : (n - 1 - i) / (n - 1 - h), b); }], ['DOWN+UP', 90, 10, 'ENDS', 'MIDDLE', (i, n, b) => { const h = n >> 1; return bent(i <= h ? i / h : (n - 1 - i) / (n - 1 - h), b); }],
-  ['LATE', 10, 90, 'START', 'END', (i, n, b) => { const h = n >> 1; return i < h ? 0 : bent((i - h) / (n - 1 - h), b); }], ['DROP', 90, 10, 'START', 'END', (i, n, b) => i >= n - Math.max(1, Math.min(n - 1, Math.round((n > 4 ? 4 : 2) * Math.pow(2, -2 * b)))) ? 1 : 0],
-  ['PULSE', 20, 80, 'ON BEAT', 'OFF BEAT', (i, n, b) => (i & 1) * (b < 0 ? 1 + b * i / (n - 1) : 1 - b + b * i / (n - 1))]];
-const wayOf = (w, n) => Array.from({ length: 32 }, (_, i) => i < n ? Math.round(w.a + (w.z - w.a) * WAYS[w.s][5](i, n, w.b)) : 127);
-const wayWas = new Map(), lineWas = [];                                                    /* which shape a line was made with; the lines before each change */
-/* The line a knob follows, a point a beat: a shape and three faders, or a fader for each beat of a bar, or a finger. */
+  ['RISE', 10, 90, 'START', 'END', oneWay], ['FALL', 90, 10, 'START', 'END', oneWay], ['UP+DOWN', 10, 90, 'ENDS', 'MIDDLE', thereBack], ['DOWN+UP', 90, 10, 'ENDS', 'MIDDLE', thereBack],
+  ['LATE', 10, 90, 'START', 'END', (n, a, z, b) => [[n >> 1, a, 0], [n - 1, z, b]]],
+  ['DROP', 90, 10, 'START', 'END', (n, a, z, b) => { const d = Math.max(1, Math.min(n - 1, Math.round((n > 4 ? 4 : 2) * Math.pow(2, -2 * b)))); return [[n - d - 1, a, 0], [n - d, z, 0]]; }],
+  ['PULSE', 20, 80, 'ON BEAT', 'OFF BEAT', (n, a, z, b) => Array.from({ length: n }, (_, i) => [i, Math.round(a + (z - a) * (i & 1) * (b < 0 ? 1 + b * i / (n - 1) : 1 - b + b * i / (n - 1))), 0])]];
+const wayDots = (w, n) => ({ dots: WAYS[w.s][5](n, w.a, w.z, w.b), free: false }), wayOf = (w, n) => pointsOf(wayDots(w, n));
+const wayWas = new Map(), dotsWas = new Map(), lineWas = [], lineNext = [];                /* the shape and the dots a line was made with; the lines before each change, and those taken back */
+/* The line a knob follows, a point a beat: dots to touch, a shape and three faders, or a fader for each beat of a bar. */
 function breakLine() {
   const g = hue(el('div', 'curve'), HUE[track]), names = el('div', 'knobs8'), ways = el('div', 'knobs8 ways'), mid = el('div', 'linebox'), beats = el('div', 'linebox beats'), tools = el('div', 'linetools');
-  const t0 = track; let k = face.brk ? face.brk.knob : 0, bar = -1, drawing = false, id = null, last = null, held = false, known = [], timer = 0, rest = 0, wait = null, lost = false, snap = null, way0 = null, page = null;
+  const t0 = track; let k = face.brk ? face.brk.knob : 0, bar = -1, held = false, known = [], timer = 0, rest = 0, wait = null, lost = false, snap = null, page = null;
   const EMPTY = Array(32).fill(127), has = c => !!c && c.some(v => v < 127), same = (a, b) => a.every((v, i) => v === b[i]), of = j => face.curve[j] || EMPTY, beatsNow = () => face.brk ? face.brk.bars * 4 : 32;
   const place = () => face.brk ? face.brk.id + '.' + t0 + '.' + face.brk.page : '', who = () => place() + '.' + k, base = () => Math.min(100, Math.round(((face.dial[k] || {}).bar || 0) / 2.24));
   /* every beat of the line, as the keyboard goes through it */
   const full = () => { const v = of(k), n = beatsNow(), at = v.map((q, i) => q < 127 ? i : -1).filter(i => i >= 0); if (!at.length) return v.map((_, i) => i < n ? base() : 127); return v.map((q, i) => { if (q < 127 || i >= n) return q; const a = at.filter(x => x < i).pop(), z = at.find(x => x > i), p = a === undefined ? base() : v[a], f = a === undefined ? 0 : a; return z === undefined ? p : Math.round(p + (v[z] - p) * (i - f) / (z - f)); }); };
   const way = () => { const w = wayWas.get(who()); return w && same(wayOf(w, beatsNow()), of(k)) ? w : null; };
+  const model = () => { const n = beatsNow(), m = dotsWas.get(who()); if (m && same(pointsOf(m), of(k))) return m; const f = dotsOf(of(k), n, 1); return f; };
   /* To the keyboard: only the beats that differ from what it has, and while it is busy only the newest. */
   const send = () => { clearTimeout(timer); timer = 0; for (let j = 0; j < 8; ++j) { const to = of(j), was = known[j] || EMPTY; if (same(to, was)) continue; midi(0xb0 | SONG, 71, j); if (!has(to)) midi(0xb0 | SONG, 71, 8 + j); else for (const gone of [false, true]) to.forEach((q, i) => { if (q !== was[i] && (q === 127) === gone) { midi(0xb0 | SONG, 72, i); midi(0xb0 | SONG, 73, q); } }); known[j] = [...to]; } if (k !== (face.brk || {}).knob) midi(0xb0 | SONG, 71, k); settle(); };
   const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (held || timer || notes.length) return settle(); lineBusy = false; wait = has(of(k)) ? k : null; face.fresh = true; meter_ask(); }, 500); };
   const later = () => { lineBusy = true; clearTimeout(rest); if (notes.length < 3) send(); else if (!timer) timer = setTimeout(() => { timer = 0; later(); }, 25); };
   const all = () => { (watchers.get('line') || []).forEach(f => f()); dirty = true; };
   const change = to => { lost = false; if (!same(to, of(k))) { face.curve[k] = to; later(); } all(); };
-  const begin = () => { held = true; snap = [...of(k)]; way0 = wayWas.get(who()) || null; }, end = () => { held = false; if (snap && !same(snap, of(k))) { lineWas.push({ at: place(), k, line: snap, way: way0 }); if (lineWas.length > 60) lineWas.shift(); } snap = null; if (lineBusy) settle(); all(); }, once = f => { begin(); f(); end(); };
+  const kept = () => ({ at: place(), k, line: [...of(k)], way: wayWas.get(who()), dots: dotsWas.get(who()) });
+  const begin = () => { held = true; snap = kept(); }, end = () => { held = false; if (snap && !same(snap.line, of(k))) { lineWas.push(snap); if (lineWas.length > 100) lineWas.shift(); for (let i = lineNext.length; i--;) if (lineNext[i].at === snap.at) lineNext.splice(i, 1); } snap = null; if (lineBusy) settle(); all(); }, once = f => { begin(); f(); end(); };
   const chosen = j => { k = j; if (face.brk) face.brk.knob = j; };
+  const put_ = m => { dotsWas.set(who(), m); change(pointsOf(m)); };
   const near = () => { if (!live.open) g.scrollIntoView({ block: 'end' }); };                 /* upright: all of it on the screen */
-  const take = w => { wayWas.set(who(), w); change(wayOf(w, beatsNow())); };
+  const take = w => { wayWas.set(who(), w); put_(wayDots(w, beatsNow())); };
   lineSend = () => { if (timer) send(); };
-  release = () => { if (timer && (track === t0 || performance.now() - (local.get(key(SONG, 30)) || -1e9) < 350)) send(); clearTimeout(timer); clearTimeout(rest); timer = 0; if (lineBusy) { lineBusy = false; face.fresh = true; } };
+  release = () => { if (grab) clearTimeout(grab.timer); grab = null; if (timer && (track === t0 || performance.now() - (local.get(key(SONG, 30)) || -1e9) < 350)) send(); clearTimeout(timer); clearTimeout(rest); timer = 0; if (lineBusy) { lineBusy = false; face.fresh = true; } };
   for (let i = 0; i < 8; ++i) { const b = el('button'); b.onclick = () => { lineSend(); chosen(i); lost = false; midi(0xb0 | SONG, 71, i); all(); near(); }; see('dial curve brk line', () => { const d = face.dial[i]; b.textContent = d && d.n ? d.n : ''; b.style.visibility = d && d.n ? '' : 'hidden'; b.classList.toggle('on', i === k); b.classList.toggle('has', has(face.curve[i])); }); names.append(b); }
   const icon = f => { const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 28 14'); s.innerHTML = `<polyline points="${f}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; return s; };
-  WAYS.forEach((w, s) => { const b = el('button'); b.append(icon(Array.from({ length: 8 }, (_, i) => (2 + i * 24 / 7).toFixed(1) + ',' + (12 - 10 * (w[1] + (w[2] - w[1]) * w[5](i, 8, 0)) / 100).toFixed(1)).join(' ')), el('span', '', w[0]));
+  const iconOf = s => { const d = WAYS[s][5](8, WAYS[s][1], WAYS[s][2], 0); return Array.from({ length: 8 }, (_, i) => { const z = d.find(x => x[0] >= i), a = d.filter(x => x[0] < i).pop(); return !a ? z[1] : !z ? a[1] : bowed(a, z, 0, i); }); };
+  WAYS.forEach((w, s) => { const b = el('button'); b.append(icon(Array.from({ length: 8 }, (_, i) => (2 + i * 24 / 7).toFixed(1) + ',' + (12 - iconOf(s)[i] / 10).toFixed(1)).join(' ')), el('span', '', w[0]));
     b.onclick = () => once(() => { near(); const o = way(), lo = o ? Math.min(o.a, o.z) : 0, hi = o ? Math.max(o.a, o.z) : 0, keep = o && hi - lo > 5; take({ s, a: keep ? w[1] < w[2] ? lo : hi : w[1], z: keep ? w[1] < w[2] ? hi : lo : w[2], b: 0 }); }); see('line curve brk', () => { const o = way(); b.classList.toggle('on', !!o && o.s === s); }); ways.append(b); });
   const none = el('button'); none.append(icon('8,2 20,12 14,7 20,2 8,12'), el('span', '', 'NO LINE')); none.onclick = () => once(() => change([...EMPTY])); see('line curve brk', () => none.classList.toggle('faded', !has(of(k)))); ways.append(none);
   /* START, END, BEND: of the shape; a line without a shape is lifted at that end */
   let from = null, lift = null; const three = [0, 1, 2].map(i => slide(['START', 'END', 'BEND'][i], () => { const w = way(), v = full(), n = beatsNow(); return i === 2 ? w ? Math.round(50 + 50 * w.b) : null : w ? i ? w.z : w.a : i ? v[n - 1] : v[0]; },
-    () => { begin(); from = way(); lift = full(); if (!from && !has(of(k)) && i < 2) from = { s: 0, a: base(), z: base(), b: 0 }; },
-    v => { if (from) { from = { ...from, [i === 2 ? 'b' : i ? 'z' : 'a']: i === 2 ? (v - 50) / 50 : v }; take(from); } else { const n = beatsNow(), by = v - (i ? lift[n - 1] : lift[0]); change(lift.map((q, x) => x >= n ? q : Math.min(100, Math.max(0, Math.round(q + by * (i ? x : n - 1 - x) / (n - 1)))))); } }, end));
+    () => { begin(); from = way(); lift = model(); if (!from && !has(of(k)) && i < 2) from = { s: 0, a: base(), z: base(), b: 0 }; },
+    v => { if (from) { from = { ...from, [i === 2 ? 'b' : i ? 'z' : 'a']: i === 2 ? Math.round((v - 50) / 2.5) / 20 : v }; take(from); } else { const d = lift.dots, a = d[0], z = d[d.length - 1], by = v - (i ? z : a)[1]; put_({ free: false, dots: d.map(([x, q, c]) => [x, Math.min(100, Math.max(0, Math.round(q + by * (a === z ? 1 : (i ? x - a[0] : z[0] - x) / (z[0] - a[0]))))), c]) }); } }, end));
   see('line curve brk dial', () => { const w = way(), v = full(), n = beatsNow(), bend = w ? Math.round(50 + 50 * w.b) : null; three[0].show(w ? w.a : v[0], undefined, w ? WAYS[w.s][3] : 'START'); three[1].show(w ? w.z : v[n - 1], undefined, w ? WAYS[w.s][4] : 'END'); three[2].show(bend, bend === 50 ? '0' : bend > 50 ? '+' + (bend - 50) * 2 : '' + (bend - 50) * 2); });
   /* one bar, a fader a beat */
-  const four = [0, 1, 2, 3].map(i => slide('BEAT ' + (i + 1), () => bar < 0 ? null : full()[bar * 4 + i], begin, v => { const c = full(); c[bar * 4 + i] = v; change(c); }, end)); beats.append(...four.map(x => x.e));
+  const four = [0, 1, 2, 3].map(i => slide('BEAT ' + (i + 1), () => bar < 0 ? null : full()[bar * 4 + i], () => { begin(); lift = full(); }, v => { const c = [...lift]; c[bar * 4 + i] = v; put_(dotsOf(c, beatsNow(), 1)); }, end)); beats.append(...four.map(x => x.e));
   see('line curve brk dial', () => { if (bar >= 0) { const v = full(); four.forEach((x, i) => x.show(v[bar * 4 + i])); } });
+  /* The dots: a touch makes one, or takes one that is near; it goes from beat to beat between its neighbours. Resting on a way between two dots bends that way. Two taps on a dot take it away. */
+  const IN = 9, NEAR = 22, HOLD = 380; let grab = null, tapped = null;
   const e = pic('draw_', (c, w, h) => {
-    const b = face.brk, n = b ? b.bars : 8, sw = w / n / 4, v = of(k), y = q => h - 4 - q * (h - 8) / 100; for (let i = 0; i < n; ++i) { rect(c, i * 4 * sw + 1, 0, 4 * sw - 2, h, b && b.plays === i ? '#2a2f33' : i & 1 ? '#17191c' : '#1c1f22'); c.fillStyle = FAINT; c.font = '14px Bebas'; c.fillText(i + 1, i * 4 * sw + 5, h - 5); }
-    const at = v.map((q, i) => q < 127 && i < n * 4 ? i : -1).filter(i => i >= 0);
-    if (!at.length) { c.setLineDash([4, 4]); c.strokeStyle = FAINT; c.beginPath(); c.moveTo(0, y(base())); c.lineTo(w, y(base())); c.stroke(); c.setLineDash([]); c.textAlign = 'center'; c.font = '16px Bebas'; c.fillStyle = lost ? AMBER_ : INK; c.fillText(lost ? '16 LINES ARE USED' : 'TAP A SHAPE', w / 2, h / 2 - 2); c.textAlign = 'left'; return; }
-    const pts = [...(at[0] ? [[0, base()]] : []), ...at.map(i => [i, v[i]])]; pts.push([n * 4, pts[pts.length - 1][1]]); c.beginPath(); c.moveTo(0, h); pts.forEach(([i, q]) => c.lineTo(i * sw, y(q))); c.lineTo(w, h); c.closePath(); c.globalAlpha = .25; c.fillStyle = HUE[t0]; c.fill(); c.globalAlpha = 1; c.strokeStyle = HUE[t0]; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([i, q], j) => j ? c.lineTo(i * sw, y(q)) : c.moveTo(i * sw, y(q))); c.stroke();
-    if (last && id !== null) { const x = Math.min(w - 34, Math.max(4, last[0] * sw - 14)); c.font = '30px Bebas'; c.fillStyle = INK; c.fillText(last[1], x, last[1] > 60 ? h - 26 : 28); }
+    const b = face.brk, n = b ? b.bars : 8, sw = (w - 2 * IN) / n / 4, v = of(k), x = i => IN + i * sw, y = q => h - IN - q * (h - 2 * IN) / 100, m = model(), d = m.dots; for (let i = 0; i < n; ++i) { rect(c, x(i * 4) + 1, 0, 4 * sw - 2, h, b && b.plays === i ? '#2a2f33' : i & 1 ? '#17191c' : '#1c1f22'); if (sw > 9) for (let q = 1; q < 4; ++q) rect(c, x(i * 4 + q), 0, 1, h, '#25292c'); c.fillStyle = FAINT; c.font = '14px Bebas'; c.fillText(i + 1, x(i * 4) + 5, h - 5); }
+    if (!d.length) { c.setLineDash([4, 4]); c.strokeStyle = FAINT; c.beginPath(); c.moveTo(0, y(base())); c.lineTo(w, y(base())); c.stroke(); c.setLineDash([]); c.textAlign = 'center'; c.font = '16px Bebas'; c.fillStyle = lost ? AMBER_ : INK; c.fillText(lost ? '16 LINES ARE USED' : 'TAP HERE, OR A SHAPE', w / 2, h / 2 - 2); c.textAlign = 'left'; return; }
+    const at = v.map((q, i) => q < 127 && i < n * 4 ? i : -1).filter(i => i >= 0), pts = [...(at[0] ? [[0, base()]] : []), ...at.map(i => [i, v[i]])]; pts.push([n * 4, pts[pts.length - 1][1]]);
+    c.beginPath(); c.moveTo(x(0), h); pts.forEach(([i, q]) => c.lineTo(x(i), y(q))); c.lineTo(x(n * 4), h); c.closePath(); c.globalAlpha = .25; c.fillStyle = HUE[t0]; c.fill(); c.globalAlpha = 1; c.strokeStyle = HUE[t0]; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([i, q], j) => j ? c.lineTo(x(i), y(q)) : c.moveTo(x(i), y(q))); c.stroke();
+    if (grab && grab.bend) { const a = d[grab.i - 1][0], z = d[grab.i][0]; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); pts.filter(p => p[0] >= a && p[0] <= z).forEach(([i, q], j) => j ? c.lineTo(x(i), y(q)) : c.moveTo(x(i), y(q))); c.stroke(); }
+    const size = Math.max(3.5, Math.min(7, sw * (d.length > n * 2 ? .45 : 1))); d.forEach(([i, q], j) => { const on_ = grab && grab.moves && grab.i === j; if (on_) { rect(c, x(i) - .5, 0, 1, h, INK, .5); rect(c, 0, y(q) - .5, w, 1, INK, .5); } c.beginPath(); c.arc(x(i), y(q), on_ ? size + 3 : size, 0, 7); c.fillStyle = INK; c.fill(); c.lineWidth = 2; c.strokeStyle = HUE[t0]; c.stroke(); });
+    if (grab && (grab.moves || grab.bend)) { const p = d[grab.i], say = grab.bend ? 'BEND ' + Math.round(p[2] * 100) : p[1] + '', high = grab.bend ? 0 : p[1] > 60; c.font = '30px Bebas'; c.textAlign = 'center'; const half = c.measureText(say).width / 2 + 4; c.fillStyle = INK; c.fillText(say, Math.min(w - half, Math.max(half, grab.bend ? w / 2 : x(p[0]))), high ? h - 26 : 28); c.textAlign = 'left'; }
   });
-  const spot_ = q => { const r = e.getBoundingClientRect(), up = turned(), x = up ? (q.clientY - r.top) / r.height : (q.clientX - r.left) / r.width, y = up ? (r.right - q.clientX) / r.width : (q.clientY - r.top) / r.height, n = beatsNow(); return [Math.min(n - 1, Math.max(0, Math.floor(x * n))), Math.min(100, Math.max(0, Math.round((1 - y) * 108 - 4)))]; };
-  const trace = s => { const c = full(), d = s[0] - last[0], n = Math.abs(d); for (let i = 1; i < n; ++i) c[last[0] + i * Math.sign(d)] = Math.round(last[1] + (s[1] - last[1]) * i / n); c[s[0]] = s[1]; last = s; change(c); };
-  e.removeAttribute('aria-hidden'); e.setAttribute('role', 'button');
-  e.onpointerdown = q => { if (!drawing || id !== null) return; q.preventDefault(); try { e.setPointerCapture(q.pointerId); } catch (x) { } id = q.pointerId; begin(); last = spot_(q); trace(last); };
-  e.onpointermove = q => { if (id === q.pointerId) trace(spot_(q)); };
-  e.onpointerup = e.onpointercancel = q => { if (id !== q.pointerId) return; id = null; end(); };
-  e.onclick = q => { if (!drawing) open_(spot_(q)[0] >> 2); };
-  const show = () => { mid.hidden = bar >= 0; beats.hidden = bar < 0; which.textContent = bar < 0 ? 'ALL BARS' : 'BAR ' + (bar + 1); which.classList.toggle('on', bar >= 0); which.setAttribute('aria-label', bar < 0 ? 'all bars are shown' : 'bar ' + (bar + 1) + ', back to all bars'); pen.classList.toggle('on', drawing); e.classList.toggle('pen', drawing); e.setAttribute('aria-label', drawing ? 'draw the line' : 'the line: touch a bar to open it'); all(); };
-  const open_ = b => { const n = face.brk ? face.brk.bars : 8; bar = b < 0 || b >= n ? -1 : b; drawing = false; show(); };
+  /* where a finger is, in the box as it is read, and its size */
+  const inBox = q => { const r = e.getBoundingClientRect(), up = turned(), W = up ? r.height : r.width, H = up ? r.width : r.height; return { x: up ? q.clientY - r.top : q.clientX - r.left, y: up ? r.right - q.clientX : q.clientY - r.top, sw: (W - 2 * IN) / beatsNow(), sh: (H - 2 * IN) / 100, H }; };
+  const beatAt = p => Math.min(beatsNow() - 1, Math.max(0, Math.round((p.x - IN) / p.sw))), highAt = p => Math.min(100, Math.max(0, Math.round((p.H - IN - p.y) / p.sh)));
+  const now_ = () => ({ free: grab.m.free, dots: grab.m.dots.map(d => [...d]) });
+  const makes = () => {                                                                    /* the touch is a new dot, or one that is on this beat already */
+    clearTimeout(grab.timer); const m = now_(), b = beatAt(grab.p), q = highAt(grab.p); let i = m.dots.findIndex(d => d[0] >= b);
+    if (i >= 0 && m.dots[i][0] === b) m.dots[i][1] = q; else { if (i < 0) { i = m.dots.length; m.dots.push([b, q, 0]); } else { const half = i ? Math.round(m.dots[i][2] * 10) / 20 : 0; m.dots.splice(i, 0, [b, q, half]); m.dots[i + 1][2] = half; } }
+    if (!grab.m.dots.length) m.free = false; Object.assign(grab, { m, i, moves: true, fresh: true, b, q }); put_(m);
+  };
+  const bends = () => { if (!grab || grab.moves) return; const b = (grab.p.x - IN) / grab.p.sw, i = grab.m.dots.findIndex(d => d[0] > b), a = grab.m.dots[i - 1], z = grab.m.dots[i]; if (!a || !z || z[0] - a[0] < 2 || a[1] === z[1]) return; grab.i = i; grab.bend = true; grab.c = z[2]; dirty = true; };
+  e.removeAttribute('aria-hidden'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'the line: tap for a dot, drag a dot, hold between two dots to bend, two taps take a dot away'); e.oncontextmenu = q => q.preventDefault();
+  e.onpointerdown = q => {
+    if (grab) return; q.preventDefault(); try { e.setPointerCapture(q.pointerId); } catch (x) { } begin(); const p = inBox(q), m = model(); let i = -1, far = NEAR; m.dots.forEach((d, j) => { const r = Math.hypot(IN + d[0] * p.sw - p.x, p.H - IN - d[1] * p.sh - p.y); if (r < far) { far = r; i = j; } });
+    grab = { id: q.pointerId, p, m, i, moves: i >= 0, moved: false }; if (i >= 0) { grab.b = m.dots[i][0]; grab.q = m.dots[i][1]; } else grab.timer = setTimeout(bends, HOLD); dirty = true;
+  };
+  e.onpointermove = q => {
+    if (!grab || grab.id !== q.pointerId) return; const p = inBox(q), dx = p.x - grab.p.x, dy = grab.p.y - p.y; if (!grab.moved && Math.hypot(dx, dy) < 7) return;
+    if (!grab.moves && !grab.bend) makes(); grab.moved = true; const m = now_(), d = m.dots[grab.i];
+    if (grab.bend) { const up = m.dots[grab.i - 1][1] < d[1] ? -1 : 1; d[2] = Math.min(1, Math.max(-1, Math.round((grab.c + up * dy / 90) * 20) / 20)); }
+    else { const a = m.dots[grab.i - 1], z = m.dots[grab.i + 1]; d[0] = Math.min(z ? z[0] - 1 : beatsNow() - 1, Math.max(a ? a[0] + 1 : 0, Math.round(grab.b + dx / p.sw))); d[1] = Math.min(100, Math.max(0, Math.round(grab.q + dy / p.sh))); }
+    put_(m);
+  };
+  const lets = (q, stop) => {
+    if (!grab || grab.id !== q.pointerId) return; clearTimeout(grab.timer); if (!grab.moves && !grab.bend && !stop) makes();
+    if (grab.moves && !grab.moved && !grab.fresh && !stop) { const b = grab.m.dots[grab.i][0], t = performance.now(); if (tapped && tapped.b === b && tapped.k === who() && t - tapped.t < 400) { const m = now_(); m.dots.splice(grab.i, 1); if (m.dots[grab.i]) m.dots[grab.i][2] = 0; tapped = null; put_(m); } else tapped = { b, t, k: who() }; } else tapped = null;
+    grab = null; end();
+  };
+  e.onpointerup = q => lets(q, false); e.onpointercancel = q => lets(q, true);
+  const show = () => { mid.hidden = bar >= 0; beats.hidden = bar < 0; which.textContent = bar < 0 ? 'BEAT BY BEAT' : 'BAR ' + (bar + 1); which.classList.toggle('on', bar >= 0); which.setAttribute('aria-label', bar < 0 ? 'a fader for each beat of a bar' : 'bar ' + (bar + 1) + ', back to all bars'); all(); };
+  const open_ = b => { const n = face.brk ? face.brk.bars : 8; bar = b < 0 || b >= n ? -1 : b; show(); };
   const tool = (w, f, label) => { const b = el('button', '', w); b.onclick = f; if (label) b.setAttribute('aria-label', label); tools.append(b); return b; };
-  const back = tool('UNDO', () => { for (let i = lineWas.length - 1; i >= 0; --i) if (lineWas[i].at === place()) { const u = lineWas.splice(i, 1)[0]; chosen(u.k); if (u.way) wayWas.set(who(), u.way); change([...u.line]); return; } });
-  tool('<', () => open_(bar < 0 ? (face.brk ? face.brk.bars : 8) - 1 : bar - 1), 'the bar before'); const which = tool('ALL BARS', () => open_(-1)); tool('>', () => open_(bar + 1), 'the next bar'); const pen = tool('DRAW', () => { drawing = !drawing; bar = -1; show(); });
-  see('line curve brk', () => back.classList.toggle('faded', !lineWas.some(u => u.at === place())));
+  const again = (a, b) => () => { if (held) return; for (let i = a.length - 1; i >= 0; --i) if (a[i].at === place()) { const u = a.splice(i, 1)[0]; chosen(u.k); b.push(kept()); if (u.way) wayWas.set(who(), u.way); if (u.dots) dotsWas.set(who(), u.dots); change([...u.line]); return; } };
+  const back = tool('UNDO', again(lineWas, lineNext));
+  tool('<', () => open_(bar < 0 ? (face.brk ? face.brk.bars : 8) - 1 : bar - 1), 'the bar before'); const which = tool('BEAT BY BEAT', () => open_(bar < 0 ? Math.min(face.brk ? face.brk.bar : 0, beatsNow() / 4 - 1) : -1)); tool('>', () => open_(bar + 1), 'the next bar'); const forth = tool('REDO', again(lineNext, lineWas));
+  see('line curve brk', () => { back.classList.toggle('faded', !lineWas.some(u => u.at === place())); forth.classList.toggle('faded', !lineNext.some(u => u.at === place())); });
   see('curve', i => { if (i > 0 && lineBusy) return; for (let j = 0; j < 8; ++j) known[j] = [...of(j)]; if (i > 45 && wait !== null && i === 46 + (wait >> 1)) { lost = !has(of(wait)); wait = null; } dirty = true; });
   see('brk', () => { const p = place(); if (page !== null && p !== page) { clearTimeout(timer); clearTimeout(rest); timer = 0; wait = null; lost = false; if (lineBusy) { lineBusy = false; known = []; face.curve = []; face.fresh = true; } } page = p; if (face.brk && !lineBusy) k = face.brk.knob; if (face.brk && bar >= face.brk.bars) open_(-1); all(); });
   mid.append(three[0].e, e, three[1].e, three[2].e); g.append(names, ways, mid, beats, tools); show(); return g;
