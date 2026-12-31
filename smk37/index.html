@@ -125,6 +125,7 @@ button:disabled { opacity:.35; }
 .brk { display:grid; grid-template-columns:58px repeat(8,minmax(0,1fr)); gap:3px; flex:none; } .brk button { min-height:27px; display:grid; align-items:center; margin:0; padding:0 4px; font:400 15px/1 Bebas; box-shadow:none; border:0; border-radius:3px; } .brk .num { justify-items:center; background:none; color:var(--faint,#747c83); min-height:24px; } .brk .num.on { color:var(--text); box-shadow:inset 0 -2px var(--cyan); } .brk .num.runs { background:var(--cyan); color:#000; } .brk .num.none { opacity:.4; }
 .brk .who { text-align:left; font-size:14px; background:var(--chassis); color:var(--c); border-left:3px solid var(--c); white-space:nowrap; overflow:hidden; } .brk .who.on { background:var(--panel); color:var(--text); } .brk .cell { background:var(--c); opacity:.75; } .brk .cell.runs { opacity:1; } .brk .cell.rest { background:#1b1e21; opacity:1; box-shadow:inset 0 0 0 1px #33383c; } .brk .cell.none { background:#111315; opacity:.5; }
 .curve { display:flex; flex-direction:column; gap:4px; flex:none; } .curve .knobs8 { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .curve .knobs8 button { min-height:36px; margin:0; padding:0 1px; font:400 13px/1 Bebas; } .curve .knobs8 .has { box-shadow:inset 0 -3px var(--c); } .curve .knobs8 .on { background:var(--c); color:#000; } .pic.draw_ { flex:1; min-width:0; height:auto; touch-action:none; } .pic.draw_ canvas { pointer-events:none; }
+.isfx + .knobtip, .brk[hidden], .curve[hidden] { display:none !important; } .brk span.who { display:grid; align-items:center; padding:0 4px; font:400 14px/1 Bebas; border-radius:3px; } .brk .cell { color:#0c0d0e; font-size:14px; justify-items:center; justify-content:center; white-space:nowrap; overflow:hidden; } .brk.fx .cell { opacity:1; touch-action:pan-y; -webkit-touch-callout:none; } .brk.fx .cell.last { background:linear-gradient(90deg, #1b1e21 0 80%, var(--c) 80%); justify-content:start; justify-items:start; padding-left:3px !important; font-size:13px !important; color:var(--c); box-shadow:inset 0 0 0 1px #33383c; } .brk.fx .cell.none { opacity:.5; } .brk.fx .cell.runs { filter:brightness(1.25); } .brktop { flex-wrap:wrap; } .brktop .seg { order:9; flex:1 0 100%; } .brktop .seg .on { color:#0c0d0e; } .brktop .seg button { min-height:34px; font:400 16px/1 Bebas; } #stage .brktop { flex-wrap:nowrap; } #stage .brktop .seg { order:0; flex:0 0 auto; } #stage .brktop .seg button { min-height:26px; padding:0 10px; } .fxk { gap:10px; }
 .brk2 { display:flex; flex-direction:column; gap:8px; } .ways button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; } .curve .ways button { min-height:48px; } .ways svg { width:28px; height:14px; } .faded { opacity:.4; }
 .linebox { display:flex; gap:4px; height:200px; } .linebox[hidden] { display:none; } .slide { width:46px; flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font:400 14px/1 Bebas; } .slide span { font-size:14px; color:var(--text); white-space:nowrap; } .slide b { font:400 22px/1 Bebas; color:var(--c); } .slide .fader { flex:1; width:100%; min-height:0; } .slide.off { opacity:.35; } .beats .slide { flex:1; background:var(--chassis); border-radius:3px; padding-top:5px; } .beats .slide b { font-size:32px; } .beats .fader u { width:64px; }
 .linetools { display:grid; grid-template-columns:1.2fr .7fr 1.4fr .7fr 1.2fr; gap:3px; } .linetools button { margin:0; min-height:40px; font:400 16px/1 Bebas; }
@@ -519,7 +520,7 @@ function said(m) {
   if (!link.ok) return;                                                                    /* still the page from before */
   const id = m[4]; let what;
   if (id > 44) {                                                                           /* a break that is changed */
-    if (id === 45) { face.brk = m.length < 28 ? null : { id: m[5], bars: m[6], bar: m[7], page: m[8], knob: m[9], plays: m[10] - 1, mute: Array.from({ length: 8 }, (_, i) => m[11 + 2 * i] | m[12 + 2 * i] << 7) }; what = 'brk'; }
+    if (id === 45) { face.brk = m.length < 28 ? null : { id: m[5], bars: m[6], bar: m[7], page: m[8], knob: m[9], plays: m[10] - 1, mute: Array.from({ length: 8 }, (_, i) => m[11 + 2 * i] | m[12 + 2 * i] << 7), shared: m.length > 70 ? m[27] | m[28] << 7 : 0, fx: Array.from({ length: 16 }, (_, i) => m.length > 70 ? m[29 + 3 * i] | m[30 + 3 * i] << 7 | m[31 + 3 * i] << 14 : 0) }; what = 'brk'; }
     else { if (lineBusy) return; if (m.length > 68) for (let k = 0; k < 2; ++k) face.curve[2 * (id - 46) + k] = [...m.slice(5 + 32 * k, 37 + 32 * k)]; what = 'curve'; }
     dirty = true; (watchers.get(what) || []).forEach(f => f(id)); return;
   }
@@ -562,7 +563,7 @@ function mover(i, kind, title, read) {
 const ONOFF = ['OFF', 'ON'], TIMES = ['1/16', '1/8T', '1/8', '1/8D', '1/4'], MODES = ['UP', 'DOWN', 'UP-DOWN', 'RANDOM', 'PLAYED'], CHOICES = { 6: { 2: ['OWN', 'USB', 'BT'], 4: ['OFF', 'REC', 'ON'], 5: ONOFF, 7: ['1/2', '1/4', '1/8', '1/16'] }, 7: { 0: TIMES }, 10: { 0: MODES, 2: ['1', '2', '3'], 4: ONOFF }, 12: { 3: ['1/4', '1/8', '1/16', '1/32'], 4: ['1/16', '1/8', '1/4', '1/2'], 7: ['1BAR', '2BAR', '4BAR', '8BAR'] } };
 const chosen = new Map(), choose = (i, n, words) => { chosen.set(i, performance.now()); if (face.dial[i]) { face.dial[i].v = words[n]; face.dial[i].bar = 224 * n / (words.length - 1); } midi(0xb0 | SONG, 61, i << 4 | n); dirty = true; (watchers.get('picked') || []).forEach(f => f(i)); setTimeout(() => (watchers.get('picked') || []).forEach(f => f(i)), 450); };
 const choice_ = (i, words) => { const d = face.dial[i]; return d ? words.indexOf(d.v) : -1; };
-const turner = (i, title) => { const words = (CHOICES[now.v] || {})[i]; if (!words) return mover(i, 'dial', title); const p = pick(title || '', words, n => choose(i, n, words)); see('dial picked', () => { const d = face.dial[i]; p.e.style.visibility = d && d.n ? '' : 'hidden'; if (!d) return; if (!title) p.name.textContent = d.n; p.show(choice_(i, words)); }); return p.e; };
+const turner = (i, title, v) => { const words = (CHOICES[v || now.v] || {})[i]; if (!words) return mover(i, 'dial', title); const p = pick(title || '', words, n => choose(i, n, words)); see('dial picked', () => { const d = face.dial[i]; p.e.style.visibility = d && d.n ? '' : 'hidden'; if (!d) return; if (!title) p.name.textContent = d.n; p.show(choice_(i, words)); }); return p.e; };
 /* The same with all choices next to each other. */
 const choices = (i, words, cls) => { const g = el('div', 'pads slim ' + (cls || '')); words.forEach((w, n) => { const b = el('button', '', w); b.style.setProperty('--c', 'inherit'); b.onclick = () => choose(i, n, words); see('dial picked', () => b.classList.toggle('lit', choice_(i, words) === n)); g.append(b); }); return g; };
 const SCALES = ['MINOR', 'MAJOR', 'CHROMATIC', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'LOCRIAN', 'HARMONIC MINOR', 'MELODIC MINOR', 'PENTATONIC MINOR', 'PENTATONIC MAJOR', 'BLUES', 'WHOLE TONE', 'PHRYGIAN DOMINANT', 'DOUBLE HARMONIC', 'HUNGARIAN MINOR', 'HIRAJOSHI', 'IN SEN', 'AUGMENTED', 'DIMINISHED', 'NEAPOLITAN MINOR'], KEYS = ['C', 'C+', 'D', 'D+', 'E', 'F', 'F+', 'G', 'G+', 'A', 'A+', 'B'];
@@ -608,7 +609,7 @@ const title = (more) => { const t = el('div', 'top'), b = el('b'); t.append(b, .
 const other = () => { const b = el('button', 'act'); b.onclick = () => press(B.RIGHT); see('help', () => { const w = face.help[1]; b.textContent = w; b.hidden = !['DELETE', 'REPLACE'].includes(w); }); return b; };
 /* ENTER, called what it does now: not there when it does nothing. */
 const enter = (only) => { const b = hold(el('button', 'act'), () => button(B.ENTER, 1), () => button(B.ENTER, 0)); see('help', () => { const w = face.help[2]; b.textContent = w; b.hidden = !w || (only && !only.includes(w)); }); return b; };
-const tip = t => el('div', 'tip', t), row = (cls, ...list) => { const r = el('div', 'row' + (cls ? ' ' + cls : '')); r.append(...list); return r; }, span = (a, b, names) => { const r = []; for (let i = a; i < b; ++i) r.push(turner(i, names && names[i - a])); return r; };
+const tip = (t, c) => el('div', 'tip' + (c ? ' ' + c : ''), t), row = (cls, ...list) => { const r = el('div', 'row' + (cls ? ' ' + cls : '')); r.append(...list); return r; }, span = (a, b, names) => { const r = []; for (let i = a; i < b; ++i) r.push(turner(i, names && names[i - a])); return r; };
 const box = (name, c, ...list) => { const b = hue(el('div', 'box'), c); if (name) b.append(el('h3', '', name)); b.append(...list); return b; };
 function who(only) { const g = el('div', 'who'); SHORT.forEach((x, i) => { const b = hue(el('button', i === track ? 'on' : '', x), HUE[i]); b.disabled = !!only && drums(i); b.onclick = () => { if (i !== track) put(SONG, 30, i); }; on(watch, i, 110, v => b.classList.toggle('mute', v > 63)); g.append(b); }); return g; }
 const flip = (names) => { const b = el('button', 'big'); const show = () => { b.classList.toggle('on', !!now.s); b.textContent = names[now.s ? 1 : 0]; }; b.onclick = () => { now.s = now.s ? 0 : 1; show(); set60(now.s); }; see('sub', show); return b; };
@@ -789,7 +790,7 @@ const pages = {
   16() { return [title(), ...(live.open ? [] : [el('h2', '', 'My scenes')]), pads(0, 8, 'tall n8 parts'), ...(live.open ? [] : [el('h2', '', 'Always there')]), pads(8, 14, 'n8 parts'), songMap(), tip('Tap: go there on the next bar. Hold 1 to 8: save which synths and drums play now.')]; },
   20() {
     if (!now.s) return [title(), pads(0, 8, 'tall n8'), pads(8, 16, 'n8'), songMap(), tip('Tap: it starts on the next bar over your song, and ends by itself. Tap again: it ends with the bar. Hold: change it. REC while it plays: the knobs you turn stay in it.')];
-    const w = el('div', 'brk2'); w.append(breakBars(), breakLine()); return [breakTop(), w, ...(live.open ? [] : [tip('Tap a synth in a bar: it rests there. Tap a bar number behind the last: longer. For a knob: tap it, then a shape, or tap in the line for a dot. Drag a dot. Hold between two dots, then up or down: a curve. Tap a dot twice: it is gone.')])];
+    const w = el('div', 'brk2'); const a = [breakBars(), breakLine()], b = [breakFx(), fxKnobs()]; w.append(...a, ...b); see('brk', () => { const fx = !!face.brk && face.brk.page === 2; if (b[0].hidden === !fx && a[0].hidden === fx) return; a.forEach(x => x.hidden = fx); w.classList.toggle('isfx', fx); b.forEach(x => x.hidden = !fx); dirty = true; }); return [breakTop(), w, ...(live.open ? [] : [tip('Tap a synth in a bar: it rests there. Tap a bar number behind the last: longer. For a knob: tap it, then a shape, or tap in the line for a dot. Drag a dot. Hold between two dots, then up or down: a curve. Tap a dot twice: it is gone. LIVE FX: which effects sound in which bar.', 'knobtip')])];
   },
   14() {
     const g = el('div', 'scales'), k = el('div', 'oct'), again = () => { dirty = true; (watchers.get('sub') || []).forEach(f => f(-1)); }; SCALES.forEach((n, i) => { const b = el('button', '', n); b.onclick = () => { song.scale = face.extra[0] = i; again(); set60(i); }; see('sub extra', () => b.classList.toggle('on', (face.extra[0] || 0) === i)); g.append(b); });
@@ -856,10 +857,10 @@ function drumPads(t) { const g = el('div', 'kit'); kitOf(t).forEach(d => { const
 let kitPart = 0, kitAll = true;
 /* A break: the way out, how long, whose knobs. */
 function breakTop() {
-  const g = el('div', 'top'), n = el('b'), key_ = (w, f) => { const b = el('button', 'act', w); b.onclick = f; return b; };
+  const g = el('div', 'top brktop'), n = el('b'), key_ = (w, f) => { const b = el('button', 'act', w); b.onclick = f; return b; };
   see('brk head', () => { const b = face.brk; n.textContent = (face.head && face.head.view === 20 ? face.head.title : 'BREAK') + (b ? ', ' + b.bars + (b.bars > 1 ? ' BARS' : ' BAR') : ''); });
-  const more = hold(el('button', 'act', 'MORE KNOBS'), () => { lineSend(); button(B.ENTER, 1); }, () => button(B.ENTER, 0));
-  g.append(key_('BACK', () => { lineSend(); go(20, 0); }), n, more, key_('- BAR', () => { lineSend(); press(B.DOWN); }), key_('+ BAR', () => { lineSend(); press(B.UP); })); return g;
+  const pages = el('div', 'seg'); ['KNOBS 1', 'KNOBS 2', 'LIVE FX'].forEach((w, i) => { const b = el('button', '', w); b.onclick = () => { const p = face.brk; if (!p || p.page === i) return; lineSend(); for (let k = (i - p.page + 3) % 3; k--;) press(B.ENTER); }; see('brk', () => b.classList.toggle('on', !!face.brk && face.brk.page === i)); pages.append(b); });
+  g.append(key_('BACK', () => { lineSend(); go(20, 0); }), n, pages, key_('- BAR', () => { lineSend(); press(B.DOWN); }), key_('+ BAR', () => { lineSend(); press(B.UP); })); return g;
 }
 /* Eight synths by eight bars: lit where it plays. */
 function breakBars() {
@@ -872,6 +873,25 @@ function breakBars() {
   }
   return g;
 }
+/* Live effects by eight bars. A tap: on, the other of the two, off. Holding: only the last beat of the bar, and back. */
+const FXROWS = [['FILTER', 'HIGH', 'LOW'], ['ECHO', 'A', 'B'], ['REVERB', 'LONG', 'SHRT'], ['STUTTER', 'STUT', 'BLD'], ['TAPE', 'REV', 'STOP'], ['CRUSH', 'DIRT', 'FINE'], ['GATE', 'A', 'B'], ['NOISE', 'RISE', 'DROP']], FXCOL = ['#5a96ff', '#b478ff', '#00e5ff', '#ffb000', '#ff5abe', '#ff6028', '#46e66e', '#ffe2b2'];
+function breakFx() {
+  const g = el('div', 'brk fx'), again = () => (watchers.get('brk') || []).forEach(f => f(45)); g.append(el('span')); g.hidden = true;
+  for (let i = 0; i < 8; ++i) { const b = el('button', 'num', i + 1); b.setAttribute('aria-label', 'bar ' + (i + 1)); b.onclick = () => { const k = face.brk; if (k) for (let n = k.bars; n <= i; ++n) press(B.UP); }; see('brk', () => { const k = face.brk; b.classList.toggle('on', !!k && k.bar === i); b.classList.toggle('none', !k || i >= k.bars); b.classList.toggle('runs', !!k && k.plays === i); }); g.append(b); }
+  FXROWS.forEach(([name, one, two], r) => {
+    g.append(hue(el('span', 'who', name), FXCOL[r]));
+    for (let i = 0; i < 8; ++i) {
+      const b = hue(el('button', 'cell'), FXCOL[r]), is = () => { const k = face.brk; if (!k) return []; const out = []; for (const last of [0, 1]) for (const x of [0, 1]) if (k.fx[i + 8 * last] >> r + 8 * x & 1) out.push([x, last]); return out; };
+      const flip = ([x, last]) => { const k = face.brk, bit = 1 << r + 8 * x; k.fx[i + 8 * last] ^= bit; if (k.fx[i + 8 * last] & bit) k.fx[i + 8 * !last] &= ~bit; k.bar = i; midi(0xb0 | SONG, last ? 75 : 74, i << 4 | r + 8 * x); };
+      const to = f => { if (!face.brk || i >= face.brk.bars) return; const was = is(), next = f(was[0]); was.forEach(flip); if (next) flip(next); again(); }; let timer = 0, held = false;
+      b.onpointerdown = () => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; to(c => c ? [c[0], c[1] ? 0 : 1] : [0, 1]); }, 380); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(timer); b.oncontextmenu = q => q.preventDefault();
+      b.onclick = () => { clearTimeout(timer); if (held) { held = false; return; } to(c => !c ? [0, 0] : c[0] ? null : [1, c[1]]); };
+      see('brk', () => { const k = face.brk, off = !k || i >= k.bars, on_ = off ? [] : is(); b.className = 'cell' + (off ? ' none' : !on_.length ? ' rest' : on_.every(x => x[1]) ? ' last' : '') + (k && k.plays === i ? ' runs' : ''); b.textContent = on_.map(x => x[0] ? two : one).join('+'); b.setAttribute('aria-label', name + ' bar ' + (i + 1) + (on_.length ? ' ' + b.textContent + (on_[0][1] ? ' in the last beat' : '') : ' off')); }); g.append(b);
+    }
+  });
+  return g;
+}
+function fxKnobs() { const g = el('div', 'curve fxk'), r = row('r8', ...Array.from({ length: 8 }, (_, i) => turner(i, '', 12))); g.hidden = true; g.append(el('h3', 'head3', 'HOW THE LIVE FX SOUND'), r, tip('Tap a bar: the effect is on. Again: the other kind, again: off. Hold: only the last beat of the bar.')); return g; }
 /* A fader of a line. It goes with the finger from where it is: from() says where that is, or null when it does nothing now. */
 function slide(name, from, begin, set, end) {
   const e = el('div', 'slide'), f = el('div', 'fader'), cap = el('u'), n = el('span', '', name), num = el('b', '', '-'); let id = null, pos = 0, y = 0;
@@ -951,15 +971,17 @@ function breakLine() {
   see('line curve brk dial', () => { if (bar >= 0) { const v = full(); four.forEach((x, i) => x.show(v[bar * 4 + i])); } });
   /* The dots: a touch makes one, or takes one that is near; it goes from beat to beat between its neighbours. Resting on a way between two dots bends that way. Two taps on a dot take it away. */
   const IN = 9, NEAR = 22, HOLD = 380; let grab = null, tapped = null;
+  const plays = () => !!face.brk && face.brk.plays >= 0 && runs() && !(lenOf(t0) % 16);
   const e = pic('draw_', (c, w, h) => {
     const b = face.brk, n = b ? b.bars : 8, sw = (w - 2 * IN) / n / 4, v = of(k), x = i => IN + i * sw, y = q => h - IN - q * (h - 2 * IN) / 100, m = model(), d = m.dots; for (let i = 0; i < n; ++i) { rect(c, x(i * 4) + 1, 0, 4 * sw - 2, h, b && b.plays === i ? '#2a2f33' : i & 1 ? '#17191c' : '#1c1f22'); if (sw > 9) for (let q = 1; q < 4; ++q) rect(c, x(i * 4 + q), 0, 1, h, '#25292c'); c.fillStyle = FAINT; c.font = '14px Bebas'; c.fillText(i + 1, x(i * 4) + 5, h - 5); }
+    if (plays()) rect(c, x(b.plays * 4 + (stepIs & 15) / 4), 0, 2, h, INK, .7); if (b && b.shared >> k & 1) { c.font = '14px Bebas'; c.fillStyle = INK; c.fillText('ALL SYNTHS', x(0) + 5, 16); }
     if (!d.length) { c.setLineDash([4, 4]); c.strokeStyle = FAINT; c.beginPath(); c.moveTo(0, y(base())); c.lineTo(w, y(base())); c.stroke(); c.setLineDash([]); c.textAlign = 'center'; c.font = '16px Bebas'; c.fillStyle = lost ? AMBER_ : INK; c.fillText(lost ? '16 LINES ARE USED' : 'TAP HERE, OR A SHAPE', w / 2, h / 2 - 2); c.textAlign = 'left'; return; }
     const at = v.map((q, i) => q < 127 && i < n * 4 ? i : -1).filter(i => i >= 0), pts = [...(at[0] ? [[0, base()]] : []), ...at.map(i => [i, v[i]])]; pts.push([n * 4, pts[pts.length - 1][1]]);
     c.beginPath(); c.moveTo(x(0), h); pts.forEach(([i, q]) => c.lineTo(x(i), y(q))); c.lineTo(x(n * 4), h); c.closePath(); c.globalAlpha = .25; c.fillStyle = HUE[t0]; c.fill(); c.globalAlpha = 1; c.strokeStyle = HUE[t0]; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([i, q], j) => j ? c.lineTo(x(i), y(q)) : c.moveTo(x(i), y(q))); c.stroke();
     if (grab && grab.bend) { const a = d[grab.i - 1][0], z = d[grab.i][0]; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); pts.filter(p => p[0] >= a && p[0] <= z).forEach(([i, q], j) => j ? c.lineTo(x(i), y(q)) : c.moveTo(x(i), y(q))); c.stroke(); }
     const size = Math.max(3.5, Math.min(7, sw * (d.length > n * 2 ? .45 : 1))); d.forEach(([i, q], j) => { const on_ = grab && grab.moves && grab.i === j; if (on_) { rect(c, x(i) - .5, 0, 1, h, INK, .5); rect(c, 0, y(q) - .5, w, 1, INK, .5); } c.beginPath(); c.arc(x(i), y(q), on_ ? size + 3 : size, 0, 7); c.fillStyle = INK; c.fill(); c.lineWidth = 2; c.strokeStyle = HUE[t0]; c.stroke(); });
     if (grab && (grab.moves || grab.bend)) { const p = d[grab.i], say = grab.bend ? 'BEND ' + Math.round(p[2] * 100) : p[1] + '', high = grab.bend ? 0 : p[1] > 60; c.font = '30px Bebas'; c.textAlign = 'center'; const half = c.measureText(say).width / 2 + 4; c.fillStyle = INK; c.fillText(say, Math.min(w - half, Math.max(half, grab.bend ? w / 2 : x(p[0]))), high ? h - 26 : 28); c.textAlign = 'left'; }
-  });
+  }, plays);
   /* where a finger is, in the box as it is read, and its size */
   const inBox = q => { const r = e.getBoundingClientRect(), up = turned(), W = up ? r.height : r.width, H = up ? r.width : r.height; return { x: up ? q.clientY - r.top : q.clientX - r.left, y: up ? r.right - q.clientX : q.clientY - r.top, sw: (W - 2 * IN) / beatsNow(), sh: (H - 2 * IN) / 100, H }; };
   const beatAt = p => Math.min(beatsNow() - 1, Math.max(0, Math.round((p.x - IN) / p.sw))), highAt = p => Math.min(100, Math.max(0, Math.round((p.H - IN - p.y) / p.sh)));
