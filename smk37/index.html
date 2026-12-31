@@ -122,10 +122,13 @@ button:disabled { opacity:.35; }
 .gr { display:flex; align-items:center; gap:8px; font:400 15px/1 Bebas; color:var(--dim); } .gr i { flex:1; height:9px; border-radius:2px; background:var(--well); box-shadow:inset 0 1px #000; position:relative; overflow:hidden; } .gr i u { position:absolute; right:0; top:0; bottom:0; background:var(--amber); }
 .tip { color:var(--dim); font-size:12.5px; font-weight:500; padding:2px 3px; flex:none; } #stage .tip { font-size:12px; padding:0 3px; }
 #stage .scroll { flex:1; min-height:0; overflow-y:auto; touch-action:pan-y; } .names { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; } #stage .names { grid-template-columns:repeat(8,minmax(0,1fr)); grid-auto-rows:1fr; flex:1; min-height:0; } .names button { font:400 18px/1.05 Bebas; letter-spacing:.02em; min-height:56px; padding:2px 3px; border-top:3px solid var(--c); } #stage .names button { min-height:0; }
-.brk { display:grid; grid-template-columns:58px repeat(8,minmax(0,1fr)); gap:3px; flex:none; } .brk button { min-height:30px; display:grid; align-items:center; margin:0; padding:0 4px; font:400 15px/1 Bebas; box-shadow:none; border:0; border-radius:3px; } .brk .num { justify-items:center; background:none; color:var(--faint,#747c83); min-height:24px; } .brk .num.on { color:var(--text); box-shadow:inset 0 -2px var(--cyan); } .brk .num.runs { background:var(--cyan); color:#000; } .brk .num.none { opacity:.4; }
+.brk { display:grid; grid-template-columns:58px repeat(8,minmax(0,1fr)); gap:3px; flex:none; } .brk button { min-height:27px; display:grid; align-items:center; margin:0; padding:0 4px; font:400 15px/1 Bebas; box-shadow:none; border:0; border-radius:3px; } .brk .num { justify-items:center; background:none; color:var(--faint,#747c83); min-height:24px; } .brk .num.on { color:var(--text); box-shadow:inset 0 -2px var(--cyan); } .brk .num.runs { background:var(--cyan); color:#000; } .brk .num.none { opacity:.4; }
 .brk .who { text-align:left; font-size:14px; background:var(--chassis); color:var(--c); border-left:3px solid var(--c); white-space:nowrap; overflow:hidden; } .brk .who.on { background:var(--panel); color:var(--text); } .brk .cell { background:var(--c); opacity:.75; } .brk .cell.runs { opacity:1; } .brk .cell.rest { background:#1b1e21; opacity:1; box-shadow:inset 0 0 0 1px #33383c; } .brk .cell.none { background:#111315; opacity:.5; }
-.curve { display:flex; flex-direction:column; gap:4px; flex:none; } .curve .knobs8 { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .curve .knobs8 button { min-height:36px; margin:0; padding:0 1px; font:400 13px/1 Bebas; } .curve .knobs8 .has { box-shadow:inset 0 -3px var(--c); } .curve .knobs8 .on { background:var(--c); color:#000; } .curve .wipe { position:absolute; right:4px; top:4px; min-height:26px; margin:0; padding:0 8px; font:400 13px/1 Bebas; z-index:1; } .pic.draw_ { height:170px; } .pic.draw_ canvas { pointer-events:none; }
-#stage .brk { flex:1.3 1 0; min-height:0; grid-template-rows:18px repeat(8,minmax(0,1fr)); grid-template-columns:78px repeat(8,minmax(0,1fr)); gap:2px; } #stage .brk button { min-height:0; } #stage .curve { flex:1 1 0; min-height:0; } #stage .curve .knobs8 button { min-height:24px; } #stage .pic.draw_ { height:auto; flex:1; min-height:50px; }
+.curve { display:flex; flex-direction:column; gap:4px; flex:none; } .curve .knobs8 { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; } .curve .knobs8 button { min-height:36px; margin:0; padding:0 1px; font:400 13px/1 Bebas; } .curve .knobs8 .has { box-shadow:inset 0 -3px var(--c); } .curve .knobs8 .on { background:var(--c); color:#000; } .pic.draw_ { flex:1; min-width:0; height:auto; touch-action:pan-y; } .pic.draw_.pen { touch-action:none; box-shadow:0 0 0 2px var(--c); } .pic.draw_ canvas { pointer-events:none; }
+.brk2 { display:flex; flex-direction:column; gap:8px; } .ways button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; } .curve .ways button { min-height:48px; } .ways svg { width:28px; height:14px; } .faded { opacity:.4; }
+.linebox { display:flex; gap:4px; height:200px; } .linebox[hidden] { display:none; } .slide { width:46px; flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font:400 14px/1 Bebas; } .slide span { font-size:14px; color:var(--text); white-space:nowrap; } .slide b { font:400 22px/1 Bebas; color:var(--c); } .slide .fader { flex:1; width:100%; min-height:0; } .slide.off { opacity:.35; } .beats .slide { flex:1; background:var(--chassis); border-radius:3px; padding-top:5px; } .beats .slide b { font-size:32px; } .beats .fader u { width:64px; }
+.linetools { display:grid; grid-template-columns:1.2fr .7fr 1.4fr .7fr 1.2fr; gap:3px; } .linetools button { margin:0; min-height:40px; font:400 16px/1 Bebas; }
+#stage .brk2 { flex:1; min-height:0; flex-direction:row; } #stage .linebox { flex:1; height:auto; min-height:0; } #stage .linetools button { min-height:30px; } #stage .curve .ways button { min-height:38px; gap:2px; } #stage .brk { flex:2 1 0; min-width:0; min-height:0; grid-template-rows:18px repeat(8,minmax(0,1fr)); grid-template-columns:64px repeat(8,minmax(0,1fr)); gap:2px; } #stage .brk button { min-height:0; } #stage .curve { flex:3 1 0; min-width:0; min-height:0; } #stage .curve .knobs8 button { min-height:24px; } #stage .pic.draw_ { min-height:50px; }
 main .names.sixty { grid-template-columns:34px repeat(8,minmax(0,1fr)); gap:3px; } .sixty span { font:400 12px/1 Bebas; letter-spacing:.03em; color:var(--c); align-self:center; overflow-wrap:anywhere; } main .names.sixty button { font-size:12px; letter-spacing:0; line-height:1; min-height:44px; padding:1px; margin-top:0 !important; border-top-width:2px; }
 #stage .names.sixty { grid-template-columns:78px repeat(8,minmax(0,1fr)); gap:2px 4px; } #stage .sixty span { font-size:15px; } #stage .names.sixty button { font-size:15px; min-height:0; margin-top:0; }
 #stage .page > .box { flex:1 0 122px; } #stage .page > .pads { flex:1.2; } #stage .page > .pads.slim { flex:0 0 42px; } #stage #bpm { font-size:38px; } #stage .lines button { min-height:30px; }
@@ -246,11 +249,11 @@ const notes = [], controls = new Map(); let pumping = false;
 async function pump() {
   if (pumping) return; pumping = true;
   while (port && (notes.length || controls.size)) {
-    let m;
-    if (notes.length) m = notes.shift(); else { const [k, v] = controls.entries().next().value; controls.delete(k); m = [0xb0 | k >> 7, k & 127, v]; }
+    let m; const ordered = notes.length > 0;
+    if (ordered) m = notes.shift(); else { const [k, v] = controls.entries().next().value; controls.delete(k); m = [0xb0 | k >> 7, k & 127, v]; }
     const t = Math.floor(performance.now()) & 8191, b = new Uint8Array([0x80 | t >> 7, 0x80 | t & 127, ...m]);
     try { await (port.writeValueWithoutResponse ? port.writeValueWithoutResponse(b) : port.writeValue(b)); }
-    catch (e) { await new Promise(r => setTimeout(r, 15)); if (m.tries === undefined) { m.tries = 1; if (m[0] < 0xb0) notes.unshift(m); else if (!controls.has((m[0] & 15) * 128 + m[1])) controls.set((m[0] & 15) * 128 + m[1], m[2]); } }
+    catch (e) { await new Promise(r => setTimeout(r, 15)); m.tries = (m.tries || 0) + 1; if (ordered) { if (m.tries < 4) notes.unshift(m); } else { if (!controls.has((m[0] & 15) * 128 + m[1])) controls.set((m[0] & 15) * 128 + m[1], m[2]); } }
   }
   pumping = false;
 }
@@ -506,6 +509,7 @@ const stages = {
 /* ---- what the keyboard says is on its page (face in seq.c); knobs, pads and buttons here are those there ---- */
 const blank = () => ({ dial: [], pad: [], line: [], grid: null, steps: [], map: null, map2: null, heard: null, head: null, help: ['', '', '', ''], extra: [0, 0, 0] });
 const face = { ...blank(), fresh: true, brk: null, curve: [] };
+let lineBusy = false, lineSend = () => { };                                                /* a line that is changed here is not overwritten by what the keyboard said before */
 const words = (m, at) => { const out = []; let t = ''; for (let i = at; i < m.length - 1; ++i) if (m[i]) t += String.fromCharCode(m[i]); else { out.push(t); t = ''; } return out; };
 const song = { arp: 0, rep: 0, scale: -1, key: 0 };
 const lenOf = t => { const n = get(t, 115) || 16; return n === 127 ? 128 : n; }, partOf = t => get(t, 116) || 0;
@@ -516,7 +520,7 @@ function said(m) {
   const id = m[4]; let what;
   if (id > 44) {                                                                           /* a break that is changed */
     if (id === 45) { face.brk = m.length < 28 ? null : { id: m[5], bars: m[6], bar: m[7], page: m[8], knob: m[9], plays: m[10] - 1, mute: Array.from({ length: 8 }, (_, i) => m[11 + 2 * i] | m[12 + 2 * i] << 7) }; what = 'brk'; }
-    else { if (m.length > 68) for (let k = 0; k < 2; ++k) face.curve[2 * (id - 46) + k] = [...m.slice(5 + 32 * k, 37 + 32 * k)]; what = 'curve'; }
+    else { if (lineBusy) return; if (m.length > 68) for (let k = 0; k < 2; ++k) face.curve[2 * (id - 46) + k] = [...m.slice(5 + 32 * k, 37 + 32 * k)]; what = 'curve'; }
     dirty = true; (watchers.get(what) || []).forEach(f => f(id)); return;
   }
   if (id < 8) { const w = words(m, 7); face.dial[id] = { bar: m[5] * 2, mid: m[6] * 2, n: w[0], v: w[1] }; what = 'dial'; }
@@ -785,7 +789,7 @@ const pages = {
   16() { return [title(), ...(live.open ? [] : [el('h2', '', 'My scenes')]), pads(0, 8, 'tall n8 parts'), ...(live.open ? [] : [el('h2', '', 'Always there')]), pads(8, 14, 'n8 parts'), songMap(), tip('Tap: go there on the next bar. Hold 1 to 8: save which synths and drums play now.')]; },
   20() {
     if (!now.s) return [title(), pads(0, 8, 'tall n8'), pads(8, 16, 'n8'), songMap(), tip('Tap: it starts on the next bar over your song, and ends by itself. Tap again: it ends with the bar. Hold: change it. REC while it plays: the knobs you turn stay in it.')];
-    return [breakTop(), breakBars(), breakLine(), tip('Tap a synth in a bar: it rests there. Tap a bar number behind the last: longer. Draw the line of a knob with your finger.')];
+    const w = el('div', 'brk2'); w.append(breakBars(), breakLine()); return [breakTop(), w, ...(live.open ? [] : [tip('Tap a synth in a bar: it rests there. Tap a bar number behind the last: longer. For a knob: tap it, tap a shape, then move START, END and BEND. Tap a bar in the line: a fader for each beat.')])];
   },
   14() {
     const g = el('div', 'scales'), k = el('div', 'oct'), again = () => { dirty = true; (watchers.get('sub') || []).forEach(f => f(-1)); }; SCALES.forEach((n, i) => { const b = el('button', '', n); b.onclick = () => { song.scale = face.extra[0] = i; again(); set60(i); }; see('sub extra', () => b.classList.toggle('on', (face.extra[0] || 0) === i)); g.append(b); });
@@ -854,8 +858,8 @@ let kitPart = 0, kitAll = true;
 function breakTop() {
   const g = el('div', 'top'), n = el('b'), key_ = (w, f) => { const b = el('button', 'act', w); b.onclick = f; return b; };
   see('brk head', () => { const b = face.brk; n.textContent = (face.head && face.head.view === 20 ? face.head.title : 'BREAK') + (b ? ', ' + b.bars + (b.bars > 1 ? ' BARS' : ' BAR') : ''); });
-  const more = hold(el('button', 'act', 'KNOBS'), () => button(B.ENTER, 1), () => button(B.ENTER, 0));
-  g.append(key_('BACK', () => go(20, 0)), n, more, key_('- BAR', () => press(B.DOWN)), key_('+ BAR', () => press(B.UP))); return g;
+  const more = hold(el('button', 'act', 'MORE KNOBS'), () => { lineSend(); button(B.ENTER, 1); }, () => button(B.ENTER, 0));
+  g.append(key_('BACK', () => { lineSend(); go(20, 0); }), n, more, key_('- BAR', () => { lineSend(); press(B.DOWN); }), key_('+ BAR', () => { lineSend(); press(B.UP); })); return g;
 }
 /* Eight synths by eight bars: lit where it plays. */
 function breakBars() {
@@ -868,25 +872,83 @@ function breakBars() {
   }
   return g;
 }
-/* The line a knob follows, a point a beat. A finger draws it. */
+/* A fader of a line. It goes with the finger from where it is: from() says where that is, or null when it does nothing now. */
+function slide(name, from, begin, set, end) {
+  const e = el('div', 'slide'), f = el('div', 'fader'), cap = el('u'), n = el('span', '', name), num = el('b', '', '-'); let id = null, pos = 0, y = 0;
+  for (let i = 0; i < 5; ++i) { const s = el('s'); s.style.top = `calc(13px + (100% - 26px) * ${i / 4})`; f.append(s); } f.append(cap); e.append(n, num, f);
+  f.tabIndex = 0; f.setAttribute('role', 'slider'); f.setAttribute('aria-valuemin', 0); f.setAttribute('aria-valuemax', 100);
+  f.onpointerdown = q => { const v = from(); if (v === null || id !== null) return; q.preventDefault(); try { f.setPointerCapture(q.pointerId); } catch (x) { } id = q.pointerId; pos = v; y = spot(q)[1]; f.classList.add('held'); begin(); };
+  f.onpointermove = q => { if (id !== q.pointerId) return; const b = spot(q)[1], was = Math.round(pos); pos = Math.min(100, Math.max(0, pos + (y - b) * 100 / Math.max(60, f.offsetHeight - 26))); y = b; if (Math.round(pos) !== was) set(Math.round(pos)); };
+  f.onpointerup = f.onpointercancel = q => { if (id !== q.pointerId) return; id = null; f.classList.remove('held'); end(); };
+  f.onkeydown = q => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[q.key], v = from(); if (!d || v === null) return; q.preventDefault(); begin(); set(Math.min(100, Math.max(0, v + d))); end(); };
+  return { e, show(v, said, called) { e.classList.toggle('off', v === null); cap.style.top = `calc(13px + (100% - 26px) * ${1 - (v === null ? 50 : v) / 100})`; num.textContent = v === null ? '-' : said === undefined ? v : said; if (called) n.textContent = called; f.setAttribute('aria-label', n.textContent); f.setAttribute('aria-valuenow', v === null ? 50 : v); f.setAttribute('aria-valuetext', num.textContent); } };
+}
+/* The shapes of a line: name, where it begins and ends, what these two are called, and how far it is from one to the other (0-1) at beat i of n. b is BEND, -1 to 1. */
+const bent = (x, b) => Math.pow(x, Math.pow(2, 2.5 * b));
+const WAYS = [
+  ['RISE', 10, 90, 'START', 'END', (i, n, b) => bent(i / (n - 1), b)], ['FALL', 90, 10, 'START', 'END', (i, n, b) => bent(i / (n - 1), b)],
+  ['UP+DOWN', 10, 90, 'ENDS', 'MIDDLE', (i, n, b) => { const h = n >> 1; return bent(i <= h ? i / h : (n - 1 - i) / (n - 1 - h), b); }], ['DOWN+UP', 90, 10, 'ENDS', 'MIDDLE', (i, n, b) => { const h = n >> 1; return bent(i <= h ? i / h : (n - 1 - i) / (n - 1 - h), b); }],
+  ['LATE', 10, 90, 'START', 'END', (i, n, b) => { const h = n >> 1; return i < h ? 0 : bent((i - h) / (n - 1 - h), b); }], ['DROP', 90, 10, 'START', 'END', (i, n, b) => i >= n - Math.max(1, Math.min(n - 1, Math.round((n > 4 ? 4 : 2) * Math.pow(2, -2 * b)))) ? 1 : 0],
+  ['PULSE', 20, 80, 'ON BEAT', 'OFF BEAT', (i, n, b) => (i & 1) * (b < 0 ? 1 + b * i / (n - 1) : 1 - b + b * i / (n - 1))]];
+const wayOf = (w, n) => Array.from({ length: 32 }, (_, i) => i < n ? Math.round(w.a + (w.z - w.a) * WAYS[w.s][5](i, n, w.b)) : 127);
+const wayWas = new Map(), lineWas = [];                                                    /* which shape a line was made with; the lines before each change */
+/* The line a knob follows, a point a beat: a shape and three faders, or a fader for each beat of a bar, or a finger. */
 function breakLine() {
-  const g = hue(el('div', 'curve'), HUE[track]), names = el('div', 'r8 knobs8'), none = el('button', 'wipe', 'NO LINE'); let k = face.brk ? face.brk.knob : 0, id = null, last = null, sent = -1;
-  const mine = () => face.curve[k] || (face.curve[k] = Array(32).fill(127)), has = c => !!c && c.some(v => v < 127);
-  for (let i = 0; i < 8; ++i) { const b = el('button'); b.onclick = () => { k = i; midi(0xb0 | SONG, 71, i); if (face.brk) face.brk.knob = i; (watchers.get('curve') || []).forEach(f => f(-1)); dirty = true; }; see('dial curve brk', () => { if (face.brk && id === null) k = face.brk.knob; const d = face.dial[i]; b.textContent = d && d.n ? d.n : ''; b.style.visibility = d && d.n ? '' : 'hidden'; b.classList.toggle('on', i === k); b.classList.toggle('has', has(face.curve[i])); }); names.append(b); }
-  none.onclick = () => { face.curve[k] = Array(32).fill(127); midi(0xb0 | SONG, 71, 8 + k); dirty = true; (watchers.get('curve') || []).forEach(f => f(-1)); };
+  const g = hue(el('div', 'curve'), HUE[track]), names = el('div', 'knobs8'), ways = el('div', 'knobs8 ways'), mid = el('div', 'linebox'), beats = el('div', 'linebox beats'), tools = el('div', 'linetools');
+  const t0 = track; let k = face.brk ? face.brk.knob : 0, bar = -1, drawing = false, id = null, last = null, held = false, known = [], timer = 0, rest = 0, wait = null, lost = false, snap = null, way0 = null, page = null;
+  const EMPTY = Array(32).fill(127), has = c => !!c && c.some(v => v < 127), same = (a, b) => a.every((v, i) => v === b[i]), of = j => face.curve[j] || EMPTY, beatsNow = () => face.brk ? face.brk.bars * 4 : 32;
+  const place = () => face.brk ? face.brk.id + '.' + t0 + '.' + face.brk.page : '', who = () => place() + '.' + k, base = () => Math.min(100, Math.round(((face.dial[k] || {}).bar || 0) / 2.24));
+  /* every beat of the line, as the keyboard goes through it */
+  const full = () => { const v = of(k), n = beatsNow(), at = v.map((q, i) => q < 127 ? i : -1).filter(i => i >= 0); if (!at.length) return v.map((_, i) => i < n ? base() : 127); return v.map((q, i) => { if (q < 127 || i >= n) return q; const a = at.filter(x => x < i).pop(), z = at.find(x => x > i), p = a === undefined ? base() : v[a], f = a === undefined ? 0 : a; return z === undefined ? p : Math.round(p + (v[z] - p) * (i - f) / (z - f)); }); };
+  const way = () => { const w = wayWas.get(who()); return w && same(wayOf(w, beatsNow()), of(k)) ? w : null; };
+  /* To the keyboard: only the beats that differ from what it has, and while it is busy only the newest. */
+  const send = () => { clearTimeout(timer); timer = 0; for (let j = 0; j < 8; ++j) { const to = of(j), was = known[j] || EMPTY; if (same(to, was)) continue; midi(0xb0 | SONG, 71, j); if (!has(to)) midi(0xb0 | SONG, 71, 8 + j); else for (const gone of [false, true]) to.forEach((q, i) => { if (q !== was[i] && (q === 127) === gone) { midi(0xb0 | SONG, 72, i); midi(0xb0 | SONG, 73, q); } }); known[j] = [...to]; } if (k !== (face.brk || {}).knob) midi(0xb0 | SONG, 71, k); settle(); };
+  const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (held || timer || notes.length) return settle(); lineBusy = false; wait = has(of(k)) ? k : null; face.fresh = true; meter_ask(); }, 500); };
+  const later = () => { lineBusy = true; clearTimeout(rest); if (notes.length < 3) send(); else if (!timer) timer = setTimeout(() => { timer = 0; later(); }, 25); };
+  const all = () => { (watchers.get('line') || []).forEach(f => f()); dirty = true; };
+  const change = to => { lost = false; if (!same(to, of(k))) { face.curve[k] = to; later(); } all(); };
+  const begin = () => { held = true; snap = [...of(k)]; way0 = wayWas.get(who()) || null; }, end = () => { held = false; if (snap && !same(snap, of(k))) { lineWas.push({ at: place(), k, line: snap, way: way0 }); if (lineWas.length > 60) lineWas.shift(); } snap = null; if (lineBusy) settle(); all(); }, once = f => { begin(); f(); end(); };
+  const chosen = j => { k = j; if (face.brk) face.brk.knob = j; };
+  const near = () => { if (!live.open) g.scrollIntoView({ block: 'end' }); };                 /* upright: all of it on the screen */
+  const take = w => { wayWas.set(who(), w); change(wayOf(w, beatsNow())); };
+  lineSend = () => { if (timer) send(); };
+  release = () => { if (timer && (track === t0 || performance.now() - (local.get(key(SONG, 30)) || -1e9) < 350)) send(); clearTimeout(timer); clearTimeout(rest); timer = 0; if (lineBusy) { lineBusy = false; face.fresh = true; } };
+  for (let i = 0; i < 8; ++i) { const b = el('button'); b.onclick = () => { lineSend(); chosen(i); lost = false; midi(0xb0 | SONG, 71, i); all(); near(); }; see('dial curve brk line', () => { const d = face.dial[i]; b.textContent = d && d.n ? d.n : ''; b.style.visibility = d && d.n ? '' : 'hidden'; b.classList.toggle('on', i === k); b.classList.toggle('has', has(face.curve[i])); }); names.append(b); }
+  const icon = f => { const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 28 14'); s.innerHTML = `<polyline points="${f}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; return s; };
+  WAYS.forEach((w, s) => { const b = el('button'); b.append(icon(Array.from({ length: 8 }, (_, i) => (2 + i * 24 / 7).toFixed(1) + ',' + (12 - 10 * (w[1] + (w[2] - w[1]) * w[5](i, 8, 0)) / 100).toFixed(1)).join(' ')), el('span', '', w[0]));
+    b.onclick = () => once(() => { near(); const o = way(), lo = o ? Math.min(o.a, o.z) : 0, hi = o ? Math.max(o.a, o.z) : 0, keep = o && hi - lo > 5; take({ s, a: keep ? w[1] < w[2] ? lo : hi : w[1], z: keep ? w[1] < w[2] ? hi : lo : w[2], b: 0 }); }); see('line curve brk', () => { const o = way(); b.classList.toggle('on', !!o && o.s === s); }); ways.append(b); });
+  const none = el('button'); none.append(icon('8,2 20,12 14,7 20,2 8,12'), el('span', '', 'NO LINE')); none.onclick = () => once(() => change([...EMPTY])); see('line curve brk', () => none.classList.toggle('faded', !has(of(k)))); ways.append(none);
+  /* START, END, BEND: of the shape; a line without a shape is lifted at that end */
+  let from = null, lift = null; const three = [0, 1, 2].map(i => slide(['START', 'END', 'BEND'][i], () => { const w = way(), v = full(), n = beatsNow(); return i === 2 ? w ? Math.round(50 + 50 * w.b) : null : w ? i ? w.z : w.a : i ? v[n - 1] : v[0]; },
+    () => { begin(); from = way(); lift = full(); if (!from && !has(of(k)) && i < 2) from = { s: 0, a: base(), z: base(), b: 0 }; },
+    v => { if (from) { from = { ...from, [i === 2 ? 'b' : i ? 'z' : 'a']: i === 2 ? (v - 50) / 50 : v }; take(from); } else { const n = beatsNow(), by = v - (i ? lift[n - 1] : lift[0]); change(lift.map((q, x) => x >= n ? q : Math.min(100, Math.max(0, Math.round(q + by * (i ? x : n - 1 - x) / (n - 1)))))); } }, end));
+  see('line curve brk dial', () => { const w = way(), v = full(), n = beatsNow(), bend = w ? Math.round(50 + 50 * w.b) : null; three[0].show(w ? w.a : v[0], undefined, w ? WAYS[w.s][3] : 'START'); three[1].show(w ? w.z : v[n - 1], undefined, w ? WAYS[w.s][4] : 'END'); three[2].show(bend, bend === 50 ? '0' : bend > 50 ? '+' + (bend - 50) * 2 : '' + (bend - 50) * 2); });
+  /* one bar, a fader a beat */
+  const four = [0, 1, 2, 3].map(i => slide('BEAT ' + (i + 1), () => bar < 0 ? null : full()[bar * 4 + i], begin, v => { const c = full(); c[bar * 4 + i] = v; change(c); }, end)); beats.append(...four.map(x => x.e));
+  see('line curve brk dial', () => { if (bar >= 0) { const v = full(); four.forEach((x, i) => x.show(v[bar * 4 + i])); } });
   const e = pic('draw_', (c, w, h) => {
-    const b = face.brk, n = b ? b.bars : 8, sw = w / 32, v = mine(), y = q => h - 4 - q * (h - 8) / 100, base = Math.min(100, Math.round(((face.dial[k] || {}).bar || 0) / 2.24)); for (let i = 0; i < 8; ++i) { rect(c, i * 4 * sw + 1, 0, 4 * sw - 2, h, i < n ? b && b.plays === i ? '#2a2f33' : i & 1 ? '#17191c' : '#1c1f22' : '#0d0e0f'); }
-    const at = v.map((q, i) => q < 127 ? i : -1).filter(i => i >= 0); if (!at.length) { c.setLineDash([4, 4]); c.strokeStyle = FAINT; c.beginPath(); c.moveTo(0, y(base)); c.lineTo(n * 4 * sw, y(base)); c.stroke(); c.setLineDash([]); return; }
-    const pts = [...(at[0] ? [[0, base]] : []), ...at.map(i => [i, v[i]])]; pts.push([n * 4, pts[pts.length - 1][1]]); c.beginPath(); c.moveTo(0, h); pts.forEach(([i, q]) => c.lineTo(i * sw, y(q))); c.lineTo(n * 4 * sw, h); c.closePath(); c.globalAlpha = .25; c.fillStyle = HUE[track]; c.fill(); c.globalAlpha = 1; c.strokeStyle = HUE[track]; c.lineWidth = 2; c.beginPath(); pts.forEach(([i, q], j) => j ? c.lineTo(i * sw, y(q)) : c.moveTo(i * sw, y(q))); c.stroke();
-    at.forEach(i => { c.fillStyle = INK; c.beginPath(); c.arc(i * sw + 2, y(v[i]), 2.6, 0, 7); c.fill(); });
+    const b = face.brk, n = b ? b.bars : 8, sw = w / n / 4, v = of(k), y = q => h - 4 - q * (h - 8) / 100; for (let i = 0; i < n; ++i) { rect(c, i * 4 * sw + 1, 0, 4 * sw - 2, h, b && b.plays === i ? '#2a2f33' : i & 1 ? '#17191c' : '#1c1f22'); c.fillStyle = FAINT; c.font = '14px Bebas'; c.fillText(i + 1, i * 4 * sw + 5, h - 5); }
+    const at = v.map((q, i) => q < 127 && i < n * 4 ? i : -1).filter(i => i >= 0);
+    if (!at.length) { c.setLineDash([4, 4]); c.strokeStyle = FAINT; c.beginPath(); c.moveTo(0, y(base())); c.lineTo(w, y(base())); c.stroke(); c.setLineDash([]); c.textAlign = 'center'; c.font = '16px Bebas'; c.fillStyle = lost ? AMBER_ : INK; c.fillText(lost ? '16 LINES ARE USED' : 'TAP A SHAPE', w / 2, h / 2 - 2); c.textAlign = 'left'; return; }
+    const pts = [...(at[0] ? [[0, base()]] : []), ...at.map(i => [i, v[i]])]; pts.push([n * 4, pts[pts.length - 1][1]]); c.beginPath(); c.moveTo(0, h); pts.forEach(([i, q]) => c.lineTo(i * sw, y(q))); c.lineTo(w, h); c.closePath(); c.globalAlpha = .25; c.fillStyle = HUE[t0]; c.fill(); c.globalAlpha = 1; c.strokeStyle = HUE[t0]; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([i, q], j) => j ? c.lineTo(i * sw, y(q)) : c.moveTo(i * sw, y(q))); c.stroke();
+    if (last && id !== null) { const x = Math.min(w - 34, Math.max(4, last[0] * sw - 14)); c.font = '30px Bebas'; c.fillStyle = INK; c.fillText(last[1], x, last[1] > 60 ? h - 26 : 28); }
   });
-  const spot_ = q => { const r = e.getBoundingClientRect(), up = turned(), x = up ? (q.clientY - r.top) / r.height : (q.clientX - r.left) / r.width, y = up ? (r.right - q.clientX) / r.width : (q.clientY - r.top) / r.height, n = face.brk ? face.brk.bars * 4 : 32; return [Math.min(n - 1, Math.max(0, Math.floor(x * 32))), Math.min(100, Math.max(0, Math.round((1 - y) * 108 - 4)))]; };
-  const point = (i, q) => { const c = mine(); if (c[i] === q) return; c[i] = q; if (sent !== i) { midi(0xb0 | SONG, 72, i); sent = i; } midi(0xb0 | SONG, 73, q); };
-  e.removeAttribute('aria-hidden'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'draw the line'); e.style.touchAction = 'none';
-  e.onpointerdown = q => { q.preventDefault(); try { e.setPointerCapture(q.pointerId); } catch (x) { } id = q.pointerId; sent = -1; midi(0xb0 | SONG, 71, k); last = spot_(q); point(...last); dirty = true; };
-  e.onpointermove = q => { if (id !== q.pointerId) return; const s = spot_(q), d = s[0] - last[0], n = Math.abs(d); for (let i = 1; i < n; ++i) point(last[0] + i * Math.sign(d), Math.round(last[1] + (s[1] - last[1]) * i / n)); point(...s); last = s; dirty = true; };
-  e.onpointerup = e.onpointercancel = () => { id = null; (watchers.get('curve') || []).forEach(f => f(-1)); };
-  see('curve brk', () => dirty = true); none.setAttribute('aria-label', 'take the line of this knob away'); e.append(none); none.onpointerdown = q => q.stopPropagation(); see('curve brk dial', () => none.hidden = !has(face.curve[k])); g.append(names, e); return g;
+  const spot_ = q => { const r = e.getBoundingClientRect(), up = turned(), x = up ? (q.clientY - r.top) / r.height : (q.clientX - r.left) / r.width, y = up ? (r.right - q.clientX) / r.width : (q.clientY - r.top) / r.height, n = beatsNow(); return [Math.min(n - 1, Math.max(0, Math.floor(x * n))), Math.min(100, Math.max(0, Math.round((1 - y) * 108 - 4)))]; };
+  const trace = s => { const c = full(), d = s[0] - last[0], n = Math.abs(d); for (let i = 1; i < n; ++i) c[last[0] + i * Math.sign(d)] = Math.round(last[1] + (s[1] - last[1]) * i / n); c[s[0]] = s[1]; last = s; change(c); };
+  e.removeAttribute('aria-hidden'); e.setAttribute('role', 'button');
+  e.onpointerdown = q => { if (!drawing || id !== null) return; q.preventDefault(); try { e.setPointerCapture(q.pointerId); } catch (x) { } id = q.pointerId; begin(); last = spot_(q); trace(last); };
+  e.onpointermove = q => { if (id === q.pointerId) trace(spot_(q)); };
+  e.onpointerup = e.onpointercancel = q => { if (id !== q.pointerId) return; id = null; end(); };
+  e.onclick = q => { if (!drawing) open_(spot_(q)[0] >> 2); };
+  const show = () => { mid.hidden = bar >= 0; beats.hidden = bar < 0; which.textContent = bar < 0 ? 'ALL BARS' : 'BAR ' + (bar + 1); which.classList.toggle('on', bar >= 0); which.setAttribute('aria-label', bar < 0 ? 'all bars are shown' : 'bar ' + (bar + 1) + ', back to all bars'); pen.classList.toggle('on', drawing); e.classList.toggle('pen', drawing); e.setAttribute('aria-label', drawing ? 'draw the line' : 'the line: touch a bar to open it'); all(); };
+  const open_ = b => { const n = face.brk ? face.brk.bars : 8; bar = b < 0 || b >= n ? -1 : b; drawing = false; show(); };
+  const tool = (w, f, label) => { const b = el('button', '', w); b.onclick = f; if (label) b.setAttribute('aria-label', label); tools.append(b); return b; };
+  const back = tool('UNDO', () => { for (let i = lineWas.length - 1; i >= 0; --i) if (lineWas[i].at === place()) { const u = lineWas.splice(i, 1)[0]; chosen(u.k); if (u.way) wayWas.set(who(), u.way); change([...u.line]); return; } });
+  tool('<', () => open_(bar < 0 ? (face.brk ? face.brk.bars : 8) - 1 : bar - 1), 'the bar before'); const which = tool('ALL BARS', () => open_(-1)); tool('>', () => open_(bar + 1), 'the next bar'); const pen = tool('DRAW', () => { drawing = !drawing; bar = -1; show(); });
+  see('line curve brk', () => back.classList.toggle('faded', !lineWas.some(u => u.at === place())));
+  see('curve', i => { if (i > 0 && lineBusy) return; for (let j = 0; j < 8; ++j) known[j] = [...of(j)]; if (i > 45 && wait !== null && i === 46 + (wait >> 1)) { lost = !has(of(wait)); wait = null; } dirty = true; });
+  see('brk', () => { const p = place(); if (page !== null && p !== page) { clearTimeout(timer); clearTimeout(rest); timer = 0; wait = null; lost = false; if (lineBusy) { lineBusy = false; known = []; face.curve = []; face.fresh = true; } } page = p; if (face.brk && !lineBusy) k = face.brk.knob; if (face.brk && bar >= face.brk.bars) open_(-1); all(); });
+  mid.append(three[0].e, e, three[1].e, three[2].e); g.append(names, ways, mid, beats, tools); show(); return g;
 }
 /* Every drum over all bars; a touch on a bar opens it large, to change its steps. */
 function kitMap(t, list) {
