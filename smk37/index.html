@@ -325,7 +325,7 @@ const whole = v => Math.trunc(v + (v < 0 ? -.5 : .5));
 function value(k, at) {
   const f = Math.fround, p = at / 127, log = k.k === K.HZ || k.k === K.MS || k.k === K.RATE;
   let v = at >= 127 ? k.hi : log ? k.lo * Math.pow(k.hi / k.lo, p) : k.lo + p * (k.hi - k.lo);
-  if ([K.LIST, K.WAVE, K.RING, K.WHOLE, K.SIGNED].includes(k.k)) v = whole(v); else if (k.k === K.TUNE) v = Math.trunc(v * 48 + .5) / 48;
+  if ([K.LIST, K.WAVE, K.RING, K.WHOLE, K.SIGNED].includes(k.k)) v = whole(v); else if (k.k === K.TUNE) v = Math.trunc(v * 24 + .5) / 24;
   const middle = k.k === K.CENT && k.hi <= 1 ? .5 : 0, near = (k.hi - k.lo) * .6 / 127;
   if ((middle > 0 || k.lo < 0) && Math.abs(v - middle) < near) v = middle;
   return f(v);
@@ -338,7 +338,7 @@ function text(k, at) {
   if (k.k === K.LIST) return k.l.substr(4 * whole(v), 4).split(' ')[0];
   if (k.k === K.TENTH) return tenths(whole(v * 10));
   if (k.k === K.RATE) { if (v >= 1) return tenths(whole(v * 10)); const n = whole(v * 100); return n < 10 ? '0.0' + n : n < 100 ? '0.' + n : '1'; }
-  if (k.k === K.TUNE) { const h = whole((v - .5) * 48), a = Math.abs(h); return (h ? h < 0 ? '-' : '+' : '') + (a >> 1) + (a & 1 && a < 20 ? '.5' : ''); }
+  if (k.k === K.TUNE) { const n = whole((v - .5) * 24); return (n > 0 ? '+' : '') + n; }
   const n = whole(k.k === K.PERCENT ? v * 100 : k.k === K.MS ? v * 1000 : k.k === K.CENT && k.hi <= 1 ? v * 100 - 50 : v);
   if (n >= 10000) return Math.trunc(n / 1000) + (k.k === K.MS ? 'S' : 'K');
   return ((k.k === K.SIGNED || k.k === K.CENT) && n > 0 ? '+' : '') + n;
